@@ -1,0 +1,159 @@
+.col-lg-12 {
+    max-width: 1600px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 20px;
+    font-size: 24px;
+}
+
+
+
+
+.form-group label {
+    font-size: 14px;
+    color: #555;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #0056b3;
+}
+
+.parameter-table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.parameter-table th,
+.parameter-table td {
+    padding: 4px;
+    text-align: left;
+    border: 1px solid #ddd;
+}
+
+.parameter-table th {
+    background-color: #f2f2f2;
+    color: #333;
+    font-size: 14px;
+    text-align: center;
+}
+
+.parameter-table td {
+    text-align: center;
+    font-size: 12px;
+}
+
+
+
+
+.parameter-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.parameter-table tr:hover {
+    background-color: #f1f1f1;
+}
+
+.parameter-table input[type="checkbox"] {
+    transform: scale(1.2);
+}
+
+.parameter-table-container {
+    max-height: 400px;
+    overflow-y: auto;
+    display: block;
+    border: 1px solid #ddd;
+}
+
+.parameter-table thead,
+.parameter-table tbody tr {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+}
+
+.parameter-table tbody {
+    display: block;
+    width: 100%;
+    overflow-y: auto;
+    max-height: 400px;
+}
+
+
+@media (max-width: 768px) {
+    .col-lg-12 {
+        padding: 15px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    .form-group input {
+        font-size: 12px;
+    }
+
+    .parameter-table th,
+    .parameter-table td {
+        padding: 8px;
+        font-size: 12px;
+    }
+}
+
+.checkbox-container input {
+    display: none;
+}
+
+.checkbox-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    text-align: center;
+}
+
+.checkbox-design {
+    width: 21px;
+    height: 21px;
+    border: 2px solid #ccc;
+    border-radius: 4px;
+    position: relative;
+    background-color: white;
+    transition: all 0.3s ease;
+}
+
+.checkbox-container input:checked+.checkbox-design {
+    background-color: #4CAF50;
+    border-color: #4CAF50;
+}
+
+.checkbox-container input:checked+.checkbox-design::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 10px;
+    height: 10px;
+    background-color: white;
+    border-radius: 50%;
+}

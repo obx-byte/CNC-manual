@@ -1,0 +1,339 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+
+{% block body %}
+
+<style nonce="{{csp_nonce}}">
+    .nav-pills .nav-link {
+        transition: all 0.3s ease;
+        border-radius: 5px;
+        font-weight: 500;
+        padding: 4px 8px;
+        font-size: 16px;
+    }
+
+    .nav-pills .nav-link:hover {
+        background-color: #e3f2fd;
+        color: #0d6efd;
+    }
+
+    .nav-pills .nav-link.active {
+        background-color: #0d6efd;
+        color: #fff;
+        transform: scale(1.05);
+        box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
+    }
+
+    .parameter-tab-content {
+        animation: fadeSlideIn 0.4s ease-in-out;
+        border-radius: 15px;
+    }
+
+    @keyframes fadeSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-radius: 16px;
+    }
+
+
+
+    .row.align-items-center>div>input {
+        transition: box-shadow 0.3s ease;
+    }
+
+    .row.align-items-center>div>input:focus {
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+</style>
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+<script src="{% static 'assets/bootstrap.bundle.min.js' %}"></script>
+<div class="container-fluid">
+    <!-- Processflow Nav-pills -->
+    <ul class="nav nav-pills row justify-content-center mb-3 flex-wrap gap-2" id="processflowTab" role="tablist">
+        {% for process in processflows %}
+        <li class="nav-item" role="presentation">
+            <button class="nav-link d-flex mr-3 align-items-center gap-2" id="pills-{{ process.id }}-tab" data-bs-toggle="pill" data-bs-target="#pills-{{ process.id }}" type="button" role="tab">
+                <i class="bi bi-diagram-3"></i> {{ process.operation_name }}
+            </button>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <!-- Processflow Tab Content -->
+    <div class="tab-content" id="processflowTabContent">
+        {% for process in processflows %}
+        <div class="tab-pane fade" id="pills-{{ process.id }}" role="tabpanel">
+
+
+            <!-- 2nd Level: Min/Max Tabs -->
+            <ul class="nav nav-pills mb-3 row justify-content-around" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link min-tab" data-process-id="{{ process.id }}" id="min-tab-{{ process.id }}" data-bs-toggle="pill" data-bs-target="#min-{{ process.id }}" type="button" role="tab">
+                        Min Component
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link max-tab" data-process-id="{{ process.id }}" id="max-tab-{{ process.id }}" data-bs-toggle="pill" data-bs-target="#max-{{ process.id }}" type="button" role="tab">
+                        Max Component
+                    </button>
+                </li>
+            </ul>
+
+
+            <div class="tab-content">
+                <!-- Min Component Content -->
+                <div class="tab-pane fade " id="min-{{ process.id }}" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            {% for param in parameters %}
+                            {% if param.processflow.id == process.id %}
+                            {% if param.probes|length > 1 %}
+                            {% for probe in param.probes %}
+                            <div class="row mb-2 align-items-center">
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold">
+                                        {{ param.tear_drop_no }}.{{ param.parameter_name }}({{ forloop.counter }})
+                                    </label>
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="text" class="form-control" data-probe-ucl="{{probe.maxProbeValue}}" data-probe-lcl="{{probe.minProbeValue}}" name="min_probe_value_{{ probe.id }}" data-param-id="{{ param.id }}" placeholder="Probe Value">
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            {% for probe in param.probes %}
+                            <div class="row mb-2 align-items-center">
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold">
+                                        {{ param.tear_drop_no }}.{{ param.parameter_name }}
+                                    </label>
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="text" class="form-control" data-probe-ucl="{{probe.maxProbeValue}}" data-probe-lcl="{{probe.minProbeValue}}" name="min_probe_value_{{ probe.id }}" data-param-id="{{ param.id }}" placeholder="Probe Value">
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% endif %}
+                            {% endif %}
+                            {% endfor %}
+
+                            <div class="text-end mt-3">
+                                <button class="btn btn-success submit-min-btn" data-process-id="{{ process.id }}">Submit Min</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Max Component Content -->
+                <div class="tab-pane fade" id="max-{{ process.id }}" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            {% for param in parameters %}
+                            {% if param.processflow.id == process.id %}
+                            {% if param.probes|length > 1 %}
+                            {% for probe in param.probes %}
+                            <div class="row mb-2 align-items-center">
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold">
+                                        {{ param.tear_drop_no }}.{{ param.parameter_name }}({{ forloop.counter }})
+                                    </label>
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="text" class="form-control" data-probe-ucl="{{probe.maxProbeValue}}" data-probe-lcl="{{probe.minProbeValue}}" name="max_probe_value_{{ probe.id }}" data-param-id="{{ param.id }}" placeholder="Probe Value">
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            {% for probe in param.probes %}
+                            <div class="row mb-2 align-items-center">
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold">
+                                        {{ param.tear_drop_no }}.{{ param.parameter_name }}
+                                    </label>
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="text" class="form-control" data-probe-ucl="{{probe.maxProbeValue}}" data-probe-lcl="{{probe.minProbeValue}}" name="max_probe_value_{{ probe.id }}" data-param-id="{{ param.id }}" placeholder="Probe Value">
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% endif %}
+                            {% endif %}
+                            {% endfor %}
+
+
+                            <div class="text-end mt-3">
+                                <button class="btn btn-primary submit-max-btn" data-process-id="{{ process.id }}">Submit Max</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- jQuery to control tab visibility -->
+<script nonce="{{csp_nonce}}">
+    $(document).ready(function () {
+
+        function fetchProbeValues(processId, mode) {
+            $.ajax({
+                url: "/probe-values/",
+                method: "GET",
+                data: { process_id: processId, mode: mode },
+                success: function (response) {
+                    let values = response.values;
+
+                    for (let probeId in values) {
+                        if (mode === "min") {
+                            $(`input[name="min_probe_value_${probeId}"]`).val(values[probeId]);
+                        } else if (mode === "max") {
+                            $(`input[name="max_probe_value_${probeId}"]`).val(values[probeId]);
+                        }
+                    }
+                }
+            });
+        }
+
+        // ---- Event bindings ----
+        $(document).on("click", ".min-tab", function () {
+            let processId = $(this).data("process-id");
+            fetchProbeValues(processId, "min");
+        });
+
+        $(document).on("click", ".max-tab", function () {
+            let processId = $(this).data("process-id");
+            fetchProbeValues(processId, "max");
+        });
+
+        function validateProbeInput($input) {
+            let value = parseFloat($input.val());
+            let ucl = parseFloat($input.data("probe-ucl"));
+            let lcl = parseFloat($input.data("probe-lcl"));
+
+            if (!isNaN(value)) {
+                if (value >= lcl && value <= ucl) {
+                    $input.css("background-color", "#d4edda"); // light green
+                    $input.css("color", "#155724"); // dark green text
+                } else {
+                    $input.css("background-color", "#f8d7da"); // light red
+                    $input.css("color", "#721c24"); // dark red text
+                }
+            } else {
+                $input.css("background-color", ""); // reset
+                $input.css("color", "");
+            }
+        }
+
+        // trigger validation when input value changes (manual or via ajax)
+        $(document).on("input", "input[data-probe-ucl][data-probe-lcl]", function () {
+            validateProbeInput($(this));
+        });
+
+        // also trigger after ajax fills probe values
+        $(document).ajaxComplete(function () {
+            $("input[data-probe-ucl][data-probe-lcl]").each(function () {
+                validateProbeInput($(this));
+            });
+        });
+
+        // --- Submit Min ---
+        $(document).on("click", ".submit-min-btn", function () {
+            let processId = $(this).data("process-id");
+            // Find all min inputs for this process
+            let data = { param_id: null };
+            $("#min-" + processId + " input[name^='min_probe_value_']").each(function () {
+                let name = $(this).attr("name");
+                let value = $(this).val();
+                data[name] = value;
+                // Try to get param_id from the input's name (if available)
+                if (!data.param_id) {
+                    data.param_id = $(this).closest(".tab-pane").find("input[name^='min_probe_value_']").first().data("param-id");
+                }
+            });
+            // Fallback: get param_id from a data attribute on the button or elsewhere if needed
+            if (!data.param_id) {
+                data.param_id = $("#min-" + processId + " input[name^='min_probe_value_']").first().data("param-id");
+            }
+            $.ajax({
+                url: "/submit-min/",
+                method: "POST",
+                data: data,
+                headers: { 'X-CSRFToken': getCookie('csrftoken') },
+                success: function (response) {
+                    alert(response.message || "Min values saved!");
+                },
+                error: function (xhr) {
+                    alert("Error: " + (xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error : "Could not save min values."));
+                }
+            });
+        });
+
+        // --- Submit Max ---
+        $(document).on("click", ".submit-max-btn", function () {
+            let processId = $(this).data("process-id");
+            let data = { param_id: null };
+            $("#max-" + processId + " input[name^='max_probe_value_']").each(function () {
+                let name = $(this).attr("name");
+                let value = $(this).val();
+                data[name] = value;
+                // Try to get param_id from the input's name (if available)
+                if (!data.param_id) {
+                    data.param_id = $(this).closest(".tab-pane").find("input[name^='max_probe_value_']").first().data("param-id");
+                }
+            });
+            // Fallback: get param_id from a data attribute on the button or elsewhere if needed
+            if (!data.param_id) {
+                data.param_id = $("#max-" + processId + " input[name^='max_probe_value_']").first().data("param-id");
+            }
+            $.ajax({
+                url: "/submit-max/",
+                method: "POST",
+                data: data,
+                headers: { 'X-CSRFToken': getCookie('csrftoken') },
+                success: function (response) {
+                    alert(response.message || "Max values saved!");
+                },
+                error: function (xhr) {
+                    alert("Error: " + (xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error : "Could not save max values."));
+                }
+            });
+        });
+
+        // Helper to get CSRF token from cookie
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                let cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    let cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+    });
+
+</script>
+{% endblock body %}

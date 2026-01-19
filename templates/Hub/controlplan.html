@@ -1,0 +1,910 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block body %}
+
+<link href=" {% static 'External_files/Plugins/slimSelect/slimselect.css' %}" rel="stylesheet">
+
+<link rel="stylesheet" href="{% static 'internal/css/Admin/index.css' %}">
+
+<link rel="stylesheet" href="{% static 'internal/css/Admin/controlplan.css' %}">
+
+
+{% load custom_filters %}
+
+<style nonce="{{csp_nonce}}">
+
+</style>
+
+
+<div class="container-fluid" id="container-wrapper">
+    <div class="d-flex align-items-center justify-content-center mb-4">
+        <h1 class="h4 mb-0 text-center text-gray-800">PART NO -- <b>{{partnos.part_number}}</b></h1>
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
+            <div class=" p-3">
+                <form action="" method="post" id="CreateIndexFlowForm">
+                    {% csrf_token %}
+
+                    <input type="hidden" value="{{partnos.id}}" name="part_no">
+                    <div class="row mt-0">
+
+                        <div class="col-md-3 mt-2">
+                            <label for="sap_job_number" class="form-label font-weight-bold">Plant :</label>
+                            <input type="text" disabled required class="form-control" id="" value="{{partnos.qmsproject.plant.code}} -- ( {{partnos.qmsproject.plant.name}} )">
+                        </div>
+
+                        <input type="hidden" class="form-control" id="production_order_qty" name="ProductionOrderQty">
+                        <div class="col-md-3 mt-2">
+                            <label for="sap_job_number" class="form-label bold">Control Plan Rev No :</label>
+                            <input type="text" class="form-control" value="{{partnos.control_plan_rev_no|default:''}}" id="control-plan-rev-no" name="control_plan_rev_no">
+                        </div>
+
+
+
+                        <div class="col-md-2 mt-2">
+                            <img id="GetSapData" src="{% static 'assets/img/settings.png' %}" alt="Fetch SAP Data" data-bs-toggle="tooltip" data-bs-placement="top" title="Click to fetch SAP Data">
+                            <label for="sap_job_number" class="form-label font-weight-bold">SAP Material Code :</label>
+                            <input type="text" readonly class="form-control" id="sap_job_number" name="sapMaterialCode">
+                        </div>
+
+
+
+
+                        <div class="col-md-3 mt-2">
+                            <label for="sap_job_number" class="form-label bold">Control Plan No :</label>
+                            <input type="text" class="form-control" value="{{partnos.control_plan_no|default:''}}" id="" name="control_plan_no">
+                        </div>
+
+
+                    </div>
+
+
+
+                    <div class="row mt-3"></div>
+                    <section class="mt-5">
+
+                        <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                            {% for item in parameters_data %}
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link {% if forloop.first %}active{% endif %}" id="pills-{{ item.processflow.id }}-tab" data-bs-toggle="pill" data-bs-target="#pills-{{ item.processflow.id }}" type="button" role="tab" aria-controls="pills-{{ item.processflow.id }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+                                    {{ item.processflow.operation_name }}
+                                </button>
+                            </li>
+                            {% endfor %}
+                        </ul>
+
+
+                        <div class="tab-content" id="pills-tabContent">
+                            {% for item in parameters_data %}
+                            <div class="tab-pane fade {% if forloop.first %}show active{% endif %}" id="pills-{{ item.processflow.id }}" role="tabpanel" aria-labelledby="pills-{{ item.processflow.id }}-tab">
+                                <div class="card mb-4 existing-parameter" id="existing-parameters-{{ item.processflow.id }}">
+                                    <div class="card-body pb-0">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-2  col-12 mb-3">
+                                                <label class="form-label font-weight-bold">Operation Name :</label>
+                                                <input readonly type="text" class="form-control" name="ExistingProcessName[]" value="{{ item.processflow.operation_name }}" required id="process-name-{{ item.processflow.id }}">
+                                                <input type="hidden" name="existing_id[]" value="{{ item.processflow.id }}">
+                                            </div>
+
+                                            <div class="col-md-2  col-12 mb-3">
+                                                <label class="form-label font-weight-bold">Description :</label>
+                                                <input readonly type="text" class="form-control" name="ExistingDescription[]" value="{{ item.processflow.description|default:'' }}" required id="process-name-{{ item.processflow.id }}">
+                                                <input type="hidden" name="existing_id[]" value="{{ item.processflow.id }}">
+                                            </div>
+
+                                            <div class="col-md-2  col-12 mb-3">
+                                                <label class="form-label font-weight-bold">Drawing Part Number :</label>
+                                                <input readonly type="text" class="form-control" name="ExistingComponentNo[]" value="{{ item.processflow.drawing_part_no|default:'' }}" required id="process-component-{{ item.processflow.id }}">
+                                                <input type="hidden" name="existing_id[]" value="{{ item.processflow.id }}">
+                                            </div>
+
+                                            <div class="col-md-3 col-12 - d-flex align-items-center mb-3">
+                                                <div class="row w-100">
+                                                    <div class="col-md-3 col-12 mb-2">
+                                                        <label class="form-label font-weight-bold mb-2">100%:</label>
+                                                        <input type="checkbox" class="form-check-input fi-status-checkbox" name="ExistingFiStatus[]" id="fiStatusCheckbox-{{ item.processflow.id }}" {% if item.processflow.fiStatus %}checked{% endif %}>
+                                                    </div>
+                                                    <div class=" col-md-8 col-12 mb-2">
+                                                        <label class="form-label font-weight-bold mb-2">Select Mode :</label>
+
+                                                        <select name="ExistingModeSelect" id="StatusSelect-{{ item.processflow.id }}" class="form-select form-control">
+                                                            <option value="AUTO" "{% if item.processflow.mode == 'AUTO' %}" selected{% endif %}>Auto</option>
+                                                            <option value="MANUAL" "{% if item.processflow.mode == 'MANUAL' %}" selected{% endif %}>Manual</option>
+                                                        </select>
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+
+                                            <div class="col-lg-3 col-md-6 col-12 d-flex align-items-center mb-3">
+                                                <div class="row w-100">
+                                                    <div class="col-md-4 col-12 mb-2">
+                                                        <label class="form-label font-weight-bold mb-2">QC Sheet:</label>
+                                                        <input readonly type="checkbox" class="custom-checkbox" id="qc-checkbox-{{ item.processflow.id }}" name="ExistingQcCheckBox[]" {% if item.processflow.qc %}checked{% endif %}>
+                                                        <label for="qc-checkbox-{{ item.processflow.id }}" class="custom-checkbox-label"></label>
+                                                    </div>
+                                                    <div class="col-md-4 col-12 d-flex  mb-2  mt-3">
+                                                        <button type="button" disabled class="btn btn-success btn-sm mt-3 mb-3 AddParameterButton" data-process-id="{{ item.processflow.id }}">
+                                                            <i class="fas fa-plus"></i>
+                                                        </button>
+                                                    </div>
+
+
+                                                </div>
+
+
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+                                    <div class="col-md-12 mt-2">
+                                        <div id="parameters-container-{{ item.processflow.id }}" class="process-controls-container">
+                                            {% for control in item.parameters_controls %}
+                                            <div class="row mb-2 process-control align-items-center BorderParameters" id="parameter-{{ control.id }}" data-parameter-type="{{ control.inspection_type }}">
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold">Tear Drop No:</label>
+                                                    <input readonly type="text" class="form-control" name="ExistingTearDropNo{{ forloop.counter }}[]" value="{{ control.tear_drop_no }}" placeholder="Parameter Name" id="teardrop-no-{{ control.id }}">
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label font-weight-bold">Parameter Name :</label>
+                                                    <input readonly type="text" class="form-control" name="ExistingParameters{{ forloop.counter }}[]" value="{{ control.parameter_name }}" placeholder="Parameter Name" id="parameter-name-{{ control.id }}">
+                                                </div>
+
+                                                <div class="col-lg-3">
+                                                    <label class="form-label font-weight-bold">Method of Inspection:</label>
+                                                    <input readonly type="text" value="{{ control.method_of_inspection }}" class="form-control" name="ExistingInspection{{ forloop.counter }}[]" placeholder="Enter Inspection" id="method-inspection-{{ control.id }}">
+                                                </div>
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold">Inspection Type:</label>
+                                                    <select disabled class="form-control" name="ExistingParameterType[]" id="parameter-type-{{ control.inspection_type }}">
+                                                        <option value="ShopFloor" "{% if control.inspection_type == 'ShopFloor' %}" selected{% endif %}>ShopFloor</option>
+                                                        <option value="Lab" "{% if control.inspection_type == 'Lab' %}" selected{% endif %}>Lab</option>
+                                                        <option value="Visual" "{% if control.inspection_type == 'Visual' %}" selected{% endif %}>Visual</option>
+                                                        <option value="Multigauge" "{% if control.inspection_type == 'Multigauge' %}" selected{% endif %}>Multigauge</option>
+                                                    </select>
+                                                </div>
+
+                                                <div class="col-md-2">
+                                                    <div class="row justify-content-start mt-4">
+
+
+                                                        <button type="button" disabled class="btn btn-danger btn-sm RemoveParameterButton" data-id="{{ control.id }}">
+                                                            <i class="fas fa-trash-alt"><span class="ml-3">Remove Parameter</span></i>
+                                                        </button>
+
+
+                                                    </div>
+                                                </div>
+
+
+                                                {% if control.inspection_type == 'ShopFloor' %}
+                                                <div class="col-md-1">
+                                                    <label class="form-label font-weight-bold mt-2">LSL :</label>
+                                                    <input readonly type="text" class="form-control" name="ExistingLcl{{ forloop.counter }}[]" value="{{ control.lcl }}" placeholder="Min" id="minInput2">
+                                                </div>
+                                                <div class="col-md-1">
+                                                    <label class="form-label font-weight-bold mt-2">USL :</label>
+                                                    <input readonly type="text" class="form-control" name="ExistingUcl{{ forloop.counter }}[]" value="{{ control.ucl }}" placeholder="Max" id="maxInput2">
+                                                </div>
+
+                                                <div class="col-md-1">
+                                                    <label class="form-label font-weight-bold mt-2">Mean :</label>
+                                                    <input type="text" class="form-control" disabled name="ExistingMean{{ forloop.counter }}[]" value="{{ control.mean }}" placeholder="Mean" id="meanInput2">
+                                                </div>
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold mt-2">Selected Frequencies :</label>
+                                                    <input type="text" class="form-control" name="ExistingFrequencies[]" value="{{control.frequency_criteria|default:''}}" id="selectedFrequencies-{{ forloop.counter }}-{{ control.id }}" />
+
+
+                                                </div>
+
+                                                <div class="col-md-1">
+                                                    <div>
+                                                        <label class="form-label font-weight-bold mt-2">Is Submit :</label>
+                                                        <input type="checkbox" class="form-control single-select" name="ExistingIsSubmit{{ forloop.counter }}[]" {% if control.isSubmit %} checked {% endif %} id="is-submit-{{ control.id }}">
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-1">
+                                                    <div>
+                                                        <label class="form-label font-weight-bold mt-2">QR ID :</label>
+                                                        <input type="checkbox" class="form-control single-select" name="ExistingQrId{{ forloop.counter }}[]" {% if control.isQrcode %} checked {% endif %} id="qr-id-{{ control.id }}">
+                                                    </div>
+                                                </div>
+
+
+                                                <div class="col-md-2">
+                                                    <div>
+                                                        <label class="form-label font-weight-bold mt-2">Critical Parameter :</label>
+                                                    </div>
+                                                    <input readonly type="checkbox" class="form-control " name="ExistingCritical{{ forloop.counter }}[]" {% if control.critical_parameter %} checked {% endif %} id="critical_parameter">
+                                                </div>
+
+                                                <div class="col-md-2">
+                                                    <div>
+                                                        <label class="form-label font-weight-bold mt-2">Critical Parameter Type:</label>
+                                                    </div>
+                                                    <select name="ExistingCriticalType{{ forloop.counter }}[]" id="critical_parameter_type" class="form-select form-control">
+                                                        <option value="" '{% if not control.critical_parameter_type %}' selected {% endif %}>Select an option</option>
+                                                        <option value="S" '{% if control.critical_parameter_type == "S" %}' selected {% endif %}>S</option>
+                                                        <option value="C" '{% if control.critical_parameter_type == "C" %}' selected {% endif %}>C</option>
+                                                        <option value="M" '{% if control.critical_parameter_type == "M" %}' selected {% endif %}>M</option>
+                                                        <option value="F" '{% if control.critical_parameter_type == "F" %}' selected {% endif %}>M</option>
+                                                    </select>
+                                                </div>
+
+                                                {% elif control.inspection_type == 'Lab' %}
+                                                <div class="col-md-1">
+                                                    <label class="form-label font-weight-bold mt-2">LSL :</label>
+                                                    <input readonly type="text" class="form-control" name="ExistingLcl{{ forloop.counter }}[]" value="{{ control.lcl }}" placeholder="Min" id="minInput2">
+                                                </div>
+                                                <div class="col-md-1">
+                                                    <label class="form-label font-weight-bold mt-2">USL :</label>
+                                                    <input readonly type="text" class="form-control" name="ExistingUcl{{ forloop.counter }}[]" value="{{ control.ucl }}" placeholder="Max" id="maxInput2">
+                                                </div>
+
+                                                <div class="col-md-1">
+                                                    <label class="form-label font-weight-bold mt-2">Mean :</label>
+                                                    <input type="text" class="form-control" disabled name="ExistingMean{{ forloop.counter }}[]" value="{{ control.mean }}" placeholder="Mean" id="meanInput2">
+                                                </div>
+
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold mt-2">Selected Frequencies :</label>
+                                                    <input type="text" class="form-control" name="ExistingFrequencies[]" value="{{control.frequency_criteria|default:''}}" id="selectedFrequencies-{{ forloop.counter }}-{{ control.id }}" />
+
+                                                </div>
+
+                                                <div class="col-md-1">
+                                                    <div>
+                                                        <label class="form-label font-weight-bold mt-2">Is Submit :</label>
+                                                        <input type="checkbox" class="form-control single-select" name="ExistingIsSubmit{{ forloop.counter }}[]" {% if control.isSubmit %} checked {% endif %} id="is-submit-{{ control.id }}">
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-1">
+                                                    <div>
+                                                        <label class="form-label font-weight-bold mt-2">QR ID :</label>
+                                                        <input type="checkbox" class="form-control single-select" name="ExistingQrId{{ forloop.counter }}[]" {% if control.isQrcode %} checked {% endif %} id="qr-id-{{ control.id }}">
+                                                    </div>
+                                                </div>
+
+
+
+                                                <div class="col-md-2">
+                                                    <div>
+                                                        <label class="form-label font-weight-bold mt-2">Critical Parameter :</label>
+                                                    </div>
+                                                    <input readonly disabled type="checkbox" class="form-control " name="ExistingCritical{{ forloop.counter }}[]" {% if control.critical_parameter %} checked {% endif %} id="critical_parameter">
+                                                </div>
+
+
+                                                <div class="col-md-2">
+                                                    <div>
+                                                        <label class="form-label font-weight-bold mt-2">Critical Parameter Type:</label>
+                                                    </div>
+                                                    <select name="ExistingCriticalType{{ forloop.counter }}[]" id="critical_parameter_type" class="form-select form-control">
+                                                        <option value="" '{% if not control.critical_parameter_type %}' selected {% endif %}>Select an option</option>
+                                                        <option value="S" '{% if control.critical_parameter_type == "S" %}' selected {% endif %}>S</option>
+                                                        <option value="C" '{% if control.critical_parameter_type == "C" %}' selected {% endif %}>C</option>
+                                                        <option value="M" '{% if control.critical_parameter_type == "M" %} ' selected {% endif %}>M</option>
+                                                        <option value="F" '{% if control.critical_parameter_type == "F" %} ' selected {% endif %}>M</option>
+                                                    </select>
+                                                </div>
+
+                                                {% elif control.inspection_type == 'Visual' %}
+                                                <div class="col-md-3">
+                                                    <label class="form-label font-weight-bold mt-2">Manual Status :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingManualStatus{{ forloop.counter }}[]" value="{{ control.manualStatus|default:'Not Ok' }}" placeholder="Manual Status" id="manual-status-{{ control.id }}">
+                                                </div>
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold mt-2">Selected Frequencies :</label>
+                                                    <input type="text" class="form-control" name="ExistingFrequencies[]" value="{{control.frequency_criteria|default:''}}" id="selectedFrequencies-{{ forloop.counter }}-{{ control.id }}" />
+
+                                                </div>
+
+                                                <div class="col-md-1">
+                                                    <div>
+                                                        <label class="form-label font-weight-bold mt-2">Is Submit :</label>
+                                                        <input type="checkbox" class="form-control single-select" name="ExistingIsSubmit{{ forloop.counter }}[]" {% if control.isSubmit %} checked {% endif %} id="is-submit-{{ control.id }}">
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-1">
+                                                    <div>
+                                                        <label class="form-label font-weight-bold mt-2">QR ID :</label>
+                                                        <input type="checkbox" class="form-control single-select" name="ExistingQrId{{ forloop.counter }}[]" {% if control.isQrcode %} checked {% endif %} id="qr-id-{{ control.id }}">
+                                                    </div>
+                                                </div>
+
+
+
+                                                {% elif control.inspection_type == 'Multigauge' %}
+
+                                                <div class="col-md-4">
+                                                    <label class="form-label font-weight-bold mt-2">Selected Probes :</label>
+
+                                                    <input class="form-control probes-tagify" name="ExistingProbes{{ forloop.counter }}[]" value="{% for probe in item.probes %}{% if probe.parameter.id == control.id %}{{ probe.probe_name }}{% if not forloop.last %},{% endif %}{% endif %}{% endfor %}" placeholder="Add probes...">
+                                                </div>
+
+                                                {% with item.first_probes|dict_get:control.id as first_probe %}
+                                                {% if first_probe %}
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold mt-2">Specification :</label>
+                                                    <input type="text" class="form-control" name="ExistingSpecification{{ forloop.counter }}[]" value="{{ first_probe.specification|default:'' }}" id="specification-{{ control.id }}">
+                                                </div>
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold mt-2">Manual Ucl :</label>
+                                                    <input type="text" class="form-control" name="ExistingManualUcl{{ forloop.counter }}[]" value="{{ first_probe.maxManualvalue|default:'' }}" id="manual-ucl-{{ control.id }}">
+                                                </div>
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold mt-2">Manual Lcl :</label>
+                                                    <input type="text" class="form-control" name="ExistingManualLcl{{ forloop.counter }}[]" value="{{ first_probe.minManualvalue|default:'' }}" id="manual-lcl-{{ control.id }}">
+                                                </div>
+                                                {% endif %}
+                                                {% endwith %}
+
+
+
+                                                {% endif %}
+
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+                    <input type="hidden" id="deleted_ids" name="deleted_ids" value="">
+                    <div id="input-container"></div>
+
+                    <div id="process-container" class="container-fluid">
+                    </div>
+                    <div id="parameters-container" class="process-controls-container">
+                    </div>
+
+
+                    <div class="row justify-content-center mb-5">
+                        <div id="submit-container">
+                            <button type="button" class="btn bg-gradient-primary text-white mt-3" id="SubmitButton">Submit Process</button>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<link rel="stylesheet" href="{% static 'assets/Plugins/tagify/tagify.css' %}">
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/Plugins/tagify/jQuery.tagify.min.js' %}"></script>
+<script nonce="{{csp_nonce}}">
+
+
+
+
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll('.probes-tagify').forEach(function (input) {
+            new Tagify(input, {
+                enforceWhitelist: true,   // only allow from list
+                whitelist: input.value.split(',').filter(Boolean), // initial whitelist from value
+                dropdown: {
+                    enabled: 0 // disable dropdown unless you need suggestions
+                }
+            });
+        });
+    });
+    document.querySelectorAll('.single-select').forEach(checkbox => {
+        checkbox.addEventListener('change', function () {
+            let row = this.closest('.row'); // assumes these are inside a `.row`
+            let checkboxes = row.querySelectorAll('.single-select');
+
+            if (this.checked) {
+                checkboxes.forEach(cb => {
+                    if (cb !== this) cb.checked = false;
+                });
+            }
+        });
+    });
+
+
+
+
+    $(document).ready(function () {
+        // Init tooltips (unchanged)
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+
+        var isClicked = false; // Flag to track clicks
+
+
+
+        $("#GetSapData").click(function () {
+            if (isClicked) {
+                alert("You already fetched the data from SAP!");
+                return;
+            }
+
+            var sapMaterialCode = $("#sap_job_number").val();
+
+            if (!sapMaterialCode || sapMaterialCode.trim() === "") {
+                alert("Please enter SAP Material Code");
+                return;
+            }
+
+            isClicked = true; // Set flag to true after first click
+
+            $.ajax({
+                url: "{% url 'get_process_machine_data' %}",
+                type: "POST",
+                data: {
+                    sapMaterialCode: sapMaterialCode,
+                    plantCode: "{{ partnos.qmsproject.plant.code }}",
+                },
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                dataType: "json",
+                success: function (response) {
+
+                    if (response.error) {
+                        // If there's an error, show a SweetAlert
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: response.error,  // The error message
+                        });
+                        return;
+                    }
+
+                    let processData = response.machine_data || [];
+
+                    let existingProcessMap = new Map();
+
+                    $("#pills-tab .nav-link").each(function () {
+                        let name = $(this).text().trim();
+                        if (!name) return;
+                        let key = name.toLowerCase();
+                        let target = $(this).attr("data-bs-target");
+                        let paneId = target ? target.replace("#", "") : null;
+                        let textarea = null;
+                        let opsSet = new Set();
+
+                        if (paneId) {
+                            let pane = $("#" + paneId);
+
+                        } else {
+                            // fallback: try to find a matching existing-parameter card with the same name
+                            let card = $(".existing-parameter").filter(function () {
+                                let inputName = $(this).find("input[name='ExistingProcessName[]']").val();
+                                return inputName && inputName.trim().toLowerCase() === key;
+                            }).first();
+
+                        }
+
+                        existingProcessMap.set(key, {
+                            tabButton: $(this),
+                            paneId: paneId,
+                        });
+                    });
+
+                    // Ensure processCountIndex starts after existing tabs so generated ids don't collide
+                    let processCountIndex = $("#pills-tab .nav-item").length || 0;
+
+                    // Helper to add new pill + pane for an item and add it to the map
+                    function addSingleProcessNext(item) {
+                        const normalizedName = (item.process_name || "").trim();
+                        const key = normalizedName.toLowerCase();
+
+                        // If by any chance it already exists (race) skip
+                        if (existingProcessMap.has(key)) return;
+
+                        const uniqueTabId = `pills-dyn-${Date.now()}-${processCountIndex}`;
+
+                        // Create nav pill
+                        let newTab = `
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="${uniqueTabId}-tab"
+                                data-bs-toggle="pill"
+                                data-bs-target="#${uniqueTabId}"
+                                type="button" role="tab"
+                                aria-controls="${uniqueTabId}"
+                                aria-selected="false">
+                                ${escapeHtml(normalizedName)}
+                            </button>
+                        </li>
+                    `;
+                        $("#pills-tab").append(newTab);
+
+
+                        // Create tab-pane with the card content (trimmed to relevant fields)
+                        let processContainer = `
+                        <div class="tab-pane fade" id="${uniqueTabId}" role="tabpanel" aria-labelledby="${uniqueTabId}-tab">
+                            <div class="card mb-4 current-parameter" id="SubProcessContainer${processCountIndex}">
+                                <div class="card-body pb-0" >
+                                    <div class="row">
+                                        <div class="col-lg-2">
+                                            <label class="form-label font-weight-bold">Operation Name :</label>
+                                            <input readonly type="text" class="form-control" name="NewProcessName[]" value="${escapeHtml(normalizedName)}" required>
+                                        </div>
+                                        <div class="col-lg-2">
+                                            <label for="DrawingNo${processCountIndex}" class="form-label font-weight-bold">Drawing Part Number :</label>
+                                            <input type="text" class="form-control" id="DrawingNo${processCountIndex}" name="NewDescription[]" placeholder="Description" value="${escapeHtml(item.description || '')}">
+                                        </div>
+
+                                        <div class="col-lg-2">
+                                            <label for="DrawingNo${processCountIndex}" class="form-label font-weight-bold">Drawing Part Number :</label>
+                                            <input type="text" class="form-control" id="DrawingNo${processCountIndex}" name="Newdrawingno[]" placeholder="Drawing Part Number">
+                                        </div>
+
+                                        <div class="col-lg-3 col-md-6 col-12 mb-2">
+
+                                        </div>
+
+                                        <div class="col-lg-3 col-md-6 col-12 d-flex align-items-center mb-2">
+                                            <div class="row w-100">
+                                                <div class="col-md-4 col-12 mb-2">
+                                                    <label class="form-label font-weight-bold ml-3">QC Sheet</label>
+                                                    <div class="custom-checkbox-container ml-3 mt-2">
+                                                        <input type="checkbox" id="QcCheckbox11${processCountIndex}" name="NewqcCheckbox[]" class="custom-checkbox makeCheckBox">
+                                                        <label for="QcCheckbox11${processCountIndex}" class="custom-checkbox-label"></label>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-3 col-12 d-flex mt-3 mb-2">
+                                                    <button type="button" class="btn btn-success btn-sm mt-3 mb-3 add-parameter-btn" data-process-index="${processCountIndex}">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
+
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="ExtraInputContainer1${processCountIndex}" class="ExtraInputContainer1 col-12 p-3"></div>
+                            </div>
+                        </div>
+                    `;
+
+                        $("#pills-tabContent").append(processContainer);
+
+
+                        // init Tagify on the textarea we just added
+                        let pane = $("#" + uniqueTabId);
+
+
+                        // Add to map so duplicates won't be created later
+                        existingProcessMap.set(key, {
+                            tabButton: $(`#${uniqueTabId}-tab`),
+                            paneId: uniqueTabId,
+                        });
+
+
+
+                        processCountIndex++;
+                    }
+
+                    let allTabs = document.querySelectorAll('#pills-tab .nav-link');
+                    let allPanes = document.querySelectorAll('.tab-pane');
+
+                    allTabs.forEach((tab, index) => {
+                        if (index === 0) {
+                            tab.classList.add('active');
+                        } else {
+                            tab.classList.remove('active');
+                        }
+                    });
+
+                    allPanes.forEach((pane, index) => {
+                        if (index === 0) {
+                            pane.classList.add('active', 'show');
+                        } else {
+                            pane.classList.remove('active', 'show');
+                        }
+                    });
+
+
+                    let firstTab = document.querySelector('#pills-tab .nav-link');
+                    if (firstTab) {
+                        let firstTabTrigger = new bootstrap.Tab(firstTab);
+                        firstTabTrigger.show();
+                    }
+
+                    // Utility to escape text used in HTML
+                    function escapeHtml(text) {
+                        if (!text && text !== 0) return "";
+                        return String(text)
+                            .replace(/&/g, "&amp;")
+                            .replace(/</g, "&lt;")
+                            .replace(/>/g, "&gt;")
+                            .replace(/"/g, "&quot;")
+                            .replace(/'/g, "&#039;");
+                    }
+
+                    // Merge/append processes
+                    processData.forEach(function (item) {
+                        if (!item || !item.process_name) return;
+                        let key = String(item.process_name).trim().toLowerCase();
+                        addSingleProcessNext(item);
+                    });
+
+                }, // success
+                error: function (xhr, status, err) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Failed to fetch SAP data. Please try again.',
+                    });
+                }
+            });
+        });
+
+        // Delegated click handler for dynamically added add-parameter buttons
+        document.addEventListener('click', function (event) {
+            const button = event.target.closest('.add-parameter-btn');
+            if (button) {
+                const processIndex = button.getAttribute('data-process-index');
+                if (processIndex !== null) {
+                    // call your existing addParameters11 or equivalent
+                    if (typeof addParameters11 === 'function') addParameters11(processIndex);
+                }
+            }
+        });
+    });
+
+
+
+    // Ensure the function is globally accessible
+    window.addParameters11 = function (processIndex) {
+        const qcCheckbox = document.querySelector(`#QcCheckbox11${processIndex}`);
+        if (qcCheckbox && qcCheckbox.checked) {
+            addParameterFields11(processIndex);
+        }
+    };
+
+    function handleCheckboxChange1(processCount1) {
+        setTimeout(() => {
+            const qcCheckbox11 = document.getElementById(`QcCheckbox11${processCount1}`);
+            const extraContainer = document.getElementById(`ExtraInputContainer1${processCount1}`);
+
+            if (qcCheckbox11 && qcCheckbox11.checked) {
+                if (!extraContainer.hasChildNodes()) {
+                    addParameterFields11(processCount1);
+                }
+            } else {
+                extraContainer.innerHTML = ''; // Remove related parameters
+            }
+        }, 100);
+    }
+
+    window.addParameterFields11 = function (processCount1) {
+        const extraContainer = document.getElementById(`ExtraInputContainer1${processCount1}`);
+
+        if (!extraContainer) {
+            return;
+        }
+
+        const extraRow = document.createElement('div');
+        extraRow.classList.add('row', 'align-items-center', 'input-row1', 'mb-3');
+        extraRow.style.paddingTop = "10px";
+        extraRow.style.marginTop = "10px";
+        extraRow.style.borderTop = "2px solid #2275e2";
+
+        extraRow.innerHTML = `
+                                <div class="col-lg-2">
+                                    <label class="form-label font-weight-bold">Tear Drop No:</label>
+                                    <input type="text" class="form-control" name="NewTeardropno[]" placeholder="Enter Tear Drop No">
+                                </div>
+                                <div class="col-lg-3">
+                                    <label class="form-label font-weight-bold">Parameter Name:</label>
+                                    <input type="text" class="form-control" name="Newparametername[]" placeholder="Enter Parameter Name">
+                                </div>
+                                <div class="col-lg-3">
+                                    <label class="form-label font-weight-bold">Method of Inspection:</label>
+                                    <input type="text" class="form-control" name="Newmethodofinspection[]" placeholder="Enter Method of Inspection">
+                                </div>
+                                <div class="col-lg-2">
+                                    <label class="form-label font-weight-bold">Type:</label>
+                                    <select name="NewInspectionType[]" class="form-control inspection-type-select" data-process-index="${processCount1}">
+                                        <option value="" disabled selected>Select Type</option>
+                                        <option value="ShopFloor">ShopFloor</option>
+                                        <option value="Lab">Lab</option>
+                                        <option value="Visual">Visual</option>
+                                    </select>
+                                </div>
+                                <div class="col-lg-2 mt-4">
+                                    <button type="button" class="btn btn-danger delete-parameter-btn">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                                <div class="col-lg-12">
+                                    <div class="parameter-fields-container11"></div>
+                                </div>
+                            `;
+
+
+        extraContainer.appendChild(extraRow);
+        parameterRowIndex++;
+    };
+
+    document.addEventListener('click', function (event) {
+        if (event.target.closest('.delete-parameter-btn')) {
+            const row = event.target.closest('.input-row1');
+            if (row) {
+                row.remove();
+            }
+        }
+    });
+
+    document.addEventListener('change', function (event) {
+        if (event.target.matches('.inspection-type-select')) {
+            const processIndex = event.target.getAttribute('data-process-index');
+            updateParameterFields11(event.target, processIndex);
+        }
+    });
+
+
+    window.updateParameterFields11 = function (selectElement, processCount1) {
+        const extraContainer = selectElement.closest('.input-row1').querySelector('.parameter-fields-container11');
+        const processType = selectElement.value;
+
+        // Clear previous fields
+        extraContainer.innerHTML = '';
+
+        // Auto-compute parameter row index
+        const parameterRowIndex = extraContainer.querySelectorAll('.input-row').length;
+
+        const parameterFields = document.createElement('div');
+        parameterFields.classList.add('row', 'align-items-center', 'input-row', 'mb-3', 'pl-3', 'mt-2');
+
+        if (processType === 'ShopFloor' || processType === 'Lab') {
+            parameterFields.innerHTML = `
+                                    <div class="col-lg-1">
+                                        <label class="form-label font-weight-bold">USL :</label>
+                                        <input type="text" class="form-control" name="Newucl[]" placeholder="Enter USL">
+                                    </div>
+                                    <div class="col-lg-1">
+                                        <label class="form-label font-weight-bold">LSL :</label>
+                                        <input type="text" class="form-control" name="Newlcl[]" placeholder="Enter LSL">
+                                    </div>
+                                    <div class="col-lg-1">
+                                        <label class="form-label font-weight-bold">Mean:</label>
+                                        <input type="text" class="form-control" name="Newmean[]" readonly>
+                                    </div>
+
+                                    <div class="col-lg-1">
+                                        <label class="form-label font-weight-bold">Submit:</label>
+                                        <input type="checkbox" class="form-control" name="NewAutoSubmit[]" readonly>
+                                    </div>
+                                    <div class="col-lg-1">
+                                        <label class="form-label font-weight-bold">QR ID:</label>
+                                        <input type="checkbox" class="form-control" name="NewQrId[]" readonly>
+                                    </div>
+
+                                    <div class="col-lg-2">
+                                        <label class="form-label font-weight-bold">Set Frequency :</label>
+                                        <input type="text" class="form-control" id="frequency_${processCount1}_${parameterRowIndex}" name="Newfrequencies[]" >
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <div>
+                                            <label class="form-label font-weight-bold">Critical Parameter:</label>
+                                        </div>
+                                        <input type="checkbox" class="form-control toggle-critical-checkbox" name="NewCritical[]"
+                                            id="CriticalCheckbox_${processCount1}_${parameterRowIndex}" data-process-index="${processCount1}" data-parameter-index="${parameterRowIndex}">
+                                    </div>
+                                    <div class="col-md-2 d-none" id="CriticalSelectContainer_${processCount1}_${parameterRowIndex}">
+                                        <div>
+                                            <label for="CriticalSelect" class="form-label mt-2 font-weight-bold">Critical Parameter Type:</label>
+                                        </div>
+                                        <select id="CriticalSelect_${processCount1}_${parameterRowIndex}" name="NewCriticalType[]" class="form-select form-control mt-2 ml-3">
+                                            <option value="">Select an option</option>
+                                            <option value="S">S</option>
+                                            <option value="C">C</option>
+                                            <option value="M">M</option>
+                                            <option value="F">F</option>
+                                        </select>
+                                    </div>
+                                `;
+        } else if (processType === 'Visual') {
+            parameterFields.innerHTML = `
+                                    <div class="col-lg-2">
+                                        <label class="form-label font-weight-bold">Manual Status:</label>
+                                        <input type="text" class="form-control" name="NewmanualStatus[]" value="Not Ok" disabled>
+                                    </div>
+                                    <div class="col-lg-2">
+                                        <label class="form-label font-weight-bold">Set Frequency :</label>
+                                        <input type="text" class="form-control" id="frequency_${processCount1}_${parameterRowIndex}" name="Newfrequencies[]" >
+                                    </div>
+
+                                `;
+        }
+
+        extraContainer.appendChild(parameterFields);
+    };
+
+
+
+
+
+
+
+
+
+    document.addEventListener("change", function (event) {
+        if (event.target.matches(".makeCheckBox")) {
+            let processCount1 = event.target.id.replace("QcCheckbox11", "");
+            handleCheckboxChange1(processCount1);
+        }
+    });
+
+
+
+    // Move this outside DOMContentLoaded and attach directly
+    document.addEventListener('change', function (event) {
+        if (event.target.matches('.toggle-critical-checkbox')) {
+            const processIndex = event.target.dataset.processIndex;
+            const parameterIndex = event.target.dataset.parameterIndex;
+            toggleCriticalSelect5(processIndex, parameterIndex);
+        }
+    });
+
+    window.toggleCriticalSelect5 = function (processCount1, parameterIndex) {
+        const masterCheckbox = document.getElementById(`CriticalCheckbox_${processCount1}_${parameterIndex}`);
+
+        if (!masterCheckbox) {
+            console.warn('Master checkbox not found for:', processCount1, parameterIndex);
+            return;
+        }
+
+        // Select all Critical containers for the same process
+        const containers = document.querySelectorAll(`[id^="CriticalSelectContainer_${processCount1}_"]`);
+        const checkboxes = document.querySelectorAll(`[id^="CriticalCheckbox_${processCount1}_"]`);
+
+        containers.forEach((container, index) => {
+            if (masterCheckbox.checked) {
+                container.classList.remove('d-none');
+                if (checkboxes[index]) checkboxes[index].checked = true;
+            } else {
+                container.classList.add('d-none');
+                if (checkboxes[index]) checkboxes[index].checked = false;
+            }
+        });
+    };
+
+</script>
+
+
+
+{% include 'includes/UpdateControlPlan/FrquencyJs.html' %}
+{% include 'includes/UpdateControlPlan/ParameterJs.html' %}
+{% include 'includes/UpdateControlPlan/ProcessJs.html' %}
+{% include 'includes/UpdateControlPlan/SubmitPlanJs.html' %}
+
+
+<script src="{% static 'internal/js/Admin/updateControlPlan/buttonIndication.js' %}"></script>
+<script src="{% static 'internal/js/Admin/updateControlPlan/deleteParameterRow.js' %}"></script>
+<script src="{% static 'assets/bootstrap.bundle.min.js' %}"></script>
+
+
+{% endblock body %}

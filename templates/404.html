@@ -1,0 +1,26 @@
+{% load static %}
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+</head>
+
+<body>
+
+    <script src="{% static 'assets/Plugins/lottie/lottie-player.js' %}"></script>
+
+
+    <div id="preloader">
+        <div class="box" style="background-color: aliceblue;">
+            <lottie-player src="{% static 'assets/Plugins/lottie/track4042.json' %}" background="transparent" speed="1" style="width:96vw; height:97vh;" loop autoplay></lottie-player>
+        </div>
+    </div>
+
+</body>
+
+</html>

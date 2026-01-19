@@ -1,0 +1,83 @@
+<div class="modal fade" id="supplierMiltcModal" tabindex="-1" aria-labelledby="supplierModalMiltcLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+
+        <form id="supplierMiltcForm" enctype="multipart/form-data">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload Supplier MILTC or Mother MILTC </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="heat_id" id="supplierHeatId" value="{{ rm.id }}">
+                    <input type="file" name="inspection_file" id="filepondInput1" accept="application/pdf">
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="modal fade" id="inwardDimensionModal" tabindex="-1" aria-labelledby="inwardDimensionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form id="inwardDimensionForm" enctype="multipart/form-data">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload Inward Dimension inspection report</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="heat_id" id="inwardHeatId" value="{{ rm.id }}">
+                    <input type="file" name="inspection_file" id="filepondInput2" accept="application/pdf" />
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="modal fade" id="ExternalLabModal" tabindex="-1" aria-labelledby="ExternalLabModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form id="ExternalLabForm" enctype="multipart/form-data">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload External lab report</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="heat_id" id="ExternalHeatId" value="{{ rm.id }}">
+                    <input type="file" name="inspection_file" id="filepondInput3" accept="application/pdf" />
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="modal fade" id="InternalLabModal" tabindex="-1" aria-labelledby="InternalLabModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form id="InternalLabForm" enctype="multipart/form-data">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload Internal lab report</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="heat_id" id="InternalHeatId" value="{{ rm.id }}">
+                    <input type="file" name="inspection_file" id="filepondInput4" accept="application/pdf" />
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>

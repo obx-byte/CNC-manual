@@ -1,0 +1,48 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/Report/Spc-OperationList.css' %}">
+
+<div class="container-fluid" id="container-wrapper">
+    <div class="align-items-center text-center justify-content-between mb-4">
+        <div class="row justify-content-center">
+            <div class="col-md-12">
+                <h5 class="mb-4 fontBold">OPERATIONS FOR PART NUMBER -- <span class="TextTransform">{{ part.part_number }}</span></h5>
+
+
+                <div class="row">
+                    {% for processflow in processflows %}
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card">
+                            <div class="img">
+                                <i class="fas fa-chart-area chart-icon"></i>
+                            </div>
+                            <div class="text">
+                                <p class="h6 font-weight-bold">{{ processflow.operation_name }} -- ( {{processflow.description}} )</p>
+                                <div class="row mt-2 justify-content-center">
+                                    <a href="{% url 'SpcNormal' processflow_id=processflow.id part_id=part.id %}" class="icon-box">
+                                        <span>View Chart</span>
+                                    </a>
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'assets/Plugins/gsap/gsap.min.js' %}"></script>
+
+
+
+
+
+
+{% endblock body %}

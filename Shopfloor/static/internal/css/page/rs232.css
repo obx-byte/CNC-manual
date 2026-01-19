@@ -1,0 +1,37 @@
+.device-card {
+    transition: transform 0.2s ease-in-out;
+    cursor: pointer;
+    border-left: 5px solid;
+    height: 100%;
+}
+
+.device-card:hover {
+    transform: scale(1.05);
+}
+
+.border-online {
+    border-color: #198754 !important;
+}
+
+.border-offline {
+    border-color: #dc3545 !important;
+}
+
+.status-icon {
+    font-size: 1rem;
+    margin-right: 4px;
+}
+
+@media (max-width: 576px) {
+    .card-title {
+        font-size: 0.75rem !important;
+    }
+
+    .status-icon {
+        font-size: 0.9rem !important;
+    }
+}
+
+.deviceName {
+    font-size: 0.85rem;
+}

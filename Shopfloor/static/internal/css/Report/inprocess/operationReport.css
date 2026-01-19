@@ -1,0 +1,39 @@
+#ParametersTable {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    /* Ensures consistent column widths */
+}
+
+#ParametersTable thead th,
+#ParametersTable tbody td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+#ParametersTable thead th {
+    position: sticky;
+    top: 0;
+    background-color: #0077B5;
+    /* Matches header background color */
+    color: white;
+    z-index: 2;
+}
+
+.table-responsive {
+    max-height: 64vh;
+    /* Adjust height to your needs */
+    overflow-y: auto;
+    /* Enables vertical scrolling */
+    overflow-x: hidden;
+    /* Prevents horizontal scrolling */
+}
+
+.MarginRight {
+    margin-right: 8px;
+}
+
+#loading-container {
+    display: none;
+    margin-top: 40px;
+}

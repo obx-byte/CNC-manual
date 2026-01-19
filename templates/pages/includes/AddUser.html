@@ -1,0 +1,123 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'internal/css/page/createuser.css' %}">
+
+<form action="" method="post" id="UserCreateForm">
+    <div class="row mt-5 justify-content-center">
+        <div class="col-md-8 p-3 card">
+
+            <div class="row justify-content-center mt-1">
+                <h4 class="text-black">Create User</h4>
+            </div>
+
+            <div class="row mt-4">
+
+                <div class="col-md-6">
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <span class="text-black">Plant</span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <select id="plant" name="Plant" class="slimSelect mt-1" required>
+                                <option hidden selected value="">Select Plant</option>
+                                {% for plant in plants %}
+                                {% if plant.plant_code == userPlant %}
+                                <option value="{{ plant.code }}" selected>({{plant.code }}) -- {{ plant.name }}</option>
+                                {% else %}
+                                <option value="{{ plant.code }}">({{ plant.code }}) -- {{ plant.name }}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <span class="text-black">Department</span>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <select id="department" name="Department" class="slimSelect mt-1" required>
+                                <option hidden selected value="">Select Department</option>
+                                {% for department in departments %}
+                                {% if department.department_code == userDepartment %}
+                                <option value="{{ department.code }}" selected>({{department.code }}) -- {{ department.name}}</option>
+                                {% else %}
+                                <option value="{{ department.code }}">({{department.code }}) -- {{ department.name}}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <span class="text-black">Employees</span>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <select id="newUser" class="slimSelect mt-1" name="newUser">
+
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <span class="text-black"> Select Role</span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <select name="role" id="role" class="slimSelect mt-1" required>
+
+                                {% for role in roles %}
+
+                                {% if role.role_name == "Admin" %}
+
+                                {% else %}
+
+                                <option value="{{role.role_id}}">{{role.role_name}}</option>
+
+                                {% endif %}
+                                {% endfor %}
+
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-5 justify-content-center">
+                <button class="btn  btn-primary mb-2 letterSpace" name="LGBEmployeeSubmit" value="submit" id="submitBtn" type="submit">
+                    Submit
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+</form>
+
+<script src="{% static 'internal/js/pages/createuser.js' %}"></script>

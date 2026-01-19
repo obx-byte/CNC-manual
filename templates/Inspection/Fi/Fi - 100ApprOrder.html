@@ -1,0 +1,136 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+
+
+{% block body %}
+
+{% load custom_filters %}
+
+<link rel="stylesheet" href="{% static 'internal/css/Inspection/approveOrder.css' %}">
+
+
+<div class="container-fluid" id="container-wrapper">
+
+    <div class="col-lg-12">
+
+
+        <form method="POST" class="approval-form">
+
+            {% csrf_token %}
+            <div class="row approval-header align-items-center mb-3 shadow-lg">
+                <div class="col-lg-4">
+                    <h5>
+                        Work Order :
+                        <span class="badge bg-warning text-dark">{{ work_order.workOrderNumber }}</span>
+                    </h5>
+
+                </div>
+                <div class="col-lg-4">
+                    <h5>{{ process_id.operation_name }}</h5>
+                </div>
+
+                <div class="col-lg-4">
+                    <h5>{{ process_id.description }}</h5>
+
+                </div>
+
+            </div>
+
+
+
+
+
+
+            <div class="card p-3">
+                <div class="row justify-content-end mb-2 mr-2 ">
+                    <button type="button" id="select-all" class="btn btn-primary btn-sm select-toggle-btn me-2">Select All</button>
+                    <button type="button" id="unselect-all" class="btn btn-secondary ml-2 btn-sm select-toggle-btn">Unselect All</button>
+                </div>
+
+                <div class="parameter-table-container shadow-sm">
+                    <table class="parameter-table">
+                        <thead>
+                            <tr>
+                                <th>Operation</th>
+                                <th>Parameter</th>
+                                <th>Tear Drop No</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Shift</th>
+                                <th>Employee Code</th>
+                                <th>USL</th> {# NEW #}
+                                <th>LSL</th> {# NEW #}
+                                <th>Actual Value</th>
+                                <th>Status</th>
+                                <th>Actual Status</th>
+
+                                <th>Approve</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <tbody>
+                            {% for report in reports %}
+                            <tr>
+                                <td>{{ report.processflows.operation_name }}</td>
+                                <td>{{ report.parameter_name }}</td>
+                                <td>{{ report.tear_drop_no }}</td>
+                                <td>{{ report.date|default:'-' }}</td>
+                                <td>{{ report.time|default:'-' }}</td>
+                                <td>{{ report.shift|default:'-' }}</td>
+                                <td>{{ report.employee_code|default:'-' }}</td>
+                                <td>{{ report.ucl|default:'-' }}</td>
+                                <td>{{ report.lcl|default:'-' }}</td>
+                                <td>{{ report.actual_val|default:'-' }}</td>
+                                <td>{{ report.status|default:'-' }}</td>
+                                <td>{{ report.actualStatus|default:'-' }}</td>
+                                <td>
+                                    <input type="checkbox" name="approval_status_{{ report.id }}" '{% if report.approval == "Approved" %}' checked{% endif %}>
+                                </td>
+                                {% empty %}
+                            <tr>
+                                <td colspan="13">No reports available</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+
+
+                </div>
+            </div>
+
+            <div class="row mt-4 submit-btn px-5">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="approved_by" required placeholder="Approved By">
+
+                </div>
+                <div class="col-md-4"></div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary">Submit Approval</button>
+
+                </div>
+            </div>
+            <!-- Select All / Unselect All Buttons -->
+
+        </form>
+    </div>
+
+
+    <script nonce="{{ csp_nonce }}">
+        document.getElementById("select-all").addEventListener("click", function () {
+            const checkboxes = document.querySelectorAll("input[type='checkbox']");
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = true;
+            });
+        });
+
+        document.getElementById("unselect-all").addEventListener("click", function () {
+            const checkboxes = document.querySelectorAll("input[type='checkbox']");
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+        });
+    </script>
+
+    {% endblock body %}

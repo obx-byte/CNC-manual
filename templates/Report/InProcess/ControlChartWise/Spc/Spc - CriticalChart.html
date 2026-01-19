@@ -1,0 +1,141 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<script src="{% static 'External_files/Plugins/jquery/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'External_files/Plugins/Highcharts/highcharts.js' %}"></script>
+<script src="{% static 'assets/Plugins/gsap/gsap.min.js' %}"></script>
+
+<!-- <script src="{% static 'External_files/Highcharts/highcharts-3d.js' %}"></script> -->
+<script src="{% static 'External_files/Plugins/Highcharts/exporting.js' %}"></script>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // Animate the card container
+        gsap.from(".card", {
+            opacity: 0,
+            y: 50,
+            duration: 1,
+            ease: "power2.out",
+            delay: 0.2
+        });
+
+
+    });
+</script>
+
+
+
+<h4 class="text-center">{{ processflow.operation_name }} -- SPC Chart </h4>
+<div class="row justify-content-center">
+    <div class="col-md-12 p-4">
+        <div class="row justify-content-center">
+            {% for chart in chart_data %}
+            <div class="col-md-3">
+                <div class="card mb-4 shadow-lg" style="border: 1px solid #e0e0e0; border-radius: 5px;">
+                    <div class="card-body">
+
+                        <p class="text-center" style="margin-bottom: 5px;">
+                            <span class="badge p-2 text-white bg-danger">USL: {{ chart.ucl }}</span>
+                            <span class="badge p-2 text-white bg-primary">LSL: {{ chart.lcl }}</span>
+                            <span class="badge p-2 text-white bg-success">Mean: {{ chart.mean }}</span>
+                        </p>
+
+                        <div id="chart-{{ forloop.counter }}" style="width:100%; height:300px;"></div>
+                    </div>
+                </div>
+
+                <script type="text/javascript">
+                    document.addEventListener('DOMContentLoaded', function () {
+                        const chart = Highcharts.chart('chart-{{ forloop.counter }}', {
+                            chart: {
+                                type: 'line',
+                                backgroundColor: '#f4f6f9',
+                                borderRadius: 5,
+                                shadow: true,
+                                zoomType: 'x', // Enable zooming along the x-axis (can use 'xy' for both axes)
+                                panning: true, // Enable dragging
+                                panKey: 'shift', // Hold 'Shift' to pan (drag)
+                            },
+                            title: {
+                                text: '{{ chart.teardrop_no }}. {{ chart.parameter_name }} Control Chart',
+                                style: {
+                                    fontWeight: 'bold',
+                                    fontSize: '12px'
+                                }
+                            },
+                            xAxis: {
+                                categories: {{ chart.frequencies | safe }}, // All frequencies
+                        title: {
+                        text: 'Frequency'
+                    }
+                            },
+                        yAxis: {
+                        title: {
+                            text: 'Parameter Values'
+                        },
+                        plotLines: [
+                            { color: 'red', value: {{ chart.ucl }}, width: 2, dashStyle: 'ShortDash' },
+                        { color: 'blue', value: {{ chart.lcl }}, width: 2, dashStyle: 'ShortDash' },
+                        { color: 'green', value: {{ chart.mean }}, width: 2, dashStyle: 'ShortDash' }
+                                ]
+                            },
+                        series: [{
+                            name: 'Actual Values',
+                            data: {{ chart.actual_values | safe }},
+                        color: '#007bff',
+                        marker: {
+                            enabled: true
+                        }
+                            }],
+                        tooltip: {
+                        shared: true,
+                    },
+                        credits: {
+                        enabled: false
+                    },
+                        accessibility: {
+                        enabled: false
+                    }
+                        });
+
+                    // Add mouse wheel zoom functionality
+                    const container = chart.container;
+
+                    container.addEventListener('wheel', function (event) {
+                        event.preventDefault(); // Prevent the page from scrolling
+
+                        const xAxis = chart.xAxis[0];
+                        const extremes = xAxis.getExtremes();
+                        const range = extremes.max - extremes.min;
+
+                        if (event.deltaY < 0) {
+                            // Scroll up (Zoom In)
+                            const newMin = extremes.min + range * 0.1;
+                            const newMax = extremes.max - range * 0.1;
+
+                            if (newMin < newMax) {
+                                xAxis.setExtremes(newMin, newMax);
+                            }
+                        } else {
+                            // Scroll down (Zoom Out)
+                            const newMin = Math.max(extremes.dataMin, extremes.min - range * 0.1);
+                            const newMax = Math.min(extremes.dataMax, extremes.max + range * 0.1);
+
+                            xAxis.setExtremes(newMin, newMax);
+                        }
+                    });
+                    });
+                </script>
+            </div>
+            {% endfor %}
+
+
+
+        </div>
+    </div>
+</div>
+
+{% endblock body %}

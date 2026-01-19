@@ -1,0 +1,129 @@
+body {
+  background-color: #f5f5f5;
+  background-image: url(../images/finalbg.png);
+}
+
+.form-container {
+  background: rgba(255, 255, 255, 0.52);
+  padding: 50px;
+  border-radius: 10px;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  font-family: Cambria, Cochin, Georgia, Times, "Times New Roman", serif;
+}
+
+.navbar-brand img {
+  width: 100px;
+  height: auto;
+}
+
+.navbar-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: bold;
+  font-size: 24px;
+  white-space: nowrap;
+  font-family: Cambria, Cochin, Georgia, Times, "Times New Roman", serif;
+}
+
+.navbar-toggler {
+  margin-left: auto;
+}
+
+.navbar-nav {
+  margin-left: auto;
+  align-items: center;
+}
+
+@media (max-width: 992px) {
+  .navbar-center {
+    position: static;
+    transform: none;
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  .navbar-toggler {
+    margin-left: 0;
+  }
+}
+
+.form-label {
+  font-size: larger;
+  color: #0b374b;
+  font-weight: 600;
+}
+
+.ss-main .ss-single-selected .placeholder {
+  background-color: #ffffff;
+  border-bottom-right-radius: 5px;
+}
+
+/* Sidebar styles */
+.sidebar {
+  position: fixed;
+  top: 65px;
+  left: -250px;
+  width: 250px;
+  height: 100%;
+  background: #0b374b;
+  transition: left 0.3s;
+  z-index: 1000;
+}
+
+.sidebar.show {
+  left: 0;
+}
+
+.sidebar .nav-link {
+  color: #fff;
+}
+
+.sidebar .nav-link:hover {
+  background: white;
+  border-radius: 5px;
+  color: #23617d;
+}
+
+.sidebar .nav-item {
+  padding: 15px;
+}
+
+/* Responsive Icon */
+.menu-icon {
+  position: fixed;
+  top: 15px;
+  left: 170px;
+  cursor: pointer;
+  color: #0b374b;
+  font-size: 24px;
+  z-index: 1050;
+}
+
+/* Responsive CSS */
+@media (max-width: 768px) {
+  .menu-icon {
+    font-size: 20px;
+    left: 10px;
+    top: 10px;
+  }
+
+  .sidebar {
+    width: 200px;
+  }
+}
+
+@media (max-width: 576px) {
+  .menu-icon {
+    font-size: 18px;
+    left: 8px;
+    top: 8px;
+  }
+
+  .sidebar {
+    width: 180px;
+  }
+}

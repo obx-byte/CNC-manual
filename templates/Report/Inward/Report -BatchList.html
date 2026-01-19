@@ -1,0 +1,80 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/Report/Spc-PartList.css' %}">
+
+<link rel="stylesheet" href="{% static 'assets/Plugins/filepond/filepond.css' %}">
+
+<script src="{% static 'assets/Plugins/filepond/filepond.js' %}"></script>
+<script src="{% static 'assets/Plugins/filepond/filepond-plugin-file-validate-type.min.js' %}"></script>
+
+
+
+<link rel="stylesheet" href="{% static 'internal/css/button-dropdown.css' %}">
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header py-3 d-flex flex-row  justify-content-center">
+                    <h6 class="m-0 font-weight-bold text-primary">BATCH LIST</h6>
+                </div>
+                <div class="table-responsive px-3 pb-3">
+                    <table class="table align-items-center table-flush table-hover" id="BatchTable">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="font-size: 15px;">Date</th>
+                                <th class="text-center" style="font-size: 15px;">Batch No</th>
+                                <th class="text-center" style="font-size: 15px;">Batch Qty</th>
+                                <th class="text-center" style="font-size: 15px;">Invoice No</th>
+
+                                <th class="text-center" style="font-size: 15px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for batch in batches %}
+                            <tr>
+                                <td class="text-center" style="font-size: 14px;">{{ batch.created_at|date:"M d, Y" }}</td>
+                                <td class="text-center" style="font-size: 14px;">{{ batch.batch_no }}</td>
+                                <td class="text-center" style="font-size: 14px;">{{ batch.batch_qty }}</td>
+                                <td class="text-center" style="font-size: 14px;">{{ batch.invoice.invoice_number }}</td>
+
+                                <td class="text-center" style="font-size: 14px;">
+
+                                    <a href="{% url 'forgeList' %}" class="button1">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#BatchTable').DataTable();
+    });
+
+</script>
+
+
+
+
+{% endblock body %}

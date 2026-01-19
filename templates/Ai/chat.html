@@ -1,0 +1,162 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+
+{% block body %}
+
+{% include 'Ai/includes/aiChatCss.html' %}
+
+
+<style>
+    #chatContainer {
+        height: 600px;
+        /* ✅ Fixed height for entire chat card */
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .chat-box {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        background: #f9f9f9;
+        margin-bottom: 10px;
+        /* space before input */
+    }
+
+    .chat-input {
+        display: flex;
+        padding: 10px;
+        background: white;
+        border-top: 1px solid #ccc;
+        /* ❌ Remove absolute positioning */
+        /* ✅ Use static positioning within flex container */
+    }
+</style>
+
+
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6 card p-3 mt-5" id="chatContainer">
+            <!-- Scrollable Chat Box -->
+            <div id="chatBox" class="chat-box">
+                <div id="response"></div>
+            </div>
+
+            <!-- Typing Bubble -->
+            <div class="chat-bubble d-none" id="chatLoading">
+                <div class="typing">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+
+            <!-- Spacer if needed -->
+            <div id="spacer" style="height: 10px;"></div>
+
+            <!-- Input Form -->
+            <form id="aiForm" method="post" class="chat-input">
+                <input type="text" class="form-control" name="prompt" id="prompt" autocomplete="off" placeholder="Type your message...">
+                <button type="submit" class="Send-button ml-2">
+                    <div class="svg-wrapper-1">
+                        <div class="svg-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+                                <path fill="none" d="M0 0h24v24H0z"></path>
+                                <path fill="currentColor" d="M1.946 9.315c-.522-.174-.527-.455.01-.634l19.087-6.362c.529-.176.832.12.684.638l-5.454 19.086c-.15.529-.455.547-.679.045L12 14l6-8-8 6-8.054-2.685z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <span>Send</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+
+
+<script>
+    $(document).ready(function () {
+        // Stop speech when page refreshes
+        window.speechSynthesis.cancel();
+        scrollToBottom();
+
+        $("#aiForm").on("submit", function (e) {
+            e.preventDefault();
+
+            const prompt = $("#prompt").val().trim();
+            if (prompt === "") return;
+
+            $("#prompt").val("");
+            addMessage(prompt, "user-message");
+
+            $('#ResponseText').removeClass("d-none");
+
+            const loadingMessage = addMessage(`
+                <div class="chat-bubble" id="chatLoading">
+                    <div class="typing">
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                    </div>
+                </div>
+                `, "loading-message"
+            );
+            document.getElementById("response").appendChild(document.getElementById("spacer"));
+
+            console.log(prompt, "prompt")
+
+            $.ajax({
+                url: "{% url 'send_prompt' %}",
+                type: "POST",
+                headers: { 'X-CSRFToken': "{{ csrf_token}}" },
+                data: { prompt: prompt },
+                success: function (data) {
+                    console.log(data, "dataaaa");
+                    $(".loading-message").remove();
+
+                    if (data.success && data.response) {
+                        addMessage(data.response, "ai-message");
+                        animateAvatar(true);
+                        scrollToBottom();
+                    } else {
+                        addMessage(`Error: ${data.error || "No response from server"}`, "error-message");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $(".loading-message").remove();
+                    addMessage(`An error occurred: ${error}`, "error-message");
+                }
+            });
+        });
+
+        function addMessage(text, className) {
+            let messageDiv = `<div class="${className} mt-2 mb-2">${text}</div>`;
+            $("#response").prepend(messageDiv);
+        }
+
+        function scrollToBottom() {
+            $("#chatBox").scrollTop($("#chatBox")[0].scrollHeight);
+        }
+
+
+
+        function animateAvatar(start) {
+            $("#avatar").toggleClass("talking", start);
+        }
+    });
+</script>
+
+
+
+
+{% endblock body %}

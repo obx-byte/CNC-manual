@@ -1,0 +1,193 @@
+<script>
+    const workOrderCreation = {
+        "noWorkOrder": 0
+    };
+
+    let tagify;
+    let debounceTimer;
+    let isHandlingInput = false;
+    let isAlertShown = false;
+    let isTagAlertShown = false;
+
+    $(document).ready(function () {
+        const input = document.querySelector('#workorder_number');
+        tagify = new Tagify(input, {
+            delimiters: "\n",
+            maxTags: Infinity,
+            trim: true
+        });
+
+        // Get the span element to display the tag count
+        const tagLimitMessage = document.getElementById('tagLimitMessage');
+
+        // Update the tag count whenever tags are added or removed
+        tagify.on('add', function () {
+            updateTagCount();
+            debounceCheckTagsInDatabase(tagify.value.map(tag => tag.value));
+        });
+        tagify.on('remove', function () {
+            updateTagCount();
+            validateTagCount(tagify.value.map(tag => tag.value));
+        });
+        tagify.on('change', function () {
+            debounceCheckTagsInDatabase(tagify.value.map(tag => tag.value));
+        });
+
+        input.addEventListener('paste', function (e) {
+            e.preventDefault();
+            const pastedData = (e.clipboardData || window.clipboardData).getData('text');
+            const cleanedData = pastedData.replace(/,/g, '').split(/\s*\n\s*/).filter(tag => isValidTag(tag));
+
+            const uniqueTags = Array.from(new Set(cleanedData));
+            addTagsToTagify(uniqueTags);
+            debounceCheckTagsInDatabase(uniqueTags);
+        });
+
+        $('#production_order_qty, #number_of_container').on('input', function () {
+            if (isHandlingInput) return;
+            isHandlingInput = true;
+            handleInputChange();
+            setTimeout(() => { isHandlingInput = false; }, 300);
+        });
+    });
+
+    function isValidTag(input) {
+        const tagPattern = /^[^\s]+$/;
+        return tagPattern.test(input.trim());
+    }
+
+    function addTagsToTagify(tags) {
+        const existingTags = tagify.value.map(tag => tag.value);
+        const newTags = tags.filter(tag => !existingTags.includes(tag));
+
+        if (newTags.length > 0) {
+            tagify.addTags(newTags);
+        }
+    }
+
+    function debounceCheckTagsInDatabase(tags) {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            checkTagsInDatabase(tags);
+        }, 800);
+    }
+
+    function checkTagsInDatabase(tags) {
+        if (!tags.length) return;
+
+        $.ajax({
+            url: '{% url "check_workorder_numbers" %}',
+            method: 'POST',
+            data: JSON.stringify({ tags: tags }),
+            contentType: 'application/json',
+            headers: {
+                'X-CSRFToken': "{{ csrf_token }}",
+            },
+            success: function (response) {
+                if (response.existingTags.length > 0) {
+                    if (!isAlertShown) {
+                        isAlertShown = true;
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Work Order Number Exists',
+                            text: `The following work order numbers already exist: ${response.existingTags.join(', ')}`,
+                            confirmButtonText: 'OK',
+                        }).then(() => {
+                            isAlertShown = false;
+                            response.existingTags.forEach(tag => {
+                                tagify.removeTag(tag);
+                            });
+                            document.getElementById("workorder_number").value = "";
+                        });
+                    }
+                } else {
+                    isAlertShown = false;
+                }
+            },
+            error: function (xhr, status, error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error Occurred',
+                    text: `There was an error checking tags: ${error}`,
+                    confirmButtonText: 'OK',
+                });
+                console.error('Error checking tags:', error);
+            }
+        });
+    }
+
+    function handleInputChange() {
+        const productionOrderQty = document.getElementById('production_order_qty').value.trim();
+        const qtyPerContainer = document.getElementById('number_of_container').value.trim();
+        const workOrderNumberTextarea = document.getElementById("workorder_number");
+
+        workOrderNumberTextarea.removeAttribute("disabled");
+
+        if (!productionOrderQty || !qtyPerContainer) {
+            tagify.removeAllTags();
+            document.getElementById('workorder_number').value = '';
+            tagify.settings.maxTags = 0;
+        } else {
+            calculateTagsLimit();
+        }
+    }
+
+    function calculateTagsLimit() {
+        const productionOrderQty = parseInt(document.getElementById('production_order_qty').value) || 0;
+        const qtyPerContainer = parseInt(document.getElementById('number_of_container').value) || 0;
+
+        if (qtyPerContainer > 0) {
+            const numberOfContainers = Math.ceil(productionOrderQty / qtyPerContainer);
+            workOrderCreation["noWorkOrder"] = numberOfContainers;
+
+            updateRemainingTagsMessage(numberOfContainers);
+
+            setTimeout(() => {
+                tagify.settings.maxTags = numberOfContainers;
+
+                Swal.fire({
+                    title: 'Tag Limit Updated',
+                    text: `You can add up to ${numberOfContainers} work order numbers`,
+                    icon: 'info',
+                    confirmButtonText: 'OK',
+                });
+            }, 1000);
+        }
+    }
+
+    function updateTagCount() {
+        const tagCount = tagify.value.length;
+        document.getElementById('NewLimit').textContent = `${tagCount}`;
+
+        const numberOfContainers = workOrderCreation["noWorkOrder"];
+        updateRemainingTagsMessage(numberOfContainers - tagCount);
+    }
+
+    function updateRemainingTagsMessage(remainingTags) {
+        const tagLimitMessage = document.getElementById('tagLimitMessage');
+        if (remainingTags > 0) {
+            tagLimitMessage.innerText = `You can add up to ${remainingTags} more work order numbers.`;
+        } else {
+            tagLimitMessage.innerText = `You have reached the maximum limit of work order numbers.`;
+        }
+    }
+
+
+
+    function validateTagCount(tags) {
+        const requiredWorkOrders = workOrderCreation["noWorkOrder"];
+        const enteredWorkOrders = tags.length;
+
+        if (enteredWorkOrders < requiredWorkOrders && !isTagAlertShown) {
+            isTagAlertShown = true;
+            Swal.fire({
+                title: 'Incomplete Work Orders',
+                text: `You need to enter ${requiredWorkOrders - enteredWorkOrders} more work order(s).`,
+                icon: 'warning',
+                confirmButtonText: 'OK',
+            }).then(() => {
+                isTagAlertShown = false;
+            });
+        }
+    }
+</script>

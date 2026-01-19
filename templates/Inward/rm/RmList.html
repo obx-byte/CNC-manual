@@ -1,0 +1,101 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+
+{% block body %}
+<link rel="stylesheet" href="{% static 'internal/css/Report/Spc-PartList.css' %}">
+<link rel="stylesheet" href="{% static 'internal/css/inward/rmList.css' %}">
+
+<link rel="stylesheet" href="{% static 'assets/Plugins/filepond/filepond.css' %}">
+<link rel="stylesheet" href="{% static 'internal/css/button-dropdown.css' %}">
+
+
+
+<a href="{% url 'get_invoice_rm' %}" class="btn btn-sm text-white bg-gradient-primary ml-4 mb-3 float-end"> Get Invoice </a>
+<input type="hidden" value="{{ csrf_token }}" id="csrfToken">
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4" data-aos="fade-up">
+                <div class="card-header py-3 d-flex flex-row  justify-content-center">
+                    <h6 class="m-0 font-weight-bold text-primary">RM LIST</h6>
+                </div>
+                <div class="table-responsive px-3 pb-3">
+                    <table class="table align-items-center table-flush table-hover" id="RmTable">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="font-size: 15px;">Date</th>
+                                <th class="text-center" style="font-size: 15px;">Heat Number</th>
+                                <th class="text-center" style="font-size: 15px;">Invoice No</th>
+                                <th class="text-center" style="font-size: 15px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rm in raw_material %}
+                            <tr>
+                                <td class="text-center" style="font-size: 14px;">{{ rm.created_at|date:"M d, Y" }}</td>
+                                <td class="text-center" style="font-size: 14px;">{{ rm.heat_number }}</td>
+                                <td class="text-center" style="font-size: 14px;">{{ rm.invoice.invoice_number }}</td>
+
+                                <td class="text-center" style="font-size: 14px;">
+
+                                    <div class="row justify-content-center">
+
+                                        <a href="{% url 'RmSet' heat_id=rm.id %}" class="btn btn-sm bg-gradient-primary text-white">view</a>
+
+                                        <div class="dropdown ml-3">
+                                            <button class="btn btn-sm btn-primary dropdown-toggle action-button" type="button" id="moreActionsDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                <i class="fas fa-ellipsis-h"></i> More Actions
+                                            </button>
+                                            <div class="dropdown-menu custom-dropdown" aria-labelledby="moreActionsDropdown">
+
+                                                <button id="SupplierMiltc" data-heat="{{ rm.id }}" class="dropdown-item">
+                                                    <i class="fas fa-file-signature text-success"></i> Supplier MILTC or Mother MILTC
+                                                </button>
+
+                                                <button id="ExternalLab" data-heat="{{ rm.id }}" class="dropdown-item">
+                                                    <i class="fas fa-vials text-primary"></i> External lab report
+                                                </button>
+
+                                                <button id="InwardDimension" data-heat="{{ rm.id }}" class="dropdown-item">
+                                                    <i class="fas fa-ruler-combined text-info"></i> Internal lab report
+                                                </button>
+
+                                                <button id="InternalLab" data-heat="{{ rm.id }}" class="dropdown-item">
+                                                    <i class="fas fa-microscope text-warning"></i> Inward Dimension inspection report
+                                                </button>
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% include 'Inward/includes/RmModal.html' %}
+
+
+
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+<script src="{% static 'assets/Plugins/filepond/filepond.js' %}"></script>
+<script src="{% static 'assets/Plugins/filepond/filepond-plugin-file-validate-type.min.js' %}"></script>
+
+<script src="{% static 'internal/js/inward/rmList.js' %}"></script>
+
+{% endblock body %}

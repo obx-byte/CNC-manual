@@ -1,0 +1,215 @@
+<script nonce="{{csp_nonce}}">
+    function displayParameter(parameter) {
+        if (!parameter || !parameter.name) {
+            console.error("Invalid parameter data:", parameter);
+            alert("Error: Invalid parameter data.");
+            return;
+        }
+
+        let parameterList = $('#parameterList');
+        parameterList.empty();
+
+        let listItem;
+
+        if (parameter.parameter_type === "ShopFloor") {
+            listItem = `
+            <div class="mt-1">
+                <div class="col-sm-12 p-2" style="width: 100%;max-width: 100%;">
+                    <table class="table table-bordered" style="background-color:white;">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Parameter</th>
+                                <th>Min</th>
+                                <th>Max</th>
+                                <th>M.of.Inspection</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>${parameter.TearDropNo}</td>
+                                <td>${parameter.name}</td>
+                                <td>${parameter.lcl}</td>
+                                <td>${parameter.ucl}</td>
+                                <td>${parameter.methodInspection}</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <input class="form-control mt-1" type="text" id="${parameter.id}_actual_val" />
+
+                <span hidden id="${parameter.id}_status">Status: </span>
+                <div class="mt-4 justify-content-center">
+                    <button id="ShowButton" class="btn btn-primary btn-lg">Submit Values</button>
+                </div>
+            </div>`;
+        } else if (parameter.parameter_type === "Visual") {
+            listItem = `
+            <div class="mt-1">
+                <div class="col-sm-12 p-2" style="width: 100%;max-width: 100%;">
+                    <table class="table table-bordered" style="background-color:white;">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Parameter</th>
+                                <th>M.of.Inspection</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>${parameter.TearDropNo}</td>
+                                <td>${parameter.name}</td>
+                                <td>${parameter.methodInspection}</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="mt-2 d-flex flex-column flex-sm-row justify-content-center gap-2">
+                   <button class="btn btn-success" id="okButton">OK</button>
+                    <button class="btn btn-danger ml-5" id="notOkButton">Not OK</button>
+                </div>
+
+            </div>`;
+        } else {
+            console.error("Invalid parameter type.");
+            alert("Error: Invalid parameter type.");
+            return;
+        }
+
+        parameterList.append(listItem);
+        currentParameterId = parameter.id;
+
+        if (parameter.parameter_type === "ShopFloor") {
+            const inputElement = document.getElementById(`${parameter.id}_actual_val`);
+            if (inputElement) {
+                inputElement.addEventListener('focus', () => {
+                    onFocusAjaxCall(parameter.id, parameter.ucl, parameter.lcl);
+                });
+                inputElement.addEventListener('input', () => {
+                    validateInput(inputElement, parameter.ucl, parameter.lcl);
+                });
+                inputElement.addEventListener('keypress', (event) => {
+                    if (!allowOnlyNumbersAndDot(event)) {
+                        event.preventDefault();
+                    }
+                });
+                inputElement.focus();
+            }
+
+            const submitButton = document.getElementById('ShowButton');
+            if (submitButton) {
+                submitButton.addEventListener('click', () => {
+                    submitActualValues('input');
+                });
+            }
+        } else if (parameter.parameter_type === "Visual") {
+            const okBtn = document.getElementById('okButton');
+            const notOkBtn = document.getElementById('notOkButton');
+            if (okBtn) okBtn.addEventListener('click', () => submitActualValues('OK'));
+            if (notOkBtn) notOkBtn.addEventListener('click', () => submitActualValues('NOT OK'));
+        }
+
+        document.getElementById(`${parameter.id}_actual_val`).focus();
+    }
+
+    function submitActualValues(type) {
+
+        let actualVal = "";
+        let inputElement = ''
+        let status = null;
+        let actualStatus = null;
+        let frequency = null;
+        let machineNoValue = null;
+
+
+        if (type === 'input') {
+            const inputElement = $(`#${currentParameterId}_actual_val`); // Get the jQuery object
+            if (!inputElement.length) {
+                console.error(`Element with ID '${currentParameterId}_actual_val' not found.`);
+                return;
+            }
+
+            actualVal = inputElement.val()?.trim(); // Get the value and trim whitespace
+
+            if (!actualVal) {
+                alert("The input value cannot be empty. Please enter a valid number.");
+                return; // Stop submission
+            }
+
+            status = $(`#${currentParameterId}_status`).data("status") || "not_ok";
+        } else {
+            actualStatus = type;
+        }
+
+
+
+        $.ajax({
+            type: 'POST',
+            url: '{% url "fi_updateVal" work_order_id=work_order_id %}',
+            data: {
+                'parameters_data': JSON.stringify([ {
+                    "parameter_id": currentParameterId,
+                    "actual_val": actualVal,
+                    "actualStatus": actualStatus,
+                    "status": status,
+                    "employee_code": "{{ employee_code }}"
+                } ]),
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function (data) {
+                if (data.success) {
+                    loadNextParameter();
+                } else {
+                    alert(data.message);
+                }
+            },
+            error: function () {
+                alert("Error updating parameter values.");
+            }
+        });
+    }
+
+
+
+
+
+    function loadNextParameter() {
+        $.ajax({
+            type: 'POST',
+            url: '{% url "fi_next_param" work_order_id=work_order_id %}',
+            data: {
+                'process_id': currentParameterId,
+                'workorder_id': "{{ work_order_id}}",
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function (data) {
+                if (data.message == "redirect") {
+                    var $form = $('<form>').attr({
+                        method: 'POST',
+                        action: "{% url 'fiscanqr' %}",
+                    }).css('display', 'none');
+                    $form.append($('<input>').attr({
+                        type: 'hidden',
+                        name: 'csrfmiddlewaretoken',
+                        value: '{{csrf_token}}'
+                    }));
+                    $('body').append($form);
+                    $form.submit();
+                } else if (data.success) {
+
+                    displayParameter(data.parameter);
+                } else {
+                    alert(data.message);
+                }
+            },
+            error: function () {
+                alert("Error loading next parameter.");
+            }
+        });
+    }
+</script>

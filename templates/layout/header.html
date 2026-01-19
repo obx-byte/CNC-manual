@@ -1,0 +1,70 @@
+{% load static %}
+
+<nav class="navbar navbar-expand navbar-light bg-navbar topbar mb-4 static-top">
+    {% if request.user.is_authenticated %}
+
+    <button id="sidebarToggleTop" class="btn btn-link rounded-circle mr-3">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    {% else %}
+
+    <div class="sidebar-brand-icon">
+        <img class="LgbLogo" src="{% static 'External_files/images/lgbnewlogo.png' %}">
+    </div>
+
+    <div class="mr-5"></div>
+
+    {% endif %}
+
+    <div>
+        <div class="text-white textTitle">SHOP FLOOR QUALITY ASSIST</div>
+    </div>
+    <ul class="navbar-nav ml-auto">
+        {% if request.user.is_authenticated %}
+
+
+        {% if selected_project_id %}
+        <li class="nav-item dropdown no-arrow">
+            <a class="nav-link" href="{% url 'inprocessdashboard' %}" id="homeIcon" role="button">
+                <i class="fas fa-home fa-fw"></i>
+            </a>
+        </li>
+        {% endif %}
+
+
+        {% endif %}
+
+        <div class="topbar-divider d-none d-sm-block"></div>
+        <li class="nav-item dropdown no-arrow">
+            {% if request.user.is_authenticated %}
+            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <img class="img-profile rounded-circle manIcon" src="{% static 'assets/img/man.png' %}">
+                <span class="ml-2 d-none d-lg-inline text-white small font-weight-bold userTextname">{{request.user.first_name}}</span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+
+                <a class="dropdown-item" href="{% url 'logout' %}">
+                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                    Logout
+                </a>
+            </div>
+            {% else %}
+            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <img class="img-profile rounded-circle manIcon" src="{% static 'assets/img/man.png' %}">
+                <span class="ml-2 d-none d-lg-inline text-white small font-weight-bold ">Operator </span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+
+                <a class="dropdown-item" href="{% url 'logout' %}">
+                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                    Logout
+                </a>
+            </div>
+
+            {% endif %}
+
+
+        </li>
+    </ul>
+</nav>

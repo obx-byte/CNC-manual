@@ -1,0 +1,587 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/operator/fiUpdate.css' %}">
+<link rel="stylesheet" href="{% static 'External_files/Plugins/slimSelect/slimselect.css' %}">
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+
+
+
+
+
+<div class="row ml-5" id="ReportButtons">
+    <button class="btn btn-primary" id="normalReport">PDIR Report</button>
+    <button class="btn btn-primary" style="margin-left: 90px;" id="hundredReport">100% Inspection</button>
+</div>
+
+
+<input type="hidden" value="{{ work_order_id }}" id="CWorkOrderNumber" name="">
+<input type="hidden" value="{{ employee_code }}" id="CEmployee" name="">
+
+
+<div class="row ml-4">
+    <div class="col-md-3">
+        <div id="quantity-section" style="display: none;">
+            <label> Quantity:</label>
+            <input type="number" id="quantity-input" class="form-control" readonly value="{{WorkOrderQty}}">
+            <input type="text" class="pl-3 form-control mt-3" id="processQrCodeInput" autofocus autocomplete="off" placeholder="Scan Process QR">
+
+        </div>
+    </div>
+</div>
+
+
+
+
+<div class="row ml-5 mt-2" id="FiButtons" style="display: none;">
+    <button class="btn btn-primary" id="childPartButton">Child Part</button>
+    <button class="btn btn-warning" style="margin-left: 90px;" id="assemblyButton">Assembly</button>
+</div>
+<!-- Done Message -->
+<div id="done-section" class="ml-5" style="display: none;">
+    <h3>Inspection Completed ✅</h3>
+</div>
+
+
+<div class="row p-3 ml-3" id="inspection-section">
+    <div class="col-md-5">
+        <div id="parameterList"></div>
+    </div>
+</div>
+
+<script src="{% static 'External_files/Plugins/slimSelect/slimselect.min.js' %}"></script>
+
+{% include 'Operator/FinalInspection/includes/SimpleJs.html' %}
+
+{% include 'Operator/FinalInspection/includes/NormalJs.html' %}
+
+
+<script nonce="{{csp_nonce}}">
+
+    $(document).ready(function () {
+        $('#childPartButton, #assemblyButton').on('click', function () {
+            scanProcess();
+        });
+    });
+
+    window.addEventListener("unload", function () {
+        const url = "{% url 'stop_process' %}";
+        const data = new FormData();
+        data.append("user_ip", "{{ user_ip }}");
+
+        navigator.sendBeacon(url, data);
+    });
+
+    var clickedButton;
+
+    const JsonParam = {
+        "selectedReport": '',
+
+    }
+
+
+    var inspectionId = null;
+
+
+
+    $("#normalReport").click(function () {
+        JsonParam["selectedReport"] = "Normal";
+        $("#ReportButtons").hide();
+        $("#HideMainRow").hide();
+        $("#quantityRow").hide();
+        $("#FiButtons").show();
+    });
+
+    function validateInput(inputElement, ucl, lcl) {
+        const value = parseFloat(inputElement.value);
+        const statusSpan = $(inputElement).siblings('span');
+
+        if (isNaN(value)) {
+            inputElement.style.backgroundColor = "";
+            inputElement.style.color = "";
+            inputElement.style.fontWeight = "normal";
+            statusSpan.text("Status: ");
+            return;
+        }
+
+        if (value > ucl || value < lcl) {
+            inputElement.style.backgroundColor = "#E97451";
+            inputElement.style.color = "Black";
+            inputElement.style.fontWeight = "bold";
+            statusSpan.text("Status: Not OK");
+            statusSpan.data("status", "NOT OK");
+        } else {
+            inputElement.style.backgroundColor = "#AFE1AF";
+            inputElement.style.color = "Black";
+            inputElement.style.fontWeight = "bold";
+            statusSpan.text("Status: OK");
+            statusSpan.data("status", "OK");
+        }
+    }
+
+    function allowOnlyNumbersAndDot(event) {
+        const char = String.fromCharCode(event.which);
+        const input = event.target.value;
+
+        // Allow only numbers and a single dot
+        if (!/^[0-9.]$/.test(char)) {
+            return false; // Prevent invalid character
+        }
+
+        // Prevent multiple dots
+        if (char === '.' && input.includes('.')) {
+            return false;
+        }
+
+        return true;
+    }
+
+
+
+
+
+    function scanProcess() {
+        if (!JsonParam["selectedReport"]) {
+            alert("Please select a report type.");
+            return;
+        }
+
+        let BtnValue = "";
+        if (document.activeElement.id === "childPartButton") {
+            BtnValue = "CHILD PART";
+        } else if (document.activeElement.id === "assemblyButton") {
+            BtnValue = "ASSEMBLY";
+        }
+
+        if (JsonParam["selectedReport"] === "Normal") {
+
+            $.ajax({
+                type: 'POST',
+                url: '{% url "verify_assemble" %}',
+                data: {
+                    'BtnValue': BtnValue,
+                    'workorder_id': "{{ work_order_id }}",
+                    'csrfmiddlewaretoken': '{{ csrf_token }}',
+                    'user_ip': '{{ user_ip }}'
+                },
+                success: function (data) {
+                    if (data.success) {
+                        $("#FiButtons").hide();
+                        $("#processQrcode").hide();
+                        $("#ParameterShow").removeClass('d-none');
+                        $("#processQrCodeInput").hide();
+
+                        displayParameter(data.parameter);
+                    } else {
+                        alert(data.message);
+                    }
+                },
+                error: function () {
+                    alert("Error scanning process QR code.");
+                }
+            });
+
+        }
+
+
+    }
+
+
+
+
+    let currentParameterId = null;
+
+    $(document).ready(function () {
+        let workorder;
+        let EmployeeCode = $('#CEmployee').val();
+        let currentParameterId = null;
+
+        $("#hundredReport").click(function () {
+            JsonParam["selectedReport"] = "100% Inspection";
+            $("#HideMainRow").hide();
+            $("#ReportButtons").hide();
+            $("#quantityRow").show();
+
+            workorder = $('#CWorkOrderNumber').val();
+
+            // 🔄 Reset UI before checking status
+            $('#parameterList').empty();
+            $('#done-section').hide();
+            $('#inspection-section').hide();
+            $('#quantity-section').hide();
+
+            checkInspectionStatus();
+        });
+
+        function checkInspectionStatus() {
+            $.ajax({
+                url: '/check-inspection/',
+                data: { workorder: workorder },
+                success: function (response) {
+                    if (response.exists && response.completed) {
+                        $('#quantity-section').hide();
+                        $('#inspection-section').hide();
+                        $('#done-section').show();
+
+                        setTimeout(function () {
+                            window.location.href = "/fiscanqr";
+                        }, 3000);// ✅ already completed
+                        $('#parameterList').empty();           // ✅ clear previous UI
+                    } else if (response.exists) {
+                        $('#quantity-section').hide();
+                        $('#inspection-section').show();
+                        $('#done-section').hide();
+                        loadNextParameter();
+                    } else {
+                        $('#quantity-section').show();
+                        $('#inspection-section').hide();
+                        $('#done-section').hide();
+                        $('#processQrCodeInput').focus();
+                    }
+                },
+                error: function (xhr) {
+                    alert("Failed to check inspection status: " + xhr.responseText);
+                }
+            });
+        }
+
+        let qrSubmitTimeout;
+
+        $('#processQrCodeInput').on('input', function () {
+            let qrValue = $(this).val().trim();
+            let quantity = $('#quantity-input').val();
+
+            clearTimeout(qrSubmitTimeout);
+
+            if (qrValue.length > 0 && quantity > 0) {
+                qrSubmitTimeout = setTimeout(function () {
+                    submitInspection(qrValue, quantity);
+                }, 500); // adjust delay if needed
+            }
+        });
+
+        function submitInspection(qrValue, quantity) {
+            // Optionally disable input to prevent further input
+            $('#processQrCodeInput').prop('disabled', true);
+
+            $.ajax({
+                url: '/create-inspection/',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    workorder: workorder,
+                    quantity: quantity,
+                    process_qr: qrValue  // if needed server-side
+                }),
+                success: function () {
+                    $('#quantity-section').hide();
+                    $('#inspection-section').show();
+                    $('#done-section').hide();
+                    loadNextParameter();
+                },
+                error: function (xhr) {
+                    alert("Failed to create inspection: " + xhr.responseText);
+                    $('#processQrCodeInput').prop('disabled', false).focus();
+                }
+            });
+        }
+
+
+        let shouldShowQuantitySection = false; // global flag
+        function onFocusAjaxCall(parameterId) {
+            const inputElement = document.getElementById(`${parameterId}_actual_val`);
+            if (!inputElement) return;
+
+            const isSubmit = inputElement.dataset.submit === "true";
+
+            const ucl = parseFloat(inputElement.dataset.ucl);
+            const lcl = parseFloat(inputElement.dataset.lcl);
+
+            $.ajax({
+                url: '/Rs232_response/',
+                type: 'GET',
+                data: {
+                    parameter_id: parameterId,
+                    user_ip: '{{ user_ip }}'
+                },
+                success: function (response) {
+                    if (response.data) {
+                        inputElement.value = response.data;
+                        validateInput(inputElement, ucl, lcl);
+
+                        if (inputElement.value.trim() !== "" && isSubmit) {
+                            setTimeout(() => {
+                                SubmitHundredInspection('input');
+                            }, 1500);
+                        }
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("AJAX request failed:", error);
+                }
+            });
+        }
+
+
+
+        function SubmitHundredInspection(type) {
+            const parameterId = currentParameterId;
+            const quantityIndex = $(`#${parameterId}_actual_val`).data('quantity-index') || 0;
+
+
+            const qrcodeVal = $(`#${parameterId}_qr_input`).val();
+
+            let actualValue = null;
+            let actualStatus = null;
+
+            if (type === 'input') {
+                actualValue = $(`#${parameterId}_actual_val`).val();
+                if (!actualValue) {
+                    alert("Please enter a value.");
+                    return;
+                }
+            } else if (type === 'OK') {
+                actualStatus = 'OK';
+            } else if (type === 'NOT OK') {
+                actualStatus = 'NOT OK';
+            } else {
+                alert("Invalid submission type.");
+                return;
+            }
+
+            $.ajax({
+                url: '/submit-inspection-entry/',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    workorder: workorder,
+                    parameter_id: parameterId,
+                    quantity_index: quantityIndex,
+                    actualValue: actualValue,
+                    actualStatus: actualStatus,
+                    EmployeeCode: EmployeeCode,
+                    qrcodeVal: qrcodeVal
+                }),
+                success: function (response) {
+
+                    if (response.done) {
+                        $('#inspection-section').hide();
+                        $('#parameterList').empty(); // ✅ Clear UI
+                        $('#done-section').show();
+
+                        setTimeout(function () {
+                            window.location.href = "/fiscanqr";  // 🔁 Replace with actual target URL
+                        }, 3000);
+                    } else if (response.next_parameter) {
+                        $('#parameterList').empty();
+                        HundreddisplayParameter(response.next_parameter);
+                    } else if (response.error) {
+                        alert("Error: " + response.error);
+                    }
+                },
+                error: function (xhr) {
+                    alert("Submission failed: " + (xhr.responseText || xhr.status));
+                }
+            });
+        }
+
+        function loadNextParameter() {
+            $.ajax({
+                url: '/get-next-inspection-entry/',
+                data: { workorder: workorder },
+                success: function (response) {
+
+                    if (response.done) {
+                        $('#inspection-section').hide();
+                        $('#parameterList').empty();  // ✅ clear display
+                        $('#done-section').show();
+
+                        setTimeout(function () {
+                            window.location.href = "/fiscanqr";  // 🔁 Replace with actual target URL
+                        }, 3000);
+                    } else if (response.error) {
+                        alert("Error: " + response.error);
+                    } else if (response.next_parameter) {
+                        $('#parameterList').empty();
+                        HundreddisplayParameter(response.next_parameter);
+                    } else {
+                        $('#parameterList').empty();
+                        HundreddisplayParameter(response);
+                    }
+                },
+                error: function (xhr) {
+                    alert("Failed to load next parameter: " + xhr.responseText);
+                }
+            });
+        }
+
+        function HundreddisplayParameter(parameter) {
+            let parameterList = $('#parameterList');
+            parameterList.empty();
+
+            let listItem;
+
+            if (parameter.parameter_type === "ShopFloor") {
+                listItem = `
+                <div class="mt-1">
+                    <div class="col-sm-12 p-2 widthFull">
+                        <table class="table table-bordered backgroundWhite">
+                            <thead>
+                                <tr>
+                                    <th>No</th><th>Parameter</th><th>Min</th><th>Max</th><th>M.of.Inspection</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>${parameter.TearDropNo}</td>
+                                    <td>${parameter.name}</td>
+                                    <td>${parameter.lcl}</td>
+                                    <td>${parameter.ucl}</td>
+                                    <td>${parameter.methodInspection}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <input class="form-control mt-2" type="text"  id="${parameter.parameter_id}_actual_val" data-ucl="${parameter.ucl}"  data-lcl="${parameter.lcl}" />
+
+                    ${parameter.isQrcode ? `
+                        <input class="form-control mt-5" type="text" placeholder="Scan QR Code here" id="${parameter.parameter_id}_qr_input" autofocus />
+                    ` : ''}
+
+                    <span hidden id="${parameter.parameter_id}_status">Status: </span>
+                    <div class="mt-4 row mb-5 justify-content-center">
+                        <button id="ShowButton" class="btn btn-primary btn-lg">Submit Values--</button>
+                    </div>
+                </div>`;
+            } else if (parameter.parameter_type === "Visual") {
+                listItem = `
+                    <div class="mt-5">
+                        <div class="card p-2">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>No</th><th>Parameter</th><th>M.of.Inspection</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>${parameter.TearDropNo}</td>
+                                        <td>${parameter.name}</td>
+                                        <td>${parameter.methodInspection}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-5 row justify-content-center">
+                            ${parameter.isQrcode ? `
+                                <input class="form-control mt-1 mb-4" type="text" placeholder="Scan QR Code here" id="${parameter.parameter_id}_qr_input" autofocus />
+                            ` : ''}
+
+                            <button class="btn btn-success" id="okButton">OK</button>
+                            <button class="btn btn-danger ml-5" id="notOkButton">Not OK</button>
+                        </div>
+                    </div>`;
+            } else {
+                alert("Error: Invalid parameter type.");
+                return;
+            }
+
+            parameterList.append(listItem);
+            currentParameterId = parameter.parameter_id;
+
+            // ===== SHOPFLOOR LOGIC =====
+            if (parameter.parameter_type === "ShopFloor") {
+                const inputElement = document.getElementById(`${parameter.parameter_id}_actual_val`);
+                const submitButton = document.getElementById('ShowButton');
+
+                if (inputElement && submitButton) {
+
+                    inputElement.dataset.ucl = parameter.ucl;
+                    inputElement.dataset.lcl = parameter.lcl;
+                    inputElement.dataset.submit = parameter.isSubmit;
+                    // Hide button by default
+                    submitButton.style.display = 'none';
+
+                    inputElement.addEventListener('input', () => {
+                        validateInput(inputElement, parameter.ucl, parameter.lcl);
+
+                        if (parameter.isSubmit) {
+                            if (inputElement.value.trim() !== '') {
+                                setTimeout(() => {
+                                    SubmitHundredInspection('input');
+                                }, 1500);
+                            }
+                        } else {
+                            submitButton.style.display = 'inline-block';
+                        }
+                    });
+                    let rs232FetchTriggered = false;
+
+                    inputElement.addEventListener('focus', () => {
+                        const currentVal = inputElement.value;
+
+                        // If already filled, do nothing
+                        if (currentVal && currentVal.trim() !== "") {
+                            return;
+                        }
+
+                        // Otherwise, fetch from RS232 after a short delay
+                        setTimeout(() => {
+                            onFocusAjaxCall(parameter.parameter_id);
+                        }, 2000);
+                    });
+
+                    inputElement.addEventListener('blur', () => {
+                        rs232FetchTriggered = false;  // Reset when input loses focus
+                    });
+
+
+
+                    inputElement.addEventListener('keypress', (event) => {
+                        if (!allowOnlyNumbersAndDot(event)) {
+                            event.preventDefault();
+                        }
+                    });
+
+                    inputElement.focus();
+
+                    if (parameter.isSubmit && inputElement.value.trim() !== '') {
+                        setTimeout(() => {
+                            SubmitHundredInspection('input');
+                        }, 1500);
+                    }
+
+                    if (!parameter.isSubmit) {
+                        submitButton.style.display = 'inline-block';
+                    }
+                }
+            }
+
+            // ===== VISUAL LOGIC =====
+            if (parameter.parameter_type === "Visual") {
+                const okBtn = document.getElementById('okButton');
+                const notOkBtn = document.getElementById('notOkButton');
+
+                if (okBtn) okBtn.addEventListener('click', () => SubmitHundredInspection('OK'));
+                if (notOkBtn) notOkBtn.addEventListener('click', () => SubmitHundredInspection('NOT OK'));
+            }
+        }
+
+    });
+
+
+
+</script>
+
+
+
+
+
+{% endblock body %}

@@ -1,0 +1,17 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card p-4">
+                <h3 class="mb-4">BAPI Call Result</h3>
+                <pre>{{ result|safe }}</pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock body %}

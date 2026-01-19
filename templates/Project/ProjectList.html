@@ -1,0 +1,60 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block body %}
+
+{% load custom_filters %}
+
+
+
+<link rel="stylesheet" href="{% static 'internal/css/projectList.css' %}">
+
+
+<div class="container-fluid">
+    <div class="col-md-12">
+        {% if user_role|in_list:"2,3,4,5,6" %}
+
+        <div class="row ml-4">
+
+            <select id="plant-options-template" class="d-none">
+                <option value="" disabled selected>Select a Plant</option>
+                {% for plant in plants %}
+                <option value="{{ plant.code }}">{{ plant.name }} ({{ plant.code }})</option>
+                {% endfor %}
+            </select>
+
+            <meta name="csrf-token" content="{{ csrf_token }}">
+            <a class="btn bg-gradient-primary text-white" href="javascript:void(0);" id="createProjectBtn">Create Project</a>
+        </div>
+
+        {% endif %}
+
+
+        <div class="row mt-3 justify-content-center">
+            {% for project in projectList %}
+            <div class="col-md-3 mb-3 d-flex justify-content-center">
+                <div class="card text-white bg-gradient card-hover  cardStructure">
+                    <!-- Animated circle -->
+                    <div class="circle-animation"></div>
+
+                    <a href="{% url 'inprocessdashboard' slug=project.slug %}" class="folder-icon-link text-decoration-none">
+                        <div class="position-relative p-4 d-flex flex-column justify-content-between cardCircle">
+                            <div class="h-100 d-flex flex-column justify-content-center">
+                                <h3 class="mb-0 text-center fw-bold fs-4 text-white">{{ project.title }}</h3>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+    <script src="{% static 'internal/js/project.js' %}"></script>
+
+</div>
+
+
+{% endblock body %}

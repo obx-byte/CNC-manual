@@ -1,0 +1,288 @@
+#report-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#report-table thead th {
+    position: sticky;
+    top: 0;
+    background-color: #0077B5;
+    color: white;
+    z-index: 2;
+}
+
+#report-table tbody {
+    display: block;
+    max-height: 63vh;
+    overflow-y: auto;
+    width: 100%;
+}
+
+#report-table tbody tr {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+}
+
+#report-table thead,
+#report-table tbody tr {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+}
+
+.text12 {
+    color: #0077B5;
+    font-size: 15px;
+
+}
+
+.report-header h1 {
+    font-size: 1rem;
+    font-weight: 900;
+    margin-bottom: 10px;
+    color: #0077B5;
+    padding: 10px;
+    text-align: center;
+}
+
+.report-header h2,
+.report-header h3 {
+    font-size: 1.2rem;
+    margin-bottom: 5px;
+}
+
+.table-container {
+    padding: 0px;
+    background-color: #fff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+table {
+    width: 100%;
+    /* margin-top: 10px; */
+}
+
+thead th {
+    background-color: #0077B5;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+}
+
+tbody td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.table td {
+    padding: 0.2rem;
+    vertical-align: top;
+    border-top: 1px solid #e3e6f0;
+    font-size: 10px;
+}
+
+.table th {
+    padding: 0.2rem;
+    vertical-align: top;
+    border-top: 1px solid #e3e6f0;
+    font-size: 13px;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f2f2f2;
+}
+
+
+@media (max-width: 768px) {
+    .report-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .report-header h2,
+    .report-header h3 {
+        font-size: 1rem;
+    }
+
+    .table-container {
+        padding: 15px;
+    }
+
+    table th,
+    table td {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .report-header h1 {
+        font-size: 1.2rem;
+    }
+
+    .report-header h2,
+    .report-header h3 {
+        font-size: 0.9rem;
+    }
+
+    table th,
+    table td {
+        font-size: 0.6rem;
+    }
+}
+
+.logo {
+    width: 100px;
+    height: auto;
+}
+
+.button {
+    --width: 150px;
+    --height: 40px;
+    --tooltip-height: 35px;
+    --tooltip-width: 90px;
+    --gap-between-tooltip-to-button: 18px;
+    --button-color: #0077B5;
+    --tooltip-color: #fff;
+    width: var(--width);
+    height: var(--height);
+    background: transparent;
+    position: relative;
+    text-align: center;
+    border-radius: 0.45em;
+    border: 2px solid var(--button-color);
+    color: #0077B5;
+    transition: border-color 0.3s, color 0.3s;
+}
+
+
+
+.button::before {
+    position: absolute;
+    content: attr(data-tooltip);
+    width: var(--tooltip-width);
+    height: var(--tooltip-height);
+    background-color: var(--tooltip-color);
+    font-size: 0.9rem;
+    color: #0077B5;
+    border-radius: .25em;
+    line-height: var(--tooltip-height);
+    bottom: calc(var(--height) + var(--gap-between-tooltip-to-button) + 10px);
+    left: calc(50% - var(--tooltip-width) / 2);
+}
+
+.button::after {
+    position: absolute;
+    content: '';
+    width: 0;
+    height: 0;
+    border: 10px solid transparent;
+    border-top-color: var(--tooltip-color);
+    left: calc(50% - 10px);
+    bottom: calc(100% + var(--gap-between-tooltip-to-button) - 10px);
+}
+
+.button::after,
+.button::before {
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.5s;
+}
+
+.text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.button-wrapper,
+.text,
+.icon {
+    overflow: hidden;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 0;
+
+}
+
+.text {
+    top: 0
+}
+
+.text,
+.icon {
+    transition: top 0.5s;
+}
+
+.icon {
+
+    top: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.button:hover {
+    background: #0077B5;
+    cursor: pointer;
+    color: #e3e6f0;
+}
+
+.button:hover .text {
+    top: -100%;
+}
+
+.button:hover .icon {
+    top: 0;
+}
+
+.button:hover:before,
+.button:hover:after {
+    opacity: 1;
+    visibility: visible;
+}
+
+.button:hover:after {
+    bottom: calc(var(--height) + var(--gap-between-tooltip-to-button) - 20px);
+}
+
+.button:hover:before {
+    bottom: calc(var(--height) + var(--gap-between-tooltip-to-button));
+}
+
+.pdf-style {
+    font-size: 0.75rem;
+
+}
+
+.pdf-style .report-header h1 {
+    font-size: 1.2rem;
+
+}
+
+.pdf-style table th,
+.pdf-style table td {
+    font-size: 0.5rem;
+
+}
+
+.card .table td,
+.card .table th {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+}
+
+.marginRight {
+    margin-right: 8px;
+}
+
+.OverFlowAuto {
+    overflow-y: auto;
+}

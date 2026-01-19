@@ -1,0 +1,39 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/operator/scanQr.css' %}">
+
+<div class="col-lg-12">
+    <p id="qr-reader-results" class="loading">
+        <span>Please scan the Employee code to get the Process started !</span>
+        <img src="{% static 'assets/img/oldqr.png' %}" alt="Loading" />
+    </p>
+
+
+    <p class="d-none">Scanned Data: <span id="scanned-data">None</span></p>
+
+    <input type="text" id="qr-input" autofocus>
+
+
+
+</div>
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+
+<script nonce="{{csp_nonce}}">
+    const scanQrConfig = {
+        verifyUrl: "{% url 'verify_employee' %}",
+        processQrUrl: "{% url 'multigauge_update' %}",
+        csrfToken: "{{ csrf_token }}",
+        userIp: "{{ user_ip }}",
+        workQrImg: "{% static 'assets/img/Wqr.png' %}"
+    };
+</script>
+
+<script src="{% static 'internal/js/operator/MultiScanQr.js' %}"></script>
+
+{% endblock %}

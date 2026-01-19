@@ -1,0 +1,876 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<style nonce="{{csp_nonce}}">
+    #dashboardScope {
+        --bg: #f6f7fb;
+        --card: #ffffff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --ok: #22c55e;
+        --nok: #ef4444;
+        --border: #e5e7eb;
+        --hover: #f1f5f9;
+    }
+
+    /* ================= DARK MODE (SCOPED) ================= */
+    #dashboardScope.dark {
+        --bg: #020617;
+        --card: #020617;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #020617;
+        --hover: #020617;
+    }
+
+    #dashboardScope.dark select,
+    #dashboardScope.dark input,
+    #dashboardScope.dark button {
+        background: #020617 !important;
+        color: #e5e7eb !important;
+        border: 1px solid #1f2937 !important;
+    }
+
+    #dashboardScope.dark input::placeholder {
+        color: #9ca3af !important;
+    }
+
+    /* SlimSelect dropdown */
+    #dashboardScope.dark .ss-main {
+        background: #020617 !important;
+        color: #e5e7eb !important;
+        border: 1px solid #1f2937 !important;
+    }
+
+    #dashboardScope.dark .ss-content,
+    #dashboardScope.dark .ss-list {
+        background: #020617 !important;
+    }
+
+    #dashboardScope.dark .ss-option {
+        color: #d1d5db !important;
+    }
+
+    #dashboardScope.dark .ss-option:hover {
+        background: #1f2937 !important;
+    }
+
+    /* Flatpickr calendar popup */
+    .dark .flatpickr-calendar {
+        background: #020617 !important;
+        color: #e5e7eb !important;
+        border: 1px solid #1f2937 !important;
+    }
+
+    .dark .flatpickr-day {
+        color: #e5e7eb !important;
+    }
+
+    .dark .flatpickr-day:hover {
+        background: #1f2937 !important;
+    }
+
+    #dashboardScope.dark #trendChart,
+    #dashboardScope.dark #shiftChart,
+    #dashboardScope.dark #machineChart,
+    #dashboardScope.dark #operationChart,
+    #dashboardScope.dark #donutChart {
+        background: #020617 !important;
+    }
+
+    #dashboardScope.dark th,
+    #dashboardScope.dark td {
+        border-bottom: 1px solid #1f2937;
+        color: #e5e7eb;
+    }
+
+    #dashboardScope.dark tbody tr:hover {
+        background: #1f2937;
+    }
+
+
+    .dark .flatpickr-day.selected {
+        background: #3b82f6 !important;
+        color: #fff !important;
+    }
+
+    @media (max-width: 900px) {
+
+        #dashboardScope .dashboard-grid,
+        #dashboardScope .lower-grid {
+            grid-template-columns: 1fr;
+        }
+
+        #dashboardScope .toolbar {
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        #dashboardScope .donut-center {
+            margin-top: -150px;
+        }
+    }
+
+
+    /* ================= BASE LAYOUT ================= */
+    #dashboardScope {
+        background: var(--bg);
+        padding: 16px;
+        transition: background .3s ease;
+    }
+
+    #dashboardScope * {
+        color: var(--text);
+        transition: background .2s ease, color .2s ease, border .2s ease;
+    }
+
+    /* ================= TOOLBAR ================= */
+    #dashboardScope .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: nowrap;
+        white-space: nowrap;
+        overflow-x: auto;
+    }
+
+    #dashboardScope .toolbar select,
+    #dashboardScope .toolbar input,
+    #dashboardScope .toolbar button,
+    #dashboardScope .toolbar .toggle {
+        height: 36px;
+        border: none;
+        flex-shrink: 0;
+        /* ✅ never shrink or wrap */
+    }
+
+    #dashboardScope .toolbar button:hover {
+        background: var(--hover);
+    }
+
+    #dashboardScope button {
+        font-weight: 600;
+        letter-spacing: .3px;
+    }
+
+    #dashboardScope button:active {
+        transform: scale(.95);
+    }
+
+    .skeleton {
+        background: linear-gradient(90deg,
+                var(--border) 25%,
+                var(--hover) 37%,
+                var(--border) 63%);
+        background-size: 400% 100%;
+        animation: shimmer 1.4s ease infinite;
+        border-radius: 10px;
+    }
+
+    @keyframes shimmer {
+        0% {
+            background-position: 100% 0;
+        }
+
+        100% {
+            background-position: -100% 0;
+        }
+    }
+
+
+    /* ================= DARK TOGGLE ================= */
+    #dashboardScope .toggle {
+        cursor: pointer;
+        padding: 6px 16px;
+        border-radius: 20px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        margin-left: auto;
+    }
+
+    /* ================= GRID ================= */
+    #dashboardScope .dashboard-grid,
+    #dashboardScope .lower-grid {
+        display: grid;
+        gap: 20px;
+    }
+
+    #dashboardScope .dashboard-grid {
+        grid-template-columns: 2fr 1fr;
+    }
+
+    #dashboardScope .lower-grid {
+        grid-template-columns: 1fr 2fr;
+    }
+
+    /* ================= CARDS ================= */
+    #dashboardScope .card {
+        background: linear-gradient(145deg, var(--card), rgba(255, 255, 255, 0.6));
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+        transition: transform .25s ease, box-shadow .25s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    #dashboardScope .card:hover {
+        transform: translateY(-6px) scale(1.01);
+        box-shadow: 0 20px 45px rgba(0, 0, 0, .15);
+    }
+
+    #dashboardScope .card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, .3), transparent 70%);
+        opacity: 0;
+        transition: opacity .3s;
+        pointer-events: none;
+    }
+
+    #dashboardScope .card:hover::after {
+        opacity: 1;
+    }
+
+    /* ================= DONUT ================= */
+    #dashboardScope .donut-center {
+        text-align: center;
+        margin-top: -200px;
+        position: relative;
+        z-index: 2;
+    }
+
+    #dashboardScope .donut-value {
+        font-size: 34px;
+        font-weight: 700;
+    }
+
+    /* ================= INFO ROWS ================= */
+    #dashboardScope .info-row {
+        padding: 10px 14px;
+        background: var(--hover);
+        border-radius: 8px;
+        margin-top: 10px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    /* ================= SHIFT ================= */
+    #dashboardScope .shift-row {
+        margin-bottom: 18px;
+    }
+
+    #dashboardScope .progress {
+        height: 10px;
+        background: var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    #dashboardScope .ok-bar {
+        background: var(--ok);
+        height: 100%;
+        float: left;
+    }
+
+    #dashboardScope .nok-bar {
+        background: var(--nok);
+        height: 100%;
+        float: left;
+    }
+
+    /* ================= TABLE ================= */
+    #dashboardScope table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    #dashboardScope th,
+    #dashboardScope td {
+        padding: 10px;
+        font-size: 13px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    #dashboardScope th {
+        color: var(--muted);
+    }
+
+    /* ================= QUALITY BAR ================= */
+    #dashboardScope .bar-bg {
+        height: 6px;
+        width: 80px;
+        background: var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+        display: inline-block;
+    }
+
+    #dashboardScope .bar-fill {
+        height: 100%;
+        background: #facc15;
+    }
+
+    #dashboardScope tbody tr {
+        transition: background .25s, transform .15s;
+    }
+
+    #dashboardScope tbody tr:hover {
+        background: var(--hover);
+        transform: scale(1.01);
+        cursor: pointer;
+    }
+
+    #dashboardScope tbody tr:active {
+        transform: scale(.98);
+    }
+
+
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, .6);
+        }
+
+        70% {
+            box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+        }
+    }
+</style>
+<link rel="stylesheet" href="{% static 'External_files/Plugins/flatpickr/flatpickr.min.css' %}">
+<link rel="stylesheet" href="{% static 'External_files/Plugins/slimSelect/slimselect.css' %}">
+
+<script src="{% static 'External_files/Plugins/jquery/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'External_files/Plugins/Highcharts/highcharts.js' %}"></script>
+<script src="{% static 'External_files/Plugins/flatpickr/flatpickr.js' %}"></script>
+<script src="{% static 'External_files/Plugins/slimSelect/slimselect.min.js' %}"></script>
+
+
+<div class="container-fluid pt-1" id="dashboardScope">
+
+
+    <div class="row mt-0 pt-0">
+        <div class="col-md-3">
+            <span class="font-weight-bold" for="partFilter">Select Part Number :</span>
+            <select id="partFilter">
+                <option value="">All Parts</option>
+                {% for p in parts %}
+                <option value="{{ p.id }}">{{ p.part_number }} -- {{p.part_desc}}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <span class="font-weight-bold">Start Date:</span>
+            <input type="text" class="form-control bg-white" id="fromDate" placeholder="From Date">
+
+        </div>
+        <div class="col-md-2">
+            <span class="font-weight-bold">End Date:</span>
+
+            <input type="text" class="form-control bg-white" id="toDate" placeholder="To Date">
+
+        </div>
+        <div class="col-md-2 mt-4">
+            <div class="row d-flex">
+                <button id="applyFilter" class="btn bg-gradient-primary text-white">Apply</button>
+                <div class="btn bg-gradient-secondary ml-2" id="darkToggle">🌙</div>
+            </div>
+
+        </div>
+        <div class="col-md-2">
+
+        </div>
+    </div>
+
+
+
+    <div class="dashboard-grid mt-3">
+
+        <div class="card">
+            <div class="card-title">Quality Trend</div>
+            <div class="skeleton" id="trendSkeleton" style="height:280px;"></div>
+            <div id="trendChart" style="height:280px; display:none;"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Quality Distribution</div>
+            <div id="donutChart" style="height:280px;"></div>
+
+            <div class="donut-center">
+                <div class="donut-value" id="qualityRate">0%</div>
+                <div>Quality Rate</div>
+            </div>
+
+            <div class="info-row"><span>OK</span><span id="okCount"></span></div>
+            <div class="info-row"><span>Not OK</span><span id="nokCount"></span></div>
+        </div>
+
+    </div>
+
+    <!-- =================== LOWER GRID =================== -->
+
+    <div class="lower-grid mt-3">
+
+        <div class="card">
+            <div class="card-title">Shift Performance</div>
+            <div id="shiftChart" style="height:260px;"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Top Parts Performance</div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Part</th>
+                        <th>Total</th>
+                        <th>OK</th>
+                        <th>Not OK</th>
+                        <th>Quality</th>
+                    </tr>
+                </thead>
+                <tbody id="partsTable"></tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Machine Wise Performance</div>
+            <div id="machineChart" style="height:400px;"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Operation Wise Performance</div>
+            <div id="operationChart" style="height:400px;"></div>
+        </div>
+
+    </div>
+
+</div>
+
+
+<script nonce="{{csp_nonce}}">
+
+    flatpickr("#fromDate", {
+        dateFormat: "Y-m-d",
+        maxDate: "today",
+
+    });
+
+    let toPicker = flatpickr("#toDate", {
+        dateFormat: "Y-m-d",
+        maxDate: "today"
+    });
+
+    new SlimSelect({
+        select: '#partFilter',
+        placeholder: 'Select Part',
+        allowDeselect: true
+    });
+
+    $(function () {
+
+        const SUMMARY_URL = "/inprocessdashboard/{{ slug }}/summary/";
+        const SHIFT_URL = "/inprocessdashboard/{{ slug }}/shift-data/";
+        const MACHINE_URL = "/inprocessdashboard/{{ slug }}/machine-data/";
+        const OPERATION_URL = "/inprocessdashboard/{{ slug }}/operation-data/";
+        const VOLUME_URL = "/inprocessdashboard/{{ slug }}/volume-trend/";
+        const PARTS_URL = "/inprocessdashboard/{{ slug }}/parts-performance/";
+
+        let trendChart, donutChart, machineChart, operationChart, shiftChart;
+
+        function buildQuery() {
+            let q = [];
+            if ($("#partFilter").val()) q.push("part=" + $("#partFilter").val());
+            if ($("#fromDate").val()) q.push("from=" + $("#fromDate").val());
+            if ($("#toDate").val()) q.push("to=" + $("#toDate").val());
+            return q.length ? "?" + q.join("&") : "";
+        }
+
+
+        function getChartTheme(isDark) {
+            if (isDark) {
+                return {
+                    chart: { backgroundColor: "#020617" },
+                    title: { style: { color: "#e5e7eb" } },
+                    xAxis: {
+                        gridLineColor: "#1f2937",
+                        labels: { style: { color: "#d1d5db" } },
+                        lineColor: "#1f2937"
+                    },
+                    yAxis: {
+                        gridLineColor: "#1f2937",
+                        labels: { style: { color: "#d1d5db" } },
+                        title: { style: { color: "#d1d5db" } }
+                    },
+                    legend: {
+                        itemStyle: { color: "#e5e7eb" }
+                    },
+                    tooltip: {
+                        backgroundColor: "#020617",
+                        style: { color: "#e5e7eb" }
+                    }
+                };
+            } else {
+                return {
+                    chart: { backgroundColor: "#ffffff" },
+                    title: { style: { color: "#111827" } },
+                    xAxis: {
+                        gridLineColor: "#e5e7eb",
+                        labels: { style: { color: "#111827" } },
+                        lineColor: "#e5e7eb"
+                    },
+                    yAxis: {
+                        gridLineColor: "#e5e7eb",
+                        labels: { style: { color: "#111827" } },
+                        title: { style: { color: "#111827" } }
+                    },
+                    legend: {
+                        itemStyle: { color: "#111827" }
+                    },
+                    tooltip: {
+                        backgroundColor: "#ffffff",
+                        style: { color: "#111827" }
+                    }
+                };
+            }
+        }
+
+
+        function setLast10Days() {
+            let to = new Date();
+            let from = new Date();
+            from.setDate(to.getDate() - 10);
+            $("#toDate").val(to.toISOString().split("T")[ 0 ]);
+            $("#fromDate").val(from.toISOString().split("T")[ 0 ]);
+        }
+
+        if (localStorage.getItem("dashboard-dark") === "1") {
+            $("#dashboardScope").addClass("dark");
+        }
+
+        $("#darkToggle").click(function () {
+            $("#dashboardScope").toggleClass("dark");
+
+            const isDark = $("#dashboardScope").hasClass("dark");
+            localStorage.setItem("dashboard-dark", isDark ? "1" : "0");
+
+            const theme = getChartTheme(isDark);
+
+            // ✅ FORCE UPDATE EACH CHART (this is the missing piece)
+            if (trendChart) trendChart.update(theme, true, true);
+            if (donutChart) donutChart.update(theme, true, true);
+            if (machineChart) machineChart.update(theme, true, true);
+            if (operationChart) operationChart.update(theme, true, true);
+            if (shiftChart) shiftChart.update(theme, true, true);
+        });
+
+
+
+
+
+        const isDarkInit = localStorage.getItem("dashboard-dark") === "1";
+        const baseTheme = getChartTheme(isDarkInit);
+        Highcharts.setOptions(baseTheme);
+
+        // ✅ INIT ALL CHARTS AFTER DOM LOAD
+        trendChart = Highcharts.chart("trendChart", {
+            chart: {
+                type: "areaspline",
+                animation: { duration: 1200 },
+                zoomType: "x"
+            },
+
+            title: { text: "" },
+
+            xAxis: {
+                categories: [],
+                crosshair: true
+            },
+
+            yAxis: {
+                title: { text: "Total Inspections" },
+                allowDecimals: false
+            },
+
+            // ✅ GUARANTEED WORKING TOOLTIP
+            tooltip: {
+                shared: false,
+                headerFormat: '<b>Date:</b> {point.key}<br/>',
+                pointFormat: '<b>Total:</b> {point.y}',
+                backgroundColor: "rgba(0,0,0,0.9)",
+                borderRadius: 8,
+                padding: 10,
+                style: {
+                    color: "#fff",
+                    fontSize: "13px"
+                }
+            },
+
+            plotOptions: {
+                series: {
+                    marker: {
+                        enabled: true,
+                        symbol: "circle",
+                        radius: 4,
+                        fillColor: "#ffffff",
+                        lineWidth: 2,
+                        lineColor: "#3b82f6",
+                        states: {
+                            hover: {
+                                enabled: true,
+                                radius: 8
+                            }
+                        }
+                    },
+                    fillOpacity: 0.35,
+                    cursor: "pointer",
+                    states: {
+                        hover: {
+                            lineWidth: 3
+                        }
+                    },
+                    dataLabels: { enabled: false }
+                }
+            },
+            credits: {
+                enabled: false
+            },
+            accessibility: {
+                enabled: false,
+            },
+
+
+
+            series: [ {
+                name: "Total",
+                data: [],           // filled by loadTrend()
+                color: "#3b82f6"
+            } ]
+        });
+
+
+
+        donutChart = Highcharts.chart("donutChart", {
+            chart: { type: "pie" },
+            title: { text: "" },
+
+            plotOptions: {
+                pie: {
+                    innerSize: "70%",
+                    dataLabels: { enabled: false }
+                }
+            },
+            credits: {
+                enabled: false
+            },
+            accessibility: {
+                enabled: false,
+            },
+            tooltip: {
+                pointFormat: "<b>{point.name}</b>: {point.y} ({point.percentage:.1f}%)"
+            },
+            series: [ { data: [] } ]
+        });
+
+
+        machineChart = Highcharts.chart("machineChart", {
+            chart: { type: "bar" },
+            title: { text: "" },
+
+
+            xAxis: { categories: [] },
+            plotOptions: {
+                series: {
+                    stacking: 'normal'   // ✅ THIS MAKES OK + NOT OK IN SAME LINE
+                }
+            },
+            credits: {
+                enabled: false
+            },
+            accessibility: {
+                enabled: false,
+            },
+            series: [
+                { name: "OK", data: [] },
+                { name: "Not OK", data: [] }
+            ]
+        });
+
+
+        operationChart = Highcharts.chart("operationChart", {
+            chart: { type: "bar" },
+            xAxis: { categories: [] },
+            title: { text: "" },
+
+            plotOptions: {
+                series: {
+                    stacking: 'normal'   // ✅ SAME HERE
+                }
+            },
+            credits: {
+                enabled: false
+            },
+            accessibility: {
+                enabled: false,
+            },
+            series: [
+                { name: "OK", data: [] },
+                { name: "Not OK", data: [] }
+            ]
+        });
+
+        shiftChart = Highcharts.chart('shiftChart', {
+            chart: { type: 'bar' },
+            title: { text: '' },
+
+            xAxis: {
+                categories: []  // empty first, data loaded later
+            },
+
+            yAxis: {
+                min: 0,
+                title: { text: 'Inspections' },
+                stackLabels: { enabled: true }
+            },
+
+            legend: { reversed: true },
+
+            tooltip: {
+                shared: true,
+                pointFormat: '<b>{series.name}</b>: {point.y}<br/>'
+            },
+
+            plotOptions: {
+                series: {
+                    stacking: 'normal',
+                    borderRadius: 8,
+                    animation: { duration: 900 }
+                }
+            },
+
+            credits: { enabled: false },
+            accessibility: { enabled: false },
+
+            series: [
+                { name: 'OK', data: [] },
+                { name: 'Not OK', data: [] }
+            ]
+        });
+
+
+
+        function loadSummary() {
+            $.getJSON(SUMMARY_URL + buildQuery(), function (d) {
+                $("#okCount").text(d.ok_count);
+                $("#nokCount").text(d.not_ok_count);
+
+                let rate = (d.ok_count / Math.max(1, d.total_scans)) * 100;
+                $("#qualityRate").text(rate.toFixed(1) + "%");
+
+                donutChart.series[ 0 ].setData([
+                    { name: "OK", y: d.ok_count },
+                    { name: "Not OK", y: d.not_ok_count }
+                ]);
+            });
+        }
+
+        $("#trendSkeleton").hide();
+        $("#trendChart").fadeIn();
+
+        function loadShifts() {
+            $.getJSON(SHIFT_URL + buildQuery(), function (resp) {
+
+                shiftChart.xAxis[ 0 ].setCategories(resp.data.map(s => s.shift));
+                shiftChart.series[ 0 ].setData(resp.data.map(s => s.ok));
+                shiftChart.series[ 1 ].setData(resp.data.map(s => s.bad));
+
+            });
+        }
+
+
+        function loadTrend() {
+            $.getJSON(VOLUME_URL + buildQuery(), function (resp) {
+                trendChart.xAxis[ 0 ].setCategories(resp.data.map(x => x.date));
+                trendChart.series[ 0 ].setData(resp.data.map(x => x.total));
+            });
+        }
+
+        function loadParts() {
+            $.getJSON(PARTS_URL + buildQuery(), function (resp) {
+                let html = "";
+                resp.data.forEach(p => {
+                    let rate = ((p.ok / p.total) * 100).toFixed(1);
+                    html += `
+                    <tr>
+                        <td>${p.part}</td>
+                        <td>${p.total}</td>
+                        <td style="color:var(--ok)">${p.ok}</td>
+                        <td style="color:var(--nok)">${p.bad}</td>
+                        <td>
+                            <div class="bar-bg">
+                                <div class="bar-fill" style="width:${rate}%"></div>
+                            </div> ${rate}%
+                        </td>
+                    </tr>
+                `;
+                });
+                $("#partsTable").html(html);
+            });
+        }
+
+        function loadMachine() {
+            $.getJSON(MACHINE_URL + buildQuery(), function (resp) {
+                machineChart.xAxis[ 0 ].setCategories(resp.data.map(x => x.machineNumber));
+                machineChart.series[ 0 ].setData(resp.data.map(x => x.ok));
+                machineChart.series[ 1 ].setData(resp.data.map(x => x.bad));
+            });
+        }
+
+        function loadOperation() {
+            $.getJSON(OPERATION_URL + buildQuery(), function (resp) {
+                operationChart.xAxis[ 0 ].setCategories(resp.data.map(x => x.operation_name));
+                operationChart.series[ 0 ].setData(resp.data.map(x => x.ok));
+                operationChart.series[ 1 ].setData(resp.data.map(x => x.bad));
+            });
+        }
+
+        $("#applyFilter").click(function () {
+            loadSummary();
+            loadShifts();
+            loadTrend();
+            loadParts();
+            loadMachine();
+            loadOperation();
+        });
+
+        // ✅ INITIAL LOAD
+        setLast10Days();
+        loadSummary();
+        loadShifts();
+        loadTrend();
+        loadParts();
+        loadMachine();
+        loadOperation();
+
+        setInterval(function () {
+            loadSummary();
+            loadShifts();
+            loadTrend();
+            loadParts();
+            loadMachine();
+            loadOperation();
+        }, 30000);
+
+    });
+</script>
+
+{% endblock body %}

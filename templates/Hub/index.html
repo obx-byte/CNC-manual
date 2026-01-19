@@ -1,0 +1,102 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block body %}
+
+
+
+<link href="{% static 'External_files/Plugins/slimSelect/slimselect.css' %}" rel="stylesheet">
+
+<link rel="stylesheet" href="{% static 'internal/css/Admin/index.css' %}">
+<link rel="stylesheet" href="{% static 'assets/Plugins/tagify/tagify.css' %}">
+
+<input type="hidden" value="{{ csrf_token }}" id="csrfTokenForSubmit">
+
+
+
+<div class="container-fluid" id="container-wrapper">
+    <div class="d-flex align-items-center justify-content-center mb-2">
+        <h1 class="h4 mb-0 text-center text-gray-800">PART NO -- <b>{{partnos.part_number}}</b></h1>
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="p-3">
+
+                <form action="" method="post" id="CreateIndexFlowForm">
+                    {% csrf_token %}
+
+                    <input type="hidden" value="{{partnos.id}}" name="part_no">
+
+                    <div class="row mt-0">
+
+                        <div class="col-md-3 mt-2">
+                            <label for="sap_job_number" class="form-label font-weight-bold">Plant :</label>
+                            <input type="text" disabled required class="form-control" id="" value="{{partnos.qmsproject.plant.code}} -- ( {{partnos.qmsproject.plant.name}} )">
+                        </div>
+
+                        <input type="hidden" id="plantCodeInput" name="plantCode" value="{{ partnos.qmsproject.plant.code }}" />
+
+                        <div class="col-md-3 mt-2">
+                            <img id="GetSapData" class="SapButton" src="{% static 'assets/img/settings.png' %}" alt="Fetch SAP Data" data-bs-toggle="tooltip" data-bs-placement="top" title="Click to fetch SAP Data">
+                            <label for="sap_job_number" class="form-label font-weight-bold">SAP Material Code :</label>
+                            <input type="text" required class="form-control" id="sap_job_number" name="sapMaterialCode">
+                        </div>
+
+
+                        <input type="hidden" class="form-control" id="production_order_qty" name="ProductionOrderQty">
+
+                        <div class="col-md-3 mt-2">
+                            <label for="control_plan_no" class="form-label font-weight-bold">Control Plan No :</label>
+                            <input type="text" class="form-control" id="control_plan_no" required name="control_plan_no">
+                        </div>
+                        <div class="col-md-3 mt-2">
+                            <label for="control_plan_rev_no" class="form-label font-weight-bold">Control Plan Rev No :</label>
+                            <input type="text" class="form-control" id="control_plan_rev_no" required name="control_plan_rev_no">
+                        </div>
+
+                    </div>
+
+
+
+                    <section>
+                        <div class="d-flex align-items-center justify-content-end mt-2">
+                            <button type="button" class="icon-btn add-btn" id="addProcessBtn">
+                                <span class="add-icon"></span>
+                                <span class="btn-txt">Add Operation</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <div id="input-container" class="mt-1"></div>
+
+                    <div class="row mt-4">
+                        <div class="col-lg-12 text-center">
+                            <button type="submit" class="btn bg-gradient-primary text-white">Generate label</button>
+                        </div>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/Plugins/tagify/jQuery.tagify.min.js' %}"></script>
+
+<script src="{% static 'External_files/Plugins/slimSelect/slimselect.min.js' %}"></script>
+
+<script src="{% static 'internal/js/Admin/index/extra.js' %}"></script>
+<script src="{% static 'internal/js/Admin/index/getSapData.js' %}"></script>
+<script src="{% static 'internal/js/Admin/index/backend.js' %}"></script>
+
+
+<script src="{% static 'assets/bootstrap.bundle.min.js' %}"></script>
+
+
+<!-- <script src="{% static 'internal/js/index.js' %}"></script> -->
+
+
+{% endblock body %}

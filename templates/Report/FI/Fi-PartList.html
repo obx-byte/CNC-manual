@@ -1,0 +1,61 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/Report/Spc-PartList.css' %}">
+
+<link rel="stylesheet" href="{% static 'internal/css/Report/fi/partlist.css' %}">
+
+<div class="col-lg-12 p-4" data-aos="fade-up">
+    <div class="card mb-4">
+        <div class="card-header py-3 d-flex flex-row  justify-content-center">
+            <h6 class="m-0 font-weight-bold text-primary">PART NO LIST</h6>
+        </div>
+        <div class="table-responsive px-3 pb-3">
+            <table class="table align-items-center table-flush table-hover" id="partsTable">
+                <thead>
+                    <tr>
+                        <th class=" thSize">Date</th>
+                        <th class=" thSize">Part Number</th>
+                        <th class=" thSize">Part Name</th>
+                        <th class=" thSize">Control Plan No</th>
+                        <th class=" thSize">Control Plan Rev No</th>
+                        <th class=" thSize">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for part in parts %}
+                    <tr>
+                        <td class=" tdSize">{{ part.created_at|date:"M d, Y" }}</td>
+                        <td class=" tdSize">{{ part.part_number|default:'-' }}</td>
+                        <td class=" tdSize">{{ part.part_desc|default:'-' }}</td>
+                        <td class=" tdSize">{{ part.control_plan_no|default:'-' }}</td>
+                        <td class=" tdSize">{{ part.control_plan_rev_no|default:'-' }}</td>
+                        <td class=" tdSize">
+                            <div class="row ">
+
+
+                                <a href="{% url 'layoutreport'  part_id=part.id %}" class="button1 ml-3">Pdr Report</a>
+                                <a href="{% url '100perReportWo'  part_id=part.id %}" class="button1 ml-3">100% Report </a>
+
+                            </div>
+
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+<script src="{% static 'internal/js/report/fi/part.js' %}"></script>
+
+{% endblock body %}

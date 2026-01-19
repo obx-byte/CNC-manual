@@ -1,0 +1,41 @@
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th,
+td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: center;
+}
+
+th {
+    background-color: #f2f2f2;
+}
+
+.bgColor {
+    background-color: #e0e0d5;
+}
+
+.LgbLogo {
+    width: 80px;
+    height: 40px;
+}
+
+.headd {
+    font-size: 29px;
+    color: black;
+}
+
+.textEnd {
+    text-align: end;
+}
+
+.font16 {
+    font-size: 16px;
+}
+
+.floatRight {
+    float: right;
+}

@@ -1,0 +1,83 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+
+    {% block title %}
+
+    <title>LGBQMS</title>
+    {% endblock title %}
+
+    <link href="{% static 'assets/img/q2.png' %}" rel="icon">
+    {% include 'layout/head.html' %}
+    <link rel="stylesheet" href="{% static 'internal/css/layouts/nav.css' %}">
+    <link rel="stylesheet" href="{% static 'internal/css/layouts/head.css' %}">
+
+
+
+
+</head>
+
+<body id="page-top">
+    <div id="wrapper">
+
+
+
+        {% if request.user.is_authenticated %}
+
+
+        {% block navbar %}
+
+        {% include 'layout/navbar.html' %}
+
+        {% endblock navbar %}
+
+        {% endif %}
+
+
+
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content" class="BackGroundSetting">
+
+
+                {% block header %}
+                {% include 'layout/header.html' %}
+                {% endblock header %}
+
+
+
+
+                {% block body %}
+
+                {% endblock body %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll to top -->
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+
+
+
+
+
+    {% block Scripts %}
+    {% include 'layout/extraJS.html' %}
+    {% endblock Scripts %}
+
+
+</body>
+
+</html>

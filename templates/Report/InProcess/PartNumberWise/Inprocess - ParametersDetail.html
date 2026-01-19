@@ -1,0 +1,125 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block body %}
+{% load custom_filters %}
+<link rel="stylesheet" href="{% static 'internal/components/loading.css' %}">
+<link rel="stylesheet" href="{% static 'internal/components/tabulator.css' %}">
+
+<div class="container-fluid">
+
+
+    <div id="report-table"></div>
+
+</div>
+
+
+<link rel="stylesheet" href="{% static 'assets/Plugins/tabulator/css/tabulator.min.css' %}">
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/Plugins/tabulator/js/tabulator.min.js' %}"></script>
+<script src="{% static 'assets/js/xlsx.full.min.js' %}"></script>
+<script src="{% static 'External_files/js/html2pdf.bundle.min.js' %}"></script>
+
+
+
+
+
+
+
+
+<script nonce="{{csp_nonce}}">
+const tableData = [
+        {% for v in values %}
+        {
+            work_order: "{{ v.work_order_number }}",
+            date: "{{ v.entry.date }}",
+            time: "{{ v.entry.time }}",
+            shift: "{{ v.entry.shift }}",
+            frequency: "{{ v.entry.frequency|default:'-' }}",
+            machine: "{{ v.entry.machineNumber|default:'-' }}",
+            operator: "{{ v.entry.employee_code }}",
+            inspector: "{{ v.entry.inspection_id|default:'' }}",
+            inspection_date: "{{ v.entry.inspection_date|default:'' }}",
+            inspection_time: "{{ v.entry.inspection_time|default:'' }}",
+            inspection_type: "{{ v.entry.InspectionType|default:'-' }}",
+            abnormal: "{{ v.entry.abnormal_situation|default:'-' }}",
+            type: "{{ parameter_type }}",
+            usl: "{{ v.ucl|default:'-' }}",
+            lsl: "{{ v.lcl|default:'-' }}",
+            actual: "{{ v.entry.actualVal|default:'-' }}",
+            status: "{{ v.status|default:'-' }}",
+            visual_status: "{{ v.actual_status|default:'-' }}"
+        },
+        {% endfor %}
+    ];
+
+
+     let columns = [
+        { title: "WorkOrder No", field: "work_order" },
+        { title: "Date", field: "date" },
+        { title: "Time", field: "time" },
+        { title: "Shift", field: "shift" },
+        { title: "Frequency", field: "frequency" },
+        { title: "Machine No", field: "machine" },
+        { title: "Operator ID", field: "operator" },
+        { title: "Inspector ID", field: "inspector" },
+        { title: "Inspection Date", field: "inspection_date" },
+        { title: "Inspection Time", field: "inspection_time" },
+        { title: "Inspection Type", field: "inspection_type" },
+        { title: "Abnormal Situation", field: "abnormal" },
+    ];
+
+    const type = "{{ parameter_type }}";
+
+    if (type === "ShopFloor" || type === "Lab") {
+        columns.push(
+            { title: "Type", field: "type" },
+            { title: "USL", field: "usl" },
+            { title: "LSL", field: "lsl" },
+            { title: "Value", field: "actual" },
+            {
+                title: "Status",
+                field: "status",
+                formatter: function (cell) {
+                    let v = cell.getValue();
+                    let color = v === "OK" ? "green" : v === "NOT OK" ? "red" : "black";
+                    return `<span style="font-weight:bold;color:${color}">${v}</span>`;
+                }
+            }
+        );
+    }
+
+    if (type === "Visual") {
+        columns.push(
+            { title: "Type", field: "type" },
+            {
+                title: "Visual Result",
+                field: "visual_status",
+                formatter: function (cell) {
+                    let v = cell.getValue();
+                    let color = v === "OK" ? "green" : v === "NOT OK" ? "red" : "black";
+                    return `<span style="font-weight:bold;color:${color}">${v}</span>`;
+                }
+            }
+        );
+    }
+
+    // ------------ Initialize Tabulator ----------------
+    let table = new Tabulator("#report-table", {
+        data: tableData,
+        layout: "fitColumns",
+        pagination: true,
+        paginationSize: 15,
+        movableColumns: true,
+        height: "600px",
+        columns: columns,
+    });
+
+    // Export Excel
+ ;
+
+</script>
+
+
+
+
+{% endblock body %}

@@ -1,0 +1,80 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/Admin/table.css' %}">
+
+<link rel="stylesheet" href="{% static 'internal/css/button-dropdown.css' %}">
+
+
+
+<h2 class="text-center">Select a Part Number to Generate Report</h2>
+
+
+
+<div class="col-lg-12 p-4" data-aos="fade-up">
+    <div class="card mb-4">
+        <div class="card-header py-3 d-flex flex-row  justify-content-center">
+            <h6 class="m-0 font-weight-bold text-primary">PART NO LIST</h6>
+        </div>
+        <div class="table-responsive px-3 pb-3">
+            <table class="table align-items-center table-flush table-hover" id="partsTable">
+                <thead>
+                    <tr>
+
+                        <th class="text-center" style="font-size: 15px;">Date</th>
+                        <th class="text-center" style="font-size: 15px;">Part Number</th>
+                        <th class="text-center" style="font-size: 15px;">Part Name</th>
+                        <th class="text-center" style="font-size: 15px;">Control Plan No</th>
+                        <th class="text-center" style="font-size: 15px;">Control Plan Rev No</th>
+                        <th class="text-center" style="font-size: 15px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for part in parts %}
+                    <tr>
+                        <td class="text-center" style="font-size: 14px;">{{ part.created_at|date:"M d, Y" }}</td>
+                        <td class="text-center" style="font-size: 14px;">{{ part.part_number }}</td>
+                        <td class="text-center" style="font-size: 14px;">{{ part.part_desc }}</td>
+                        <td class="text-center" style="font-size: 14px;">{{ part.control_plan_no|default:'-' }}</td>
+                        <td class="text-center" style="font-size: 14px;">{{ part.control_plan_rev_no|default:'-' }}</td>
+                        <td class="text-center" style="font-size: 14px;">
+
+
+
+                            <div class="dropdown ml-3">
+                                <button class="btn btn-sm btn-primary dropdown-toggle action-button" type="button" id="InspectionDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="fas fa-ellipsis-h"></i> More Actions
+                                </button>
+                                <div class="dropdown-menu custom-dropdown" aria-labelledby="InspectionDropdown">
+                                    <a class="dropdown-item" href="{% url 'processList' part_id=part.id %}">
+                                        <i class="fas fa-file-invoice text-primary"></i> In Process
+                                    </a>
+                                    <a class="dropdown-item" href="{% url 'FiApprovalData' part_id=part.id %}">
+                                        <i class="fas fa-sliders-h text-success"></i> Final Inspection
+                                    </a>
+                                    <a class="dropdown-item" href="{% url 'foaAppProcess' part_id=part.id %}">
+                                        <i class="fas fa-tools text-danger"></i> FOA Approval
+                                    </a>
+                                </div>
+                            </div>
+
+
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+<script src="{% static 'internal/js/inspection/part.js' %}"></script>
+{% endblock body %}

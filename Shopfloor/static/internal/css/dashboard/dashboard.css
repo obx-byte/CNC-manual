@@ -1,0 +1,176 @@
+/* Custom Card Styles */
+.custom-card {
+    position: relative;
+    border: 0;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    background-color: white;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.custom-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 11px;
+    height: 100%;
+    background: transparent;
+    transform: skewX(-25deg);
+}
+
+.total-work-orders::before {
+    background: linear-gradient(135deg, #00b4d8, #0077b6);
+
+}
+
+
+.total-work-orders .Initialcount {
+    color: linear-gradient(135deg, #00b4d8, #0077b6);
+
+}
+
+.executed-work-orders::before {
+    background: linear-gradient(135deg, #32cd32, #228b22);
+}
+
+.total-count::before {
+    background: linear-gradient(135deg, #ff7e5f, #feb47b);
+}
+
+.ok-count::before {
+    background: linear-gradient(135deg, #38a1db, #2c7a9e);
+}
+
+.not-ok-count::before {
+    background: linear-gradient(135deg, #f44336, #d32f2f);
+}
+
+.custom-card .card-body {
+    position: relative;
+    padding: 20px;
+    padding-left: 40px;
+}
+
+.card-title {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.card-text {
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+
+.workorder {
+    background: linear-gradient(135deg, #00b4d8, #0077b6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+}
+
+.workorder1 {
+    background: linear-gradient(135deg, #32cd32, #228b22);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+}
+
+.workorder2 {
+    background: linear-gradient(135deg, #ff7e5f, #feb47b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+}
+
+.workorder3 {
+    background: linear-gradient(135deg, #38a1db, #2c7a9e);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+}
+
+.workorder4 {
+    background: linear-gradient(135deg, #f44336, #d32f2f);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+}
+
+
+.card-interactive {
+    border-left: 5px solid transparent;
+    transition: border-left 0.3s ease-in-out, box-shadow 0.3s ease, transform 0.3s ease;
+    position: relative;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.card-interactive:nth-child(1) {
+    border-left: 5px solid #FF5733;
+}
+
+.card-interactive:nth-child(2) {
+    border-left: 5px solid #33FF57;
+}
+
+.card-interactive:nth-child(3) {
+    border-left: 5px solid #3357FF;
+}
+
+.card-interactive:hover {
+    border-left: 5px solid #FFC300;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    transform: translateY(-5px) scale(1.05);
+}
+
+.card-interactive div {
+    color: #333;
+}
+
+.card-interactive div strong {
+    color: #000;
+}
+
+.card-interactive .card-body {
+    padding: 15px;
+}
+
+.row {
+    margin-top: 20px;
+}
+
+.card p {
+    margin-bottom: 5px;
+}
+
+@media (max-width: 767px) {
+    .card-interactive {
+        margin-bottom: 15px;
+    }
+}
+
+.InsideCard:hover {
+    transform: scale(1.05);
+    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+}
+
+.filter-btn.active {
+    background-color: #007bff;
+    color: white;
+}
+
+.gap10px {
+    gap: 10px;
+}
+
+#chart-container {
+    height: 400px;
+}

@@ -1,0 +1,146 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/Inspection/approveOrder.css' %}">
+
+
+<div class="container-fluid">
+    <div class="col-lg-12">
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="row approval-header align-items-center mb-3 shadow-lg">
+                <div class="col-lg-4">
+                    <h5>
+                        Work Order :
+                        <span class="badge bg-warning text-dark">{{ work_order.workOrderNumber }}</span>
+                    </h5>
+
+                </div>
+                <div class="col-lg-4">
+                    <h5>{{ process_id.operation_name }}</h5>
+                </div>
+
+                <div class="col-lg-4">
+                    <h5>{{ process_id.description }}</h5>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="card p-3">
+                <div class="row justify-content-end mb-2 mr-2 ">
+                    <button type="button" id="select-all" class="btn btn-primary btn-sm select-toggle-btn me-2">Select All</button>
+                    <button type="button" id="unselect-all" class="btn btn-secondary ml-2 btn-sm select-toggle-btn">Unselect All</button>
+                </div>
+
+                <div class=" parameter-table-container shadow-sm">
+                    <table class="parameter-table">
+                        <thead>
+                            <tr>
+                                <th>Tear Drop</th>
+                                <th>Parameter</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Shift</th>
+                                <th>Employee</th>
+                                <th>Inspection</th>
+                                <th>Frequency</th>
+                                <th>USL</th>
+                                <th>LSL</th>
+                                <th>Actual</th>
+                                <th>Status</th>
+                                <th>Actual Status</th>
+                                <th>Approve</th>
+                            </tr>
+                        </thead>
+                        <tbody> {% for date, times in grouped.items %} {% for time, entries in times.items %} {% for entry in entries %} <tr>
+                                <td>{{ entry.parameter.tear_drop_no }}</td>
+                                <td>{{ entry.parameter.parameter_name }}</td>
+                                <td>{{ entry.date }}</td>
+                                <td>{{ entry.time }}</td>
+                                <td>{{ entry.shift }}</td>
+                                <td>{{ entry.employee_code }}</td>
+                                <td>{{ entry.InspectionType }}</td>
+                                <td>{{ entry.frequency }}</td> {% with key=entry.parameter.parameter_name|add:"|"|add:entry.parameter.tear_drop_no %} <td>{{ limit_map|get:key|get:"ucl"|default:"-" }}</td>
+                                <td>{{ limit_map|get:key|get:"lcl"|default:"-" }}</td> {% endwith %} <td>{{ entry.actualVal }}</td>
+                                <td>
+                                    {% if entry.status == "OK" %}
+                                    <span class="status-ok">OK</span>
+                                    {% elif entry.status == "NOT OK" %}
+                                    <span class="status-ng">{{ entry.status }}</span>
+
+                                    {% else %}
+                                    <span>{{ entry.status|default:'-' }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if entry.actualStatus == "OK" %}
+                                    <span class="status-ok">OK</span>
+                                    {% elif entry.actualStatus == "NOT OK" %}
+                                    <span class="status-ng">{{ entry.status }}</span>
+
+                                    {% else %}
+                                    <span>{{ entry.actualStatus|default:'-' }}</span>
+                                    {% endif %}
+                                </td>
+                                <td> <input type="hidden" name="parameters[]" value="{{ entry.parameter.parameter_name }}|{{ entry.parameter.tear_drop_no }}"> <input type="checkbox" name="approval_status_{{ entry.id }}" '{% if entry.approval == "Approved" %}' checked{% endif %}> </td>
+                            </tr> {% endfor %} {% endfor %} {% endfor %} </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+
+            <div class="row mt-4 submit-btn px-5">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="approved_by" required placeholder="Approved By">
+
+                </div>
+                <div class="col-md-4"></div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary">Submit Approval</button>
+
+                </div>
+            </div>
+
+        </form>
+        <div class="mt-5"></div>
+    </div>
+</div>
+
+<!-- =========================
+     INTERACTIVE JS
+========================= -->
+<script nonce="{{csp_nonce}}">
+    document.getElementById("select-all").addEventListener("click", function () {
+        document.querySelectorAll('.parameter-table input[type="checkbox"]').forEach(cb => {
+            cb.checked = true;
+            cb.closest("tr").style.background = "#d4edda";
+        });
+    });
+
+    document.getElementById("unselect-all").addEventListener("click", function () {
+        document.querySelectorAll('.parameter-table input[type="checkbox"]').forEach(cb => {
+            cb.checked = false;
+            cb.closest("tr").style.background = "";
+        });
+    });
+
+    document.querySelectorAll('.parameter-table input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener("change", function () {
+            if (this.checked) {
+                this.closest("tr").style.background = "#d4edda";
+            } else {
+                this.closest("tr").style.background = "";
+            }
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+
+<link rel="stylesheet" href="{% static 'internal/css/Report/inprocess/operationList.css' %}">
+
+<div class="col-lg-12 p-4" data-aos="fade-up">
+    <div class="card mb-4">
+        <div class="card-header py-3 d-flex flex-row  justify-content-center">
+            <h6 class="m-0 font-weight-bold text-primary">OPERATION LIST</h6>
+        </div>
+        <div class="table-responsive p-3">
+            <table id="parameterTable" class="display table align-items-center table-flush table-hover">
+                <thead>
+                    <tr>
+                        <th class="text-center thSize">Process</th>
+                        <th class="text-center thSize">Parts Count</th>
+                        <th class="text-center thSize">Work Orders Count</th>
+                        <th class="text-center thSize">Action</th>
+
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for process in unique_process %}
+                    <tr>
+                        <td class="text-center tdSize">{{ process.operation_name }}</td>
+                        <td class="text-center tdSize">{{ process.part_count }}</td>
+                        <td class="text-center tdSize">{{ process.work_order_count }}</td>
+                        <td class="text-center tdSize">
+                            <a class="btn btn-sm text-center button1" href="{% url 'ShowParameterForProcess' processflow=process.operation_name %}">View Parts</a> <!-- Pass the parameter ID -->
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+<script src="{% static 'internal/js/report/inprocess/operationList.js' %}"></script>
+
+
+
+
+{% endblock body %}

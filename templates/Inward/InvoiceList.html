@@ -1,0 +1,60 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+
+{% block body %}
+
+
+
+<link rel="stylesheet" href="{% static 'internal/css/Report/Cookiecard.css' %}">
+
+
+<div class="container-fluid" id="container-wrapper">
+    <div class="text-center mb-4">
+        <h5 class="mb-4 fw-bold fontBold">
+            INWARD INSPECTION
+        </h5>
+
+        <div class="row justify-content-center">
+            <!-- FORGING LIST CARD -->
+            <div class="col-lg-3 col-md-4 col-sm-6 col-12 mb-4">
+                <div class="cookieCard">
+                    <p class="cookieHeading">FORGING LIST</p>
+                    <a href="{% url 'batchList' %}" class="acceptButton">View</a>
+                </div>
+            </div>
+
+            <!-- RM LIST CARD -->
+            <div class="col-lg-3 col-md-4 col-sm-6 col-12 mb-4">
+                <div class="cookieCard">
+                    <p class="cookieHeading">RM LIST</p>
+                    <a href="{% url 'RmList' %}" class="acceptButton">View</a>
+                </div>
+            </div>
+
+            <!-- HEAT TREATMENT LIST CARD -->
+            <div class="col-lg-3 col-md-4 col-sm-6 col-12 mb-4">
+                <div class="cookieCard">
+                    <p class="cookieHeading">HEAT TREATMENT LIST</p>
+                    <a href="{% url 'heatList' %}" class="acceptButton">View</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="{% static 'assets/Plugins/gsap/gsap.min.js' %}"></script>
+
+
+
+
+
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+<script src="{% static 'internal/js/inward/invoiceList.js' %}"></script>
+{% endblock body %}

@@ -1,0 +1,184 @@
+<script>
+    function displayParameter(parameter) {
+
+        if (!parameter || !parameter.name) {
+            alert("Error: Invalid parameter data.");
+            return;
+        }
+
+        let parameterList = $('#parameterList');
+        parameterList.empty();
+
+        let listItem;
+
+        if (parameter.parameter_type === "ShopFloor") {
+            listItem = `
+            <div class="mt-1">
+                <div class="col-sm-12 p-2" style="width: 100%;max-width: 100%;">
+                    <table class="table table-bordered" style="background-color:white;">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Parameter</th>
+                                <th>Min</th>
+                                <th>Max</th>
+                                <th>M.of.Inspection</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>${parameter.TearDropNo}</td>
+                                <td>${parameter.name}</td>
+                                <td>${parameter.lcl}</td>
+                                <td>${parameter.ucl}</td>
+                                <td>${parameter.methodInspection}</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+                
+                <input class="form-control mt-1" type="text" id="${parameter.id}_actual_val" 
+                    onfocus="onFocusAjaxCall('${parameter.id}')" 
+                    oninput="validateInput(this, ${parameter.ucl}, ${parameter.lcl})" onkeypress="return allowOnlyNumbersAndDot(event)">
+                
+                <span hidden id="${parameter.id}_status">Status: </span>
+                <div class="mt-4 row mb-5 justify-content-center">
+                    <button id="ShowButton" class="btn btn-primary btn-lg" onclick="submitActualValues('input')">Submit Values</button>
+                </div>
+            </div>`;
+        } else if (parameter.parameter_type === "Visual") {
+            listItem = `
+            <div class="mt-5">
+                 <div class="card p-2">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Parameter</th>
+                                <th>M.of.Inspection</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>${parameter.TearDropNo}</td>
+                                <td>${parameter.name}</td>                                                                
+                                <td>${parameter.methodInspection}</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="mt-5 row justify-content-center">
+                    <button class="btn btn-success" onclick="submitActualValues('OK')">OK</button>
+                    <button class="btn btn-danger ml-5" onclick="submitActualValues('NOT OK')">Not OK</button>
+                </div>
+            </div>`;
+        } else {
+            console.error("Invalid parameter type.");
+            alert("Error: Invalid parameter type.");
+            return;
+        }
+
+        parameterList.append(listItem);
+        currentParameterId = parameter.id;
+
+        document.getElementById(`${parameter.id}_actual_val`).focus();
+    }
+
+
+
+
+    function displayParameter2(parameter) {
+
+        if (!parameter || !parameter.name) {
+            alert("Error: Invalid parameter data.");
+            return;
+        }
+
+        let parameterList = $('#parameterList');
+        parameterList.empty();
+
+        let listItem;
+
+        if (parameter.parameter_type === "ShopFloor") {
+            listItem = `
+            <div class="mt-1">
+                <div class="col-sm-12 p-2" style="width: 100%;max-width: 100%;">
+                    <table class="table table-bordered" style="background-color:white;">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Parameter</th>
+                                <th>Min</th>
+                                <th>Max</th>
+                                <th>M.of.Inspection</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>${parameter.TearDropNo}</td>
+                                <td>${parameter.name}</td>
+                                <td>${parameter.lcl}</td>
+                                <td>${parameter.ucl}</td>
+                                <td>${parameter.methodInspection}</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+                
+               <input class="form-control mt-1" type="text" id="${parameter.id}_actual_val" 
+                onfocus="onFocusAjaxCall('${parameter.id}', ${parameter.ucl}, ${parameter.lcl})" 
+                oninput="validateInput(this, ${parameter.ucl}, ${parameter.lcl})" 
+                onkeypress="return allowOnlyNumbersAndDot(event)">
+
+                
+                <span hidden id="${parameter.id}_status">Status: </span>
+                <div class="mt-4 row mb-5 justify-content-center">
+                    <button id="ShowButton" class="btn btn-primary btn-lg" onclick="submitActualValues('input')">Submit Values</button>
+                </div>
+            </div>`;
+        } else if (parameter.parameter_type === "Visual") {
+            listItem = `
+            <div class="mt-5">
+                 <div class="card p-2">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Parameter</th>
+                                <th>M.of.Inspection</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>${parameter.TearDropNo}</td>
+                                <td>${parameter.name}</td>                                                                
+                                <td>${parameter.methodInspection}</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="mt-5 row justify-content-center">
+                    <button class="btn btn-success" onclick="submitActualValues('OK')">OK</button>
+                    <button class="btn btn-danger ml-5" onclick="submitActualValues('NOT OK')">Not OK</button>
+                </div>
+            </div>`;
+        } else {
+            console.error("Invalid parameter type.");
+            alert("Error: Invalid parameter type.");
+            return;
+        }
+
+        parameterList.append(listItem);
+        currentParameterId = parameter.id;
+
+        document.getElementById(`${parameter.id}_actual_val`).focus();
+    }
+</script>

@@ -1,0 +1,68 @@
+#batchesContainer {
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+#SubcontractContainer {
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+#PurchaseRmContainer {
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+#sampleData {
+    display: none;
+}
+
+.headBold {
+    font-weight: bold;
+}
+
+#loading-overlay,
+#loading-spinner {
+    display: none;
+}
+
+#loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    backdrop-filter: blur(5px);
+    z-index: 9998;
+}
+
+#loading-spinner {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+}
+
+#loading-spinner lottie-player {
+    width: 140px;
+    height: 140px;
+}
+
+.respCss {
+    font-weight: bold;
+    font-size: 13px
+}
+
+.respBatchNo {
+    font-weight: bold;
+    font-size: 13px
+}
+
+.respHeadSize {
+    font-size: 14px;
+}
+
+.respDataSize {
+    font-size: 14px;
+}

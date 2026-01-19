@@ -1,0 +1,124 @@
+<script nonce="{{csp_nonce}}">
+
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("button.FrequencyRemoval").forEach(function (button) {
+            button.addEventListener("click", function () {
+                // Extract indices from button id: FrequencyRemoval-<partIndex>-<parameterRowIndex>
+                const idParts = button.id.split("-");
+                const partIndex = idParts[1];
+                const parameterRowIndex = idParts[2];
+                generateFrequencySeries(partIndex, parameterRowIndex);
+            });
+        });
+    });
+
+    function generateFrequencySeries(partIndex, parameterRowIndex) {
+        const qtyInput = document.getElementById("production_order_qty");
+        const qty = qtyInput ? parseInt(qtyInput.value) : 0;
+
+        Swal.fire({
+            title: "Enter frequency (e.g., 1/15)",
+            input: "text",
+            inputValue: "1/",
+            showCancelButton: true,
+            confirmButtonText: "Generate",
+            cancelButtonText: "Cancel",
+            inputAttributes: {
+                maxlength: 5,
+                placeholder: "e.g. 1/15",
+            },
+            preConfirm: (value) => {
+                if (!value || !value.startsWith("1/")) {
+                    Swal.showValidationMessage('Frequency must start with "1/"');
+                    return false;
+                }
+
+                const frequencyParts = value.split("/");
+                if (frequencyParts.length !== 2) {
+                    Swal.showValidationMessage('Invalid frequency format. Use "1/number"');
+                    return false;
+                }
+
+                const interval = parseInt(frequencyParts[1]);
+                if (isNaN(interval) || interval <= 0) {
+                    Swal.showValidationMessage("Please enter a valid positive value for the frequency.");
+                    return false;
+                }
+
+                // Set the value in the correct input
+                const selectedFrequenciesTextarea = document.getElementById(
+                    `selectedFrequencies-${partIndex}-${parameterRowIndex}`
+                );
+                if (selectedFrequenciesTextarea) {
+                    selectedFrequenciesTextarea.value = value;
+                }
+            },
+        });
+    }
+
+
+
+
+    function generateSeriesFrequency3(partIndex, parameterRowIndex) {
+        const qty = parseInt(document.getElementById("production_order_qty").value);
+
+        Swal.fire({
+            title: 'Enter frequency (e.g., 1/15)',
+            input: 'text',
+            inputValue: '1/', // Set the default value to "1/"
+            showCancelButton: true,
+            confirmButtonText: 'Generate',
+            cancelButtonText: 'Cancel',
+            inputAttributes: {
+                maxlength: 5, // Max length to prevent excessive input
+                placeholder: 'e.g. 1/15', // Hint for the user
+            },
+            preConfirm: (value) => {
+                // Validate the input
+                if (!value || !value.startsWith('1/')) {
+                    Swal.showValidationMessage('Frequency must start with "1/"');
+                    return false;
+                }
+
+                const frequencyParts = value.split('/');
+                if (frequencyParts.length !== 2) {
+                    Swal.showValidationMessage('Invalid frequency format. Use "1/number"');
+                    return false;
+                }
+
+                const interval = parseInt(frequencyParts[1]);
+
+                // Validate that the interval is a positive number
+                if (isNaN(interval) || interval <= 0) {
+                    Swal.showValidationMessage('Please enter a valid positive value for the frequency.');
+                    return false;
+                }
+
+                // Generate the frequency series
+                let series = [1];
+                for (let i = interval; i < qty; i += interval) {
+                    series.push(i);
+                }
+                series.push(qty);
+
+                // Construct the unique id for the textarea
+                const textareaId = `frequency_${partIndex}_${parameterRowIndex}`;
+                const selectedFrequenciesTextarea = document.getElementById(textareaId);
+
+                const frequencyCriteria = document.getElementById(`frequencyCriteria-${partIndex}-${parameterRowIndex}`);
+                if (frequencyCriteria) {
+                    frequencyCriteria.value = value;  // Set the value of the hidden input field
+                }
+
+                // Update the textarea with the generated series
+                if (selectedFrequenciesTextarea) {
+                    selectedFrequenciesTextarea.value = value;
+                }
+            },
+        });
+    }
+
+
+
+
+</script>

@@ -1,0 +1,352 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block body %}
+
+
+<link href="{% static 'External_files/Plugins/slimSelect/slimselect.css' %}" rel="stylesheet">
+
+<link rel="stylesheet" href="{% static 'internal/css/Admin/clone.css' %}">
+<link rel="stylesheet" href="{% static 'internal/css/Admin/index.css' %}">
+
+
+
+
+
+<div class="container-fluid" id="container-wrapper">
+    <div class="d-flex align-items-center justify-content-center mb-4">
+        <h1 class="h4 mb-0 text-center text-gray-800">PART NO -- <b>{{partnos.part_number}}</b></h1>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div class=" p-3">
+
+                <form action="" method="post" id="CreateIndexFlowForm">
+                    {% csrf_token %}
+
+                    <input type="hidden" value="{{partnos.id}}" name="part_no">
+
+
+                    <div class="row mt-0">
+
+                        <div class="col-md-3 mt-2">
+                            <label for="sap_job_number" class="form-label font-weight-bold">Plant :</label>
+                            <input type="text" disabled required class="form-control" id="" value="{{partnos.qmsproject.plant}}">
+                        </div>
+
+                        <div class="col-md-3 mt-2">
+                            <img id="GetSapData" src="{% static 'assets/img/settings.png' %}" style="width: 31px; height: 31px; float: right; cursor: pointer;" alt="Fetch SAP Data" data-bs-toggle="tooltip" data-bs-placement="top" title="Click to fetch SAP Data">
+                            <label for="sap_job_number" class="form-label font-weight-bold">SAP Material Code :</label>
+                            <input type="text" required class="form-control" value="{{partnos.sapMaterialCode|default:''}}" id="sap_job_number" name="sapMaterialCode">
+                        </div>
+
+
+
+
+                        <div class="col-md-3 mt-2">
+                            <label for="production_order_qty" class="form-label bold">Production Order Qty</label>
+                            <input type="text" class="form-control" required id="production_order_qty" name="ProductionOrderQty">
+                        </div>
+
+
+
+
+                    </div>
+                    <div class="row mt-3">
+
+                        <div class="col-md-6">
+                            <label for="workorder_number" class="form-label font-weight-bold">WorkOrder Number :</label> <span id="NewLimit" class="fw-bold text-danger fs-4" style="display: none;"></span>
+                            <textarea rows="5" cols="7" id="workorder_number" name="workOrderNumbers[]" class="form-control old" placeholder="Enter Workorder Number"></textarea>
+                            <input type="hidden" name="workOrderNumbers12[]" id="workOrderNumbersValue" value="">
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <label for="sap_job_number" class="form-label bold">Control Plan No :</label>
+                                    <input disabled type="text" class="form-control" value="{{partnos.control_plan_no|default:''}}" id="" name="control_plan_no">
+                                </div>
+                            </div>
+
+                            <div class="row mt-4">
+                                <div class="col-md-12">
+                                    <label for="sap_job_number" class="form-label bold">Control Plan Rev No :</label>
+                                    <input disabled type="text" class="form-control" value="{{partnos.control_plan_rev_no|default:''}}" id="" name="control_plan_rev_no">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <section>
+                        <div id="existing-parameters-container" class="mt-5">
+                            {% for item in parameters_data %}
+                            <div class="card mb-4 existing-parameter">
+                                <div class="card-body">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-5 mb-3">
+                                            <label class="form-label font-weight-bold">Operation Name :</label>
+                                            <input type="text" class="form-control" disabled name="ExistingProcessName[]" value="{{ item.processflow.operation_name }}" required id="process-name-{{ item.processflow.id }}">
+                                            <input type="hidden" name="existing_id[]" value="{{ item.processflow.id }}">
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label font-weight-bold">Drawing Part Number :</label>
+                                            <input type="text" class="form-control" disabled name="ExistingComponentNo[]" value="{{ item.processflow.drawing_part_no }}" required id="process-component-{{ item.processflow.id }}">
+                                            <input type="hidden" name="existing_id[]" value="{{ item.processflow.id }}">
+                                        </div>
+
+                                        <div class="col-md-1 mb-3 d-flex flex-column">
+                                            <label class="form-label font-weight-bold mb-2">QC Sheet:</label>
+                                            <input type="checkbox" disabled class="custom-checkbox" id="qc-checkbox-{{ item.processflow.id }}" name="ExistingQcCheckBox[]" {% if item.processflow.qc %}checked{% endif %}>
+                                            <label for="qc-checkbox-{{ item.processflow.id }}" class="custom-checkbox-label"></label>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <!-- <button type="button" class="btn btn-info mt-2" onclick="editProcess('{{ item.processflow.id }}')">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-success mt-2" onclick="addProcess('{{ item.processflow.id }}')">
+                                                <i class="fas fa-plus"></i>
+                                            </button> -->
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-12 mt-2">
+                                        <div id="parameters-container-{{ item.processflow.id }}" class="process-controls-container">
+                                            {% for control in item.parameters_controls %}
+                                            <div class="row mb-2 process-control align-items-center" id="parameter-{{ control.id }}" data-parameter-type="{{ control.inspection_type }}">
+
+                                                <div class="col-md-3">
+                                                    <label class="form-label font-weight-bold">Tear Drop No:</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingTearDropNo{{ forloop.counter }}[]" value="{{ control.tear_drop_no }}" placeholder="Parameter Name" id="teardrop-no-{{ control.id }}">
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label font-weight-bold">Parameter Name :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingParameters{{ forloop.counter }}[]" value="{{ control.parameter_name }}" placeholder="Parameter Name" id="parameter-name-{{ control.id }}">
+                                                </div>
+
+                                                <div class="col-lg-3">
+                                                    <label class="form-label font-weight-bold">Method of Inspection:</label>
+                                                    <input type="text" value="{{ control.method_of_inspection }}" disabled class="form-control" name="ExistingInspection{{ forloop.counter }}[]" placeholder="Enter Inspection" id="method-inspection-{{ control.id }}">
+                                                </div>
+
+                                                <div class="col-md-3">
+                                                    <label class="form-label font-weight-bold">Inspection Type:</label>
+                                                    <select class="form-control" disabled name="ExistingParameterType[]" id="parameter-type-{{ control.inspection_type }}">
+                                                        <option value="ShopFloor" "{% if control.inspection_type == 'ShopFloor' %}" selected{% endif %}>ShopFloor</option>
+                                                        <option value="Lab" "{% if control.inspection_type == 'Lab' %}" selected{% endif %}>Lab</option>
+                                                        <option value="Visual" "{% if control.inspection_type == 'Visual' %}" selected{% endif %}>Visual</option>
+                                                    </select>
+                                                </div>
+
+                                                {% if control.inspection_type == 'ShopFloor' %}
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold">LSL :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingLcl{{ forloop.counter }}[]" value="{{ control.lcl }}" placeholder="Min" id="lcl-{{ control.id }}">
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold">USL :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingUcl{{ forloop.counter }}[]" value="{{ control.ucl }}" placeholder="Max" id="ucl-{{ control.id }}">
+                                                </div>
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold">Mean :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingMean{{ forloop.counter }}[]" value="{{ control.mean }}" placeholder="Mean" id="mean-{{ control.id }}">
+                                                </div>
+
+
+
+                                                <div class="col-md-2 mt-0  pt-0">
+                                                    <div class="mt-0 pt-0">
+                                                        <label class="form-label font-weight-bold CriticalCheckbox">Critical Parameter :</label>
+                                                    </div>
+                                                    <input type="checkbox" disabled name="ExistingCritical{{ forloop.counter }}[]" id="critical_parameter-{{ control.id }}" {% if control.critical_parameter %} checked {% endif %}>
+                                                </div>
+
+                                                {% elif control.inspection_type == 'Lab' %}
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold">Min :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingLcl{{ forloop.counter }}[]" value="{{ control.lcl }}" placeholder="LCL" id="lcl-{{ control.id }}">
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold">Max :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingUcl{{ forloop.counter }}[]" value="{{ control.ucl }}" placeholder="UCL" id="ucl-{{ control.id }}">
+                                                </div>
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold">Mean :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingMean{{ forloop.counter }}[]" value="{{ control.mean }}" placeholder="Mean" id="mean-{{ control.id }}">
+                                                </div>
+
+
+
+                                                <div class="col-md-2">
+                                                    <div>
+                                                        <label class="form-label font-weight-bold CriticalCheckbox">Critical Parameter :</label>
+                                                    </div>
+                                                    <input type="checkbox" disabled name="ExistingCritical{{ forloop.counter }}[]" id="critical_parameter-{{ control.id }}" {% if control.critical_parameter %} checked {% endif %}>
+                                                </div>
+
+                                                {% elif control.inspection_type == 'Visual' %}
+                                                <div class="col-md-3">
+                                                    <label class="form-label font-weight-bold">Manual Status :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingManualStatus{{ forloop.counter }}[]" value="{{ control.manualStatus|default:'Not Ok' }}" placeholder="Manual Status" id="manual-status-{{ control.id }}">
+                                                </div>
+
+
+
+                                                <div class="col-md-2">
+                                                    <div>
+                                                        <label class="form-label font-weight-bold CriticalCheckbox">Critical Parameter :</label>
+                                                    </div>
+                                                    <input type="checkbox" disabled name="ExistingCritical{{ forloop.counter }}[]" id="critical_parameter-{{ control.id }}" {% if control.critical_parameter %} checked {% endif %}>
+                                                </div>
+
+                                                {% endif %}
+
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+
+
+                    <input type="hidden" id="deleted_ids" name="deleted_ids" value="">
+
+                    <div id="input-container"></div>
+
+
+
+
+                    <div id="process-container">
+                    </div>
+
+                    <div id="submit-container" style="display: none;">
+                        <button type="button" class="btn btn-success mt-3" onclick="submitProcess()">Submit Process</button>
+                    </div>
+
+                    <div class="row justify-content-center">
+                        <button type="submit" class="btn btn-primary">Generate label</button>
+                    </div>
+
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<link rel="stylesheet" href="{% static 'assets/Plugins/tagify/tagify.css' %}">
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/Plugins/tagify/jQuery.tagify.min.js' %}"></script>
+
+
+
+
+
+
+{% include 'includes/IndexEditProcessJs.html' %}
+{% include 'includes/IndexEditParameterJs.html' %}
+
+
+
+
+
+<script>
+    function validateInputFor(inputId) {
+        const input = document.getElementById(inputId);
+        input.value = input.value.replace(/[^0-9]/g, '');
+    }
+</script>
+
+
+<script>
+    $(document).ready(function () {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        var isClicked = false;
+
+        $("#GetSapData").click(function () {
+            if (isClicked) {
+                alert("You already fetch the data from SAP!");
+                return;
+            }
+
+            var sapMaterialCode = $("#sap_job_number").val();
+
+            if (sapMaterialCode == "") {
+                alert("Please enter SAP Material Code");
+                return;
+            }
+
+            isClicked = true;
+
+            $.ajax({
+                url: "{% url 'GetSapData' %}",
+                type: "POST",
+                data: {
+                    sapMaterialCode: sapMaterialCode
+                },
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                dataType: "json",
+                success: function (response) {
+
+                    if (response.error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: response.error,
+                        });
+                    } else {
+
+                        let production_order_qty = response.data.total_qty;
+                        $("#production_order_qty").val(production_order_qty);
+                        let woData = response.data.wo_data;
+                        $("#workOrderNumbersValue").val(JSON.stringify(woData));
+
+
+                        let wonumValues = response.data.wo_data.map(item => item.WONUM);
+
+
+                        let input = document.getElementById('workorder_number');
+                        let tagify = new Tagify(input, {
+                            whitelist: wonumValues,
+                            enforceWhitelist: true,
+                            userInput: false,
+                            editTags: false,
+                            dropdown: {
+                                enabled: 1,
+                            }
+                        });
+
+                        tagify.addTags(wonumValues);
+
+                    }
+
+
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error:", error);
+                }
+            });
+        });
+    });
+
+</script>
+
+{% endblock body %}

@@ -1,0 +1,126 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'External_files/Plugins/slimSelect/slimselect.css' %}">
+<link rel="stylesheet" href="{% static 'External_files/Plugins/flatpickr/flatpickr.min.css' %}">
+<link rel="stylesheet" href="{% static 'internal/css/Report/inprocess/histogram.css' %}">
+
+<script src="{% static 'assets/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'External_files/Plugins/jquery/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'External_files/Plugins/Highcharts/highcharts.js' %}"></script>
+<script src="{% static 'External_files/Plugins/Highcharts/highcharts-more.js' %}"></script>
+<script src="{% static 'External_files/Plugins/Highcharts/exporting.js' %}"></script>
+<script src="{% static 'External_files/Plugins/flatpickr/flatpickr.js' %}"></script>
+<script src="{% static 'External_files/Plugins/slimSelect/slimselect.min.js' %}"></script>
+
+
+<style>
+    .nav-pills .nav-link {
+        transition: all 0.3s ease;
+        border-radius: 5px;
+        font-weight: 500;
+        border: 1px solid #585e67ff;
+        padding: 2px 4px;
+        font-size: 14px;
+    }
+
+    .nav-pills .nav-link:hover {
+        background-color: #e3f2fd;
+        color: #0d6efd;
+    }
+
+    .nav-pills .nav-link.active {
+        background-color: #0d6efd;
+        color: #fff;
+        transform: scale(1.05);
+        box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
+    }
+
+    .parameter-tab-content {
+        animation: fadeSlideIn 0.4s ease-in-out;
+        border-radius: 15px;
+    }
+
+    @keyframes fadeSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+<div class="container-fluid">
+
+    <form method="POST" action="" class="mt-3" id="filter-form">
+        {% csrf_token %}
+        <div class="row justify-content-center">
+
+            <div class="col-md-2">
+                <label style="font-weight: bold;">Start Date:</label>
+                <input class="form-control" type="date" name="start_date" id="dateFilter1" value="{{ start_date|date:'Y-m-d' }}">
+            </div>
+
+            <div class="col-md-2">
+                <label style="font-weight: bold;">End Date:</label>
+                <input class="form-control" type="date" id="dateFilter2" name="end_date" value="{{ end_date|date:'Y-m-d' }}">
+            </div>
+
+            <div class="col-md-2 mt-4">
+                <button class="btn mt-2 bg-gradient-primary text-white" type="submit">
+                    Filter
+                </button>
+                <button id="clearBtn" class="btn ml-2 mt-2 bg-gradient-danger text-white" type="button">
+                    Clear
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+
+    <ul class="nav nav-pills mt-4 mb-3 justify-content-center" id="parameterTabs" role="tablist">
+        {% for r in results %}
+        <li class="nav-item" role="presentation">
+            <button class="ml-3 d-none nav-link {% if forloop.first %}active{% endif %}" id="tab-{{ forloop.counter }}" data-bs-toggle="pill" data-bs-target="#param-{{ forloop.counter }}" type="button" role="tab" aria-controls="param-{{ forloop.counter }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+                {{ r.parameter.parameter_name }}
+            </button>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <div class="tab-content" id="parameterTabContent">
+        {% for r in results %}
+        <div class="tab-pane fade {% if forloop.first %}show active{% endif %}" id="param-{{ forloop.counter }}" role="tabpanel" aria-labelledby="tab-{{ forloop.counter }}">
+            <div class="info-container text-center mb-3">
+                {% if not r.no_data %}
+                <span class="info-item cp">CP: {{ r.CP }}</span>
+                <span class="info-item cpk">CPK: {{ r.CPK }}</span>
+                <span class="info-item usl">USL: {{ r.USL }}</span>
+                <span class="info-item lsl">LSL: {{ r.LSL }}</span>
+                {% endif %}
+            </div>
+
+            {% if r.no_data %}
+            <p class="text-center text-muted">No data available for {{ r.parameter.parameter_name }}</p>
+            {% else %}
+            <div id="chart-{{ forloop.counter }}" style="height: 400px;"></div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="mt-5"></div>
+</div>
+
+{{ results|json_script:"histogram-data" }}
+
+<script src="{% static 'internal/js/report/inprocess/histogram.js' %}"></script>
+
+
+{% endblock body %}

@@ -1,0 +1,64 @@
+/* Add a left border with a gradient and make the cards interactive */
+.card-interactive {
+    border-left: 5px solid transparent;
+    transition: border-left 0.3s ease-in-out, box-shadow 0.3s ease, transform 0.3s ease;
+    position: relative;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    /* Initial light shadow */
+}
+
+/* Colorful gradient for the left border */
+.card-interactive:nth-child(1) {
+    border-left: 5px solid #FF5733;
+    /* Red */
+}
+
+.card-interactive:nth-child(2) {
+    border-left: 5px solid #33FF57;
+    /* Green */
+}
+
+.card-interactive:nth-child(3) {
+    border-left: 5px solid #3357FF;
+    /* Blue */
+}
+
+/* Hover effect to change the border color, shadow, and scale up */
+.card-interactive:hover {
+    border-left: 5px solid #FFC300;
+    /* Yellow on hover */
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    /* Stronger shadow on hover */
+    transform: translateY(-5px) scale(1.05);
+    /* Lift and scale the card */
+}
+
+/* Style the text */
+.card-interactive div {
+    color: #333;
+}
+
+.card-interactive div strong {
+    color: #000;
+}
+
+.card-interactive .card-body {
+    padding: 15px;
+}
+
+/* Optional: Add some padding and margin to improve spacing */
+.row {
+    margin-top: 20px;
+}
+
+.card p {
+    margin-bottom: 5px;
+}
+
+/* Adjust for mobile responsiveness */
+@media (max-width: 767px) {
+    .card-interactive {
+        margin-bottom: 15px;
+        /* Add spacing between cards on small screens */
+    }
+}

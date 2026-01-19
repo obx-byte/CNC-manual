@@ -1,0 +1,234 @@
+{% extends 'layout.html' %}
+
+
+{% load static %}
+{% block body %}
+
+<style nonce="{{csp_nonce}}">
+    .table {
+        width: 100%;
+        margin-bottom: 1rem;
+        color: #757575
+    }
+
+    .table td,
+    .table th {
+        padding: 0.55rem;
+        vertical-align: top;
+        border-top: 1px solid #e3e6f0
+    }
+
+    table#CommonFolderLogs td,
+    table#CommonFolderLogs th {
+        white-space: normal;
+        word-wrap: break-word;
+    }
+
+     .icon-container {
+        display: flex;
+        align-items: center;
+        position: relative;
+    }
+
+    .icon-container .icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #fff;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin: 0 5px;
+        position: relative;
+        transition: transform 0.3s, opacity 0.3s, margin 0.3s;
+        cursor: pointer;
+    }
+
+    .icon-container .icon svg {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+    }
+
+    .icon-container .icon.add {
+        background-color: #d1ffd1;
+        color: #02e236;
+    }
+
+    .icon-container .icon.edit {
+        background-color: #d1e8ff;
+        color: #007bff;
+    }
+
+    .icon-container .icon.update {
+        background-color: #fff9d1;
+        color: #ffbf00;
+    }
+
+    .icon-container .icon.clone {
+        background-color: #f3e8ff;
+        color: #6f42c1;
+    }
+
+    .icon-container .icon:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        top: -45px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(135deg, #6777ef, #a8a8ff);
+        color: #fff;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        white-space: nowrap;
+        opacity: 0;
+        transition: opacity 0.3s, transform 0.3s;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        pointer-events: none;
+    }
+
+    .icon-container .icon:hover::after {
+        opacity: 1;
+        transform: translateX(-50%) translateY(5px);
+    }
+
+    .icon-container .icon:hover::before {
+        content: '';
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 10px;
+        height: 10px;
+        background: linear-gradient(135deg, #6777ef, #a8a8ff);
+        clip-path: polygon(50% 100%, 0% 0%, 100% 0%);
+        opacity: 0;
+        transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .icon-container .icon:hover::before {
+        opacity: 1;
+        transform: translateX(-50%) translateY(5px);
+    }
+
+
+    .icon-container .plus-icon {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        cursor: pointer;
+        color: #6777ef;
+    }
+
+    .icon-container .plus-icon svg {
+        width: 30px;
+        height: 30px;
+        color: #555;
+        transition: opacity 0.3s;
+    }
+
+    .icon-container:hover .plus-icon {
+        opacity: 0;
+    }
+
+    .icon-container .actions {
+        display: flex;
+        opacity: 1;
+        transform: translateX(0);
+        transition: opacity 0.3s, transform 0.3s;
+    }
+</style>
+
+
+
+
+
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    </div>
+
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-12">
+            <div class="card mb-4" data-aos="fade-up">
+                <div class="card-header pt-3 pb-0 d-flex flex-row  justify-content-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Common Folder Logs</h6>
+                </div>
+                <div class="table-responsive p-3">
+                    <table class="table align-items-center table-flush table-hover" id="CommonFolderLogs">
+                        <thead class="thead-light">
+                            <tr>
+                                <th class="text-center" style="font-size: 15px;">Date</th>
+                                <th class="text-center" style="font-size: 15px;">Folder Name</th>
+                                <th class="text-center" style="font-size: 15px;">File Name</th>
+                                <th class="text-center" style="font-size: 15px;">Status</th>
+                                <th class="text-center" style="font-size: 15px;">Message</th>
+                                <th class="text-center" style="font-size: 15px;">Deleted</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for folder in folders %}
+                            <tr>
+                                <td class="text-center" style="font-size: 13px;">{{ folder.timestamp|date:"M d, Y" }}</td>
+                                <td class="text-center" style="font-size: 13px;">{{ folder.folder_name }}</td>
+                                <td class="text-center" style="font-size: 13px;">{{ folder.file_name }}</td>
+                                <td class="text-center" style="font-size: 13px;">{{ folder.status|default:'' }}</td>
+                                <td class="text-center" style="font-size: 13px;">{{ folder.message|default:''|truncatewords:50 }}</td>
+                                <td class="text-center" style="font-size: 13px;">{{ folder.deleted|default:'' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+<script src="{% static 'assets/Plugins/moment/datetime-moment.js' %}"></script>
+<script src="{% static 'assets/Plugins/moment/moment.min.js' %}"></script>
+
+
+<script nonce="{{csp_nonce}}">
+    $(document).ready(function () {
+        // Correct registration of moment plugin with DataTables
+        $.fn.dataTable.ext.type.detect.unshift(function (d) {
+            if (d && moment(d, 'MMM DD, YYYY', true).isValid()) {
+                return 'moment-MMM-DD-YYYY';
+            }
+            return null;
+        });
+
+        $.fn.dataTable.ext.type.order['moment-MMM-DD-YYYY-pre'] = function (d) {
+            return moment(d, 'MMM DD, YYYY').unix();
+        };
+
+        // Now initialize the table
+        $('#CommonFolderLogs').DataTable({
+            "order": [[0, "desc"]],
+            "autoWidth": false,
+            "columns": [
+                { "width": "120px" },  // Date
+                { "width": "150px" },  // Folder Name
+                { "width": "250px" },  // File Name
+                { "width": "100px" },  // Status
+                { "width": "300px" },  // Message
+                { "width": "80px" }    // Deleted
+            ]
+        });
+    });
+</script>
+
+
+{% endblock body %}

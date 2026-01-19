@@ -1,0 +1,257 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.css' %}">
+<link rel="stylesheet" href="{% static 'internal/css/Report/WoList.css' %}">
+<link rel="stylesheet" href="{% static 'internal/css/Report/table.css' %}">
+<link rel="stylesheet" href="{% static 'External_files/Plugins/flatpickr/flatpickr.min.css' %}">
+
+<script src="{% static 'External_files/Plugins/flatpickr/flatpickr.js' %}"></script>
+
+
+<style nonce="{{ csp_nonce }}">
+    /* Card overlay */
+    .card-loader-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(4px);
+        z-index: 50;
+        display: none;
+    }
+
+    /* Three dot loader container */
+    .dot-loader {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        gap: 10px;
+    }
+
+    /* Dot styles */
+    .dot-loader div {
+        width: 12px;
+        height: 12px;
+        background-color: #3498db;
+        border-radius: 50%;
+        animation: dotPulse 0.6s infinite alternate ease-in-out;
+    }
+
+    /* Animation delay for dots */
+    .dot-loader div:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .dot-loader div:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    /* Keyframes */
+    @keyframes dotPulse {
+        from {
+            transform: scale(1);
+            opacity: 0.6;
+        }
+
+        to {
+            transform: scale(1.7);
+            opacity: 1;
+        }
+    }
+
+    /* Ensure card supports overlay */
+    .card {
+        position: relative;
+    }
+
+    /* Timeline container */
+    .process-timeline {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    /* Dots */
+    .process-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        position: relative;
+        cursor: pointer;
+    }
+
+    /* Completed = Green */
+    .process-dot.green {
+        background-color: #28a745;
+    }
+
+    /* Pending = Yellow */
+    .process-dot.yellow {
+        background-color: #ffc107;
+    }
+
+    /* Hover tooltip */
+    .process-dot:hover::after {
+        content: attr(title);
+        position: absolute;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+
+        background: #333;
+        color: white;
+        padding: 4px 7px;
+        font-size: 11px;
+        border-radius: 4px;
+        white-space: nowrap;
+        z-index: 10;
+    }
+
+    /* Tooltip arrow */
+    .process-dot:hover::before {
+        content: "";
+        position: absolute;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 6px solid transparent;
+        border-top-color: #333;
+    }
+</style>
+
+<div class="col-lg-12  px-4 ">
+
+    <form method="POST" action="" id="filter-form">
+        {% csrf_token %}
+
+        <div class="row justify-content-center">
+            <div class="col-md-2">
+                <label for="date" style="font-weight: bold;">Start Date:</label>
+                <input class="form-control" style="background-color: white;" placeholder="Select Date" type="text" id="dateFilter1" name="start_date" value="{{ request.POST.date1 }}">
+            </div>
+
+            <div class="col-md-2">
+                <label for="date" style="font-weight: bold;">End Date:</label>
+                <input class="form-control" style="background-color: white;" placeholder="Select Date" type="text" id="dateFilter2" name="end_date" value="{{ request.POST.date2 }}">
+            </div>
+
+
+            <div class="col-md-2 mt-4">
+                <button class="btn mt-2 bg-gradient-primary text-white" type="submit">Filter</button>
+                <button id="clearBtn" class="btn ml-2 mt-2  bg-gradient-danger text-white" type="button">Clear</button>
+            </div>
+
+
+        </div>
+
+    </form>
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card mb-4 mt-3">
+                <div class="card-header py-3 d-flex flex-row justify-content-center">
+                    <h6 class="m-0 font-weight-bold text-primary">WORK ORDER LIST</h6>
+                </div>
+
+                <!-- Loader Overlay (hidden by default) -->
+                <div id="cardLoader" class="card-loader-overlay">
+                    <div class="dot-loader">
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8">
+
+                    </div>
+                </div>
+
+                <div class="table-responsive p-3">
+                    <table class="table table-hover" id="WorkOrderReport" style="width:100%">
+                        <thead class="thead-light">
+                            <tr>
+                                <th class="text-center">Work Order Number</th>
+                                <th class="text-center">Batch No</th>
+                                <th class="text-center">Quantity</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+
+<script nonce="{{ csp_nonce }}">
+
+    flatpickr("#dateFilter1", {
+        dateFormat: "Y-m-d",
+    });
+
+    flatpickr("#dateFilter2", {
+        dateFormat: "Y-m-d",
+    });
+    $(document).ready(function () {
+
+        let cardLoader = $("#cardLoader");
+
+        $('#WorkOrderReport').DataTable({
+            processing: true,
+            serverSide: true,
+
+            ajax: {
+                url: "/filter-part-ajax/",
+                type: "GET",
+
+                data: function (d) {
+                    d.start_date = $("#dateFilter1").val();
+                    d.end_date = $("#dateFilter2").val();
+                },
+
+                beforeSend: function () {
+                    cardLoader.fadeIn(150);
+                },
+                complete: function () {
+                    cardLoader.fadeOut(150);
+                }
+            },
+
+            columns: [
+                { className: "text-center" },
+                { className: "text-center" },
+                { className: "text-center" },
+                { className: "text-center", orderable: false, searchable: false }
+            ],
+
+            pageLength: 10,
+            lengthMenu: [ 10, 25, 50, 100 ],
+        });
+
+
+    });
+
+    $("form#filter-form").on("submit", function (e) {
+        e.preventDefault();
+        $('#WorkOrderReport').DataTable().ajax.reload();
+    });
+</script>
+
+
+
+
+{% endblock body %}

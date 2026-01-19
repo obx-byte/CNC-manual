@@ -1,0 +1,62 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/Report/Spc-PartList.css' %}">
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header py-3 d-flex flex-row  justify-content-center">
+                    <h6 class="m-0 font-weight-bold text-primary">INVOICE LIST</h6>
+                </div>
+                <div class="table-responsive px-3 pb-3">
+                    <table class="table align-items-center table-flush table-hover" id="InvoiceTable">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="font-size: 15px;">Date</th>
+                                <th class="text-center" style="font-size: 15px;">Invoice No</th>
+                                <th class="text-center" style="font-size: 15px;">Invoice Qty</th>
+                                <th class="text-center" style="font-size: 15px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for invoice in invoices %}
+                            <tr>
+                                <td class="text-center" style="font-size: 14px;">{{ invoice.created_at|date:"M d, Y" }}</td>
+                                <td class="text-center" style="font-size: 14px;">{{ invoice.invoice_number }}</td>
+                                <td class="text-center" style="font-size: 14px;">{{ invoice.invoice_qty }}</td>
+                                <td class="text-center" style="font-size: 14px;">
+                                    <div class="row justify-content-center">
+                                        <a href="{% url 'batchList' invoice_id=invoice.id %}" class="button1">Forging</a>
+                                        <a href="{% url 'RmList' invoice_id=invoice.id %}" class="button1 ml-3">RM </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#InvoiceTable').DataTable();
+    });
+
+</script>
+
+{% endblock body %}

@@ -1,0 +1,62 @@
+{% extends 'layout.html' %}
+
+{% load static %}
+
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/page/filemove.css' %}">
+
+
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow rounded-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0 text-center">----------------- File Transfer -----------------</h5>
+                </div>
+                <div class="card-body">
+                    <form id="transfer-form">
+                        <div class="mb-3">
+                            <label for="ip" class="form-label">Target IP</label>
+                            <input type="text" class="form-control" id="ip" autocomplete="on" name="ip" placeholder="Enter target IP" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" placeholder="Enter username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" placeholder="Enter password" required>
+                        </div>
+
+                        <div class="row justify-content-center">
+                            <button type="submit" class="btn btn-primary ">Transfer Files</button>
+                            <button type="button" class="btn bg-gradient-primary text-white  ml-3" id="view-files">View Files</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<input type="hidden" value="{{ csrf_token }}" id="csrfTokenForMove">
+
+<div class="container mt-4 mb-3 containerPadding containerColor">
+    <button id="back-button" class="btn btn-secondary mb-3 mt-3"><i class="bi bi-arrow-return-left mr-3"></i> Back</button>
+    <div class="row mt-3" id="file-list"></div>
+</div>
+
+
+<div id="result"></div>
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<link href="{% static 'assets/Plugins/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'External_files/Plugins/bootstrap-icons.css' %}">
+
+<script src="{% static 'internal/js/pages/fileMove.js' %}"></script>
+
+
+
+
+{% endblock body %}

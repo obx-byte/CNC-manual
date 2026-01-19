@@ -1,0 +1,68 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/Admin/qr.css' %}">
+
+<div class="container mt-4">
+
+    <button id="printButton" class="btn btn-primary mb-3 print-btn">
+        <span class="print-icon"></span> Print this page
+    </button>
+
+    <div id="printableDiv">
+        <h3 class="mt-5">Processflow QR Codes</h3>
+        <div class="row mt-5">
+            {% for processflow in processflows %}
+            <div class="col-md-3 mb-4">
+                <div class="card text-center" data-aos="fade-right">
+                    <div class="card-body">
+                        <h6 class="card-title">{{ processflow.operation_name }}</h6>
+                        <div>{{processflow.description|default:''}}</div>
+                        {% if processflow.qr_code %}
+                        <img src="{{ processflow.qr_code.url }}" alt="QR Code" class="card-img-top QrImage">
+                        {% else %}
+                        <p class="no-qr">No QR Code available</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+
+
+
+</div>
+
+<script nonce="{{csp_nonce}}">
+    const printBtn = document.getElementById("printButton");
+
+    printBtn.addEventListener("click", function () {
+        const content = document.getElementById("printableDiv").cloneNode(true);
+
+        const printWindow = window.open('', '', 'height=600,width=800');
+        printWindow.document.write('<html><head><title>Print Section</title>');
+
+        // Copy all styles from the main document
+        document.querySelectorAll('link[rel="stylesheet"], style').forEach(style => {
+            printWindow.document.write(style.outerHTML);
+        });
+
+        printWindow.document.write('</head><body>');
+        printWindow.document.write(content.outerHTML);
+        printWindow.document.write('</body></html>');
+
+        printWindow.document.close();
+        printWindow.focus();
+
+        printWindow.onload = function () {
+            printWindow.print();
+            printWindow.close();
+        };
+    });
+</script>
+
+{% endblock %}

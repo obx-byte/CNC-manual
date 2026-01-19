@@ -1,0 +1,39 @@
+{% load static %}
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'assets/vendor/jquery-easing/jquery.easing.min.js' %}"></script>
+<script src="{% static 'assets/js/ruang-admin.min.js' %}"></script>
+
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<!-- Select2 -->
+<script src="{% static 'assets/vendor/select2/dist/js/select2.min.js' %}"></script>
+<!-- Bootstrap Datepicker -->
+<script src="{% static 'assets/vendor/bootstrap-datepicker/js/bootstrap-datepicker.min.js' %}"></script>
+<!-- Bootstrap Touchspin -->
+<script src="{% static 'assets/vendor/bootstrap-touchspin/js/jquery.bootstrap-touchspin.js' %}"></script>
+<!-- ClockPicker -->
+<script src="{% static 'assets/vendor/clock-picker/clockpicker.js' %}"></script>
+<script src="{% static 'assets/Plugins/sweetalert/sweetalert2.js' %}"></script>
+
+
+
+<script src="{% static 'assets/Plugins/Aos/aos.js' %}"></script>
+
+{% if messages %}
+<script nonce="{{csp_nonce}}">
+    document.addEventListener("DOMContentLoaded", function () {
+        "{% for message in messages %}"
+        Swal.fire({
+            title: "{{ message.tags|capfirst }}",  // Use capfirst for better title display
+            text: "{{ message|escapejs }}",
+            icon: "{{ message.tags }}",
+            timer: 2000,
+        });
+        "{% endfor %}"
+    });
+</script>
+{% endif %}
+
+<script src="{% static 'internal/js/layouts/layout.js' %}"></script>

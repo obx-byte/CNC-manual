@@ -1,0 +1,57 @@
+button.active {
+    background-color: #28a745 !important;
+    border-color: #28a745 !important;
+    color: white;
+}
+
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    margin-bottom: 15px;
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.distance__section::after {
+    content: '';
+    height: 90%;
+    width: 0.2rem;
+    background-color: #6777ef;
+    position: absolute;
+    left: 0;
+    top: 5%;
+    border-radius: 0 1.2rem 1.2rem 0;
+    box-shadow: inset -.4rem .4rem 1rem rgba(0, 0, 0, .2);
+}
+
+
+
+.card-body {
+    padding: 10px;
+    text-align: center;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    background-color: #f8f9fa;
+}
+
+.card:hover .card-title {
+    color: #6777ef;
+}
+
+.card:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.card-title {
+    font-size: 0.87rem;
+}
+
+.MakeBold {
+    font-weight: bold;
+}

@@ -1,0 +1,65 @@
+.info-container {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 20px;
+    padding: 15px;
+}
+
+.info-item {
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+    padding: 6px 12px;
+    border-radius: 6px;
+}
+
+.info-item.cp {
+    background-color: #e3f2fd;
+    color: #0d47a1;
+}
+
+.info-item.cpk {
+    background-color: #f3e5f5;
+    color: #6a1b9a;
+}
+
+.info-item.usl {
+    background-color: #e8f5e9;
+    color: #1b5e20;
+}
+
+.info-item.lsl {
+    background-color: #ffebee;
+    color: #b71c1c;
+}
+
+.info-item.critical {
+    background-color: #faeacd;
+    color: #b74d1c;
+}
+
+#dateFilter1 {
+    background-color: white;
+}
+
+#dateFilter2 {
+    background-color: white;
+}
+
+.fontBold {
+    font-weight: bold;
+}
+
+.noData {
+    max-width: 400px;
+}
+
+#histogram-container {
+    width: 100%;
+    height: 600px;
+}
+
+.headerFont {
+    font-size: 10px;
+}

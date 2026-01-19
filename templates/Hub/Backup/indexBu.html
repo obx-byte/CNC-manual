@@ -1,0 +1,231 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block body %}
+
+
+
+<link href="{% static 'External_files/Plugins/slimSelect/slimselect.css' %}" rel="stylesheet">
+
+<link rel="stylesheet" href="{% static 'internal/css/Admin/index.css' %}">
+
+
+
+
+<div class="container-fluid" id="container-wrapper">
+    <div class="d-flex align-items-center justify-content-center mb-2">
+        <h1 class="h4 mb-0 text-center text-gray-800">PART NO -- <b>{{partnos.part_number}}</b></h1>
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="p-3">
+
+                <form action="" method="post" id="CreateIndexFlowForm">
+                    {% csrf_token %}
+
+                    <input type="hidden" value="{{partnos.id}}" name="part_no">
+
+                    <div class="row mt-0">
+
+                        <div class="col-md-3 mt-2">
+                            <label for="sap_job_number" class="form-label font-weight-bold">Plant :</label>
+                            <input type="text" disabled required class="form-control" id="" value="{{partnos.qmsproject.plant}}">
+                        </div>
+
+
+
+                        <div class="col-md-3 mt-2">
+                            <img id="GetSapData" src="{% static 'assets/img/settings.png' %}" style="width: 31px; height: 31px; float: right; cursor: pointer;" alt="Fetch SAP Data" data-bs-toggle="tooltip" data-bs-placement="top" title="Click to fetch SAP Data">
+                            <label for="sap_job_number" class="form-label font-weight-bold">SAP Material Code :</label>
+                            <input type="text" required class="form-control" id="sap_job_number" name="sapMaterialCode">
+                        </div>
+
+                        <div class="col-md-3 mt-2">
+                            <label for="production_order_qty" class="form-label font-weight-bold">Production Order Qty</label>
+                            <input type="text" class="form-control" id="production_order_qty" name="ProductionOrderQty">
+                        </div>
+
+
+
+
+
+                    </div>
+                    <div class="row mt-3">
+
+                        <div class="col-md-6">
+                            <label for="workorder_number" class="form-label font-weight-bold">WorkOrder Number :</label> <span id="NewLimit" class="fw-bold text-danger fs-4" style="display: none;"></span>
+                            <textarea rows="5" cols="7" id="workorder_number" name="workOrderNumbers[]" class="form-control old" placeholder="Enter Workorder Number"></textarea>
+                            <input type="hidden" name="workOrderNumbers12[]" id="workOrderNumbersValue" value="">
+                        </div>
+
+                        <div class="col-md-6 mt-2">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <label for="control_plan_no" class="form-label font-weight-bold">Control Plan No :</label>
+                                    <input type="text" class="form-control" id="control_plan_no" name="control_plan_no">
+                                </div>
+                            </div>
+
+                            <div class="row mt-4">
+                                <div class="col-md-12">
+                                    <label for="control_plan_rev_no" class="form-label font-weight-bold">Control Plan Rev No :</label>
+                                    <input type="text" class="form-control" id="control_plan_rev_no" name="control_plan_rev_no">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <section>
+                        <!-- <div class="d-flex align-items-center justify-content-end mt-2">
+                            <button type="button" class="icon-btn add-btn" onclick="addProcess()">
+                                <span class="add-icon"></span>
+                                <span class="btn-txt">Add Operation</span>
+                            </button>
+                        </div> -->
+
+
+                    </section>
+
+                    <div id="input-container" class="mt-5"></div>
+
+
+                    <div class="row mt-4">
+                        <div class="col-lg-12 text-center">
+                            <button type="submit" class="btn bg-gradient-primary text-white">Generate label</button>
+                        </div>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<link rel="stylesheet" href="{% static 'assets/Plugins/tagify/tagify.css' %}">
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/Plugins/tagify/jQuery.tagify.min.js' %}"></script>
+
+
+
+<script>
+    document.getElementById("CreateIndexFlowForm").addEventListener("keypress", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+        }
+    });
+
+</script>
+<!-- {% include 'includes/tagifyJs.html' %} -->
+
+<script>
+    $(document).ready(function () {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        var isClicked = false;
+
+        $("#GetSapData").click(function () {
+            if (isClicked) {
+                alert("You already fetch the data from SAP!");
+                return;
+            }
+
+            var sapMaterialCode = $("#sap_job_number").val();
+
+            if (sapMaterialCode == "") {
+                alert("Please enter SAP Material Code");
+                return;
+            }
+
+            isClicked = true;
+
+            $.ajax({
+                url: "{% url 'GetSapData' %}",
+                type: "POST",
+                data: {
+                    sapMaterialCode: sapMaterialCode
+                },
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                dataType: "json",
+                success: function (response) {
+
+
+                    if (response.error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: response.error,
+                        });
+                    } else {
+                        let production_order_qty = response.data.total_qty;
+                        $("#production_order_qty").val(production_order_qty);
+                        let woData = response.data.wo_data;
+                        $("#workOrderNumbersValue").val(JSON.stringify(woData));
+
+                        let wonumValues = response.data.wo_data.map(item => item.WONUM);
+                        let processData = response.data.machine_data;
+
+                        addProcessesFromBackend(processData);
+
+                        let input = document.getElementById('workorder_number');
+                        let tagify = new Tagify(input, {
+                            whitelist: wonumValues,
+                            enforceWhitelist: true,
+                            userInput: false,
+                            editTags: false,
+                            dropdown: {
+                                enabled: 1,
+                            }
+                        });
+
+                        tagify.addTags(wonumValues);
+
+                    }
+
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error:", error);
+                }
+            });
+        });
+    });
+
+</script>
+
+
+<script>
+    function validateInputFor(inputId) {
+        const input = document.getElementById(inputId);
+        input.value = input.value.replace(/[^0-9]/g, '');
+    }
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("CreateIndexFlowForm");
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            this.submit();
+        });
+    })
+</script>
+
+
+{% include 'includes/index/indexJs2.html' %}
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'External_files/Plugins/slimSelect/slimselect.min.js' %}"></script>
+
+<!-- <script src="{% static 'internal/js/index.js' %}"></script> -->
+
+
+{% endblock body %}

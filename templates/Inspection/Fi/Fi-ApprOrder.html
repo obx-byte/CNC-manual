@@ -1,0 +1,151 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+
+<link rel="stylesheet" href="{% static 'internal/css/Inspection/approveOrder.css' %}">
+<link rel="stylesheet" href="{% static 'internal/css/Report/foa/foaTable.css' %}">
+
+<div class="container-fluid" id="container-wrapper">
+
+    <div class="col-lg-12">
+
+
+        <div class="tab">
+            <ul class="nav nav-pills justify-content-center " role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link  text-blue" data-toggle="tab" href="#pdrView" role="tab" aria-selected="true">Pdr Report</a>
+                </li>
+                <li class="nav-item ml-5">
+                    <a class="nav-link active text-blue" data-toggle="tab" href="#hundredPercent" role="tab" aria-selected="false">100% Inspection</a>
+                </li>
+
+            </ul>
+            <div class="tab-content">
+                <div class="tab-pane fade" id="pdrView" role="tabpanel">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-9 p-4" data-aos="fade-up">
+                            <div class="card mb-4">
+                                <div class="card-header py-3 d-flex flex-row  justify-content-center">
+                                    <h6 class="m-0 font-weight-bold text-primary">REPORT GENERATION LIST</h6>
+                                </div>
+                                <div class="table-responsive px-3 pb-3">
+                                    <table class="table align-items-center table-flush table-hover" id="Foa4M">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center thSize">Report No</th>
+                                                <th class="text-center thSize">Date</th>
+                                                <th class="text-center thSize">Actions</th>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for report in reports %}
+                                            <tr>
+                                                <td class="text-center tdSize">{{ report.report }}</td>
+                                                <td class="text-center tdSize">{{ report.date|date:"d M Y" }}</td>
+                                                <td class="text-center tdSize">
+                                                    {% if report.approval == "approved" %}
+                                                    <span class="text-success font-1 font-weight-bold">Approved</span>
+                                                    {% elif report.approval == "rejected" %}
+                                                    <span class="text-danger font-weight-bold">Rejected</span>
+                                                    {% else %}
+                                                    <a href="{% url 'pdrapprove' part.id report.report %}" class="button1 ml-3">View Details</a>
+                                                    {% endif %}
+                                                </td>
+
+                                            </tr>
+                                            {% endfor %}
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="tab-pane fade show active" id="hundredPercent" role="tabpanel">
+
+                    <div class="row mt-3">
+                        <div class="col-md-12 card mt-3">
+                            <div class="card-header py-3 d-flex flex-row  justify-content-center">
+                                <h6 class="m-0 font-weight-bold text-primary">WORK ORDER LIST</h6>
+                            </div>
+                            <div class="table-responsive p-3">
+                                <table class="table align-items-center table-flush table-hover" id="WorkOrderReport">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th class="text-center" style="font-size: 15px;">Date</th>
+                                            <th class="text-center" style="font-size: 15px;">Work Order Number</th>
+                                            <th class="text-center" style="font-size: 15px;">Part Number</th>
+                                            <th class="text-center" style="font-size: 15px;">Quantity</th>
+                                            <th class="text-center" style="font-size: 15px;">Actions</th>
+
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {% if work_orders11 %}
+                                        {% for item in work_orders11 %}
+                                        <tr>
+                                            <td class="text-center" style="font-size: 14px;">{{ item.created_at|date:"Y-m-d" }}</td>
+                                            <td class="text-center" style="font-size: 14px;">{{ item.workOrderNumber }}</td>
+                                            <td class="text-center" style="font-size: 14px;">{{ item.part.part_number }}</td>
+                                            <td class="text-center" style="font-size: 14px;">{{ item.perWorkOrderQuantity }}</td>
+
+                                            <td class="text-center" style="font-size: 14px;">
+                                                <a href="{% url 'hundredApprove' work_order_id=item.id %}" class="btn btn-sm btn-outline-success">Approve</a>
+                                        </tr>
+                                        {% endfor %}
+
+                                        {% endif %}
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+    </div>
+</div>
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'internal/js/report/foa/foaTable.js' %}"></script>
+
+<script nonce="{{ csp_nonce }}">
+
+    $(document).ready(function () {
+        $('#WorkOrderReport').DataTable(); // ID From dataTable with Hover
+    });
+
+    document.getElementById("select-all").addEventListener("click", function () {
+        const checkboxes = document.querySelectorAll("input[type='checkbox']");
+        checkboxes.forEach(function (checkbox) {
+            checkbox.checked = true;
+        });
+    });
+
+    document.getElementById("unselect-all").addEventListener("click", function () {
+        const checkboxes = document.querySelectorAll("input[type='checkbox']");
+        checkboxes.forEach(function (checkbox) {
+            checkbox.checked = false;
+        });
+    });
+</script>
+
+{% endblock body %}

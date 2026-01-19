@@ -1,0 +1,159 @@
+{% extends 'layout.html' %}
+
+{% load static %}
+{% block body %}
+
+{% load custom_filters %}
+
+<link rel="stylesheet" href="{% static 'internal/css/Admin/partnoList.css' %}">
+
+
+<link rel="stylesheet" href="{% static 'internal/css/button-dropdown.css' %}">
+
+
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    </div>
+
+    <button class="btn bg-gradient-primary btn-sm text-white float-end mb-3" id="addPart-btn" data-create-url="{% url 'create_partno' slug %}">
+        Add New Part Number
+    </button>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <div class="row justify-content-center">
+
+        <div class="col-lg-12">
+            <div class="card mb-4" data-aos="fade-up">
+                <div class="card-header pt-3 pb-0 d-flex flex-row  justify-content-center">
+                    <h6 class="m-0 font-weight-bold text-primary">PART NO LIST</h6>
+                </div>
+                <div class="table-responsive p-3">
+                    <table class="table align-items-center table-flush table-hover" id="PartNoReport">
+                        <thead class="thead-light">
+                            <tr>
+                                <th class="thSize">Date</th>
+                                <th class="thSize">Part NO</th>
+                                <th class="thSize">Part Name</th>
+                                <th class="thSize">Control Plan No</th>
+                                <th class="thSize">Control Plan rev No</th>
+                                <th class="thSize">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for part in partnos %}
+                            <tr id="row-{{ part.id }}">
+                                <td class="tdSize">{{ part.created_at|date:"M d, Y" }}</td>
+                                <td class="tdSize">{{ part.part_number }}</td>
+                                <td class="tdSize">{{ part.part_desc }}</td>
+                                <td class="tdSize">{{ part.control_plan_no|default:'' }}</td>
+                                <td class="tdSize">{{ part.control_plan_rev_no|default:'' }}</td>
+                                <td class="tdSize">
+
+
+                                    {% if part.control_plan_no == none %}
+
+                                    {% if user_role|in_list:"4,5,6" %}
+
+
+                                    <a class="btn bg-gradient-primary btn-sm text-white" href="{% url 'index' partno=part.id %}">
+                                        Add Part Details
+                                    </a>
+
+                                    {% endif %}
+
+
+                                    {% else %}
+
+                                    <div class="row ">
+                                        <a class="btn bg-gradient-secondary btn-sm text-white" href="{% url 'WorkOrderBasedOnPart' part_id=part.id %}">
+                                            View
+                                        </a>
+
+
+                                        <div class="dropdown ml-3">
+
+
+                                            {% if part.is_latest %}
+                                            <button class="btn btn-sm btn-primary dropdown-toggle action-button" type="button" id="moreActionsDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                <i class="fas fa-ellipsis-h"></i> More Actions
+                                            </button>
+                                            <div class="dropdown-menu custom-dropdown" aria-labelledby="moreActionsDropdown">
+                                                {% if user_role|in_list:"1,2,3,4,5,6" %}
+                                                <button data-PlantCode="{{ part.qmsproject.plant.code }}" data-MaterialCode="{{ part.sapMaterialCode|default_if_none:'' }}" data-PartId="{{ part.id }}" class="dropdown-item GetWorkorders">
+                                                    <i class="fas fa-database text-danger"></i> Fetch
+                                                </button>
+                                                {% endif %}
+
+
+                                                {% if user_role|in_list:"4,5,6" %}
+
+                                                <a class="dropdown-item" href="{% url 'update_plan' part_id=part.id %}">
+                                                    <i class="fas fa-file-invoice text-primary"></i> Update Control Plan
+                                                </a>
+                                                <a class="dropdown-item" href="{% url 'processTune' part_id=part.id %}">
+                                                    <i class="fas fa-sliders-h text-success"></i> Set FOA
+                                                </a>
+
+                                                <a class="dropdown-item" href="{% url 'teachmaster' part_id=part.id %}">
+                                                    <i class="fas fa-random text-danger"></i> Set Teach Master
+                                                </a>
+                                                {% endif %}
+
+                                            </div>
+
+                                            {% endif %}
+
+
+                                        </div>
+
+                                    </div>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loading-overlay"></div>
+
+<!-- Spinner -->
+<div id="loading-spinner">
+    <lottie-player src="{% static 'assets/Plugins/lottie/loader.json' %}" speed="1" loop autoplay></lottie-player>
+</div>
+
+<input type="hidden" value="{{ csrf_token }}" id="csrfTokenForPart">
+
+
+
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'internal/js/Admin/PartList/datatable.js' %}"></script>
+<script src="{% static 'assets/Plugins/lottie/lottie-player.js' %}"></script>
+
+<script src="{% static 'internal/js/Admin/PartList/createPartNo.js' %}"></script>
+
+<script nonce="{{csp_nonce}}">
+    const getWorkOrderDataUrl = "{% url 'get_work_order_data' %}";
+    const workOrderSubmissionUrl = "{% url 'workOrderSubmission' %}";
+    const csrfToken = "{{ csrf_token }}";
+</script>
+
+<script src="{% static 'internal/js/Admin/PartList/getWorkOrder.js' %}"></script>
+
+
+
+
+{% endblock body %}

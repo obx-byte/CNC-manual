@@ -1,0 +1,387 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'External_files/Plugins/slimSelect/slimselect.css' %}">
+<link rel="stylesheet" href="{% static 'External_files/Plugins/flatpickr/flatpickr.min.css' %}">
+
+<link rel="stylesheet" href="{% static 'internal/css/dashboard/dashboard.css' %}">
+
+
+<div class="container-fluid">
+
+    <div class="row">
+        <div class="col-md-3 mb-4">
+            <div class="card custom-card total-work-orders">
+                <div class="card-body text-center p-3">
+                    <h5 class="card-title font-weight-bold">Total Work Orders</h5>
+                    <div class="d-flex justify-content-center align-items-center">
+                        <p class="card-text Initialcount workorder display-4 font-weight-bold" data-count="{{ total_work_orders }}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card custom-card executed-work-orders">
+                <div class="card-body text-center p-3">
+                    <h5 class="card-title font-weight-bold">Executed Work Orders</h5>
+                    <div class="d-flex justify-content-center align-items-center">
+                        <p class="card-text Initialcount workorder1 display-4 font-weight-bold" data-count="{{ executed_work_orders }}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card custom-card total-count">
+                <div class="card-body text-center p-3">
+                    <h5 class="card-title font-weight-bold">Total Components</h5>
+                    <div class="d-flex justify-content-center align-items-center">
+                        <p class="card-text Initialcount workorder2 display-4 font-weight-bold" data-count="{{ total_scans }}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card custom-card ok-count">
+                <div class="card-body text-center p-3">
+                    <h5 class="card-title font-weight-bold">OK Components</h5>
+                    <div class="d-flex justify-content-center align-items-center">
+                        <p class="card-text Initialcount workorder3 display-4 font-weight-bold" data-count="{{ ok_count }}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card custom-card not-ok-count">
+                <div class="card-body text-center p-3">
+                    <h5 class="card-title font-weight-bold">Rejected Components</h5>
+                    <div class="d-flex justify-content-center align-items-center">
+                        <p class="card-text Initialcount workorder4 display-4 font-weight-bold" data-count="{{ not_ok_count }}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-2">
+        <div class="col-md-5">
+            <form id="partno-form" method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="partno" class="font-weight-bold">Select Part No</label>
+                    <select class="form-control" id="partno" name="partno">
+                        <option value="">Select a Part</option>
+                        {% for part in parts %}
+                        <option value="{{ part.id }}" "{% if part.id == selected_partno %}" selected{% endif %}>
+                            {{ part.part_number }} - {{ part.part_desc }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <div id="dashboard-data">
+        {% if selected_partno %}
+        <h3>Dashboard Data for PartNo: {{ selected_partno }}</h3>
+        <p>Loading...</p>
+        {% else %}
+        <p>Select a PartNo to see the data.</p>
+        {% endif %}
+    </div>
+</div>
+
+
+
+
+</div>
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+<script src="{% static 'External_files/Plugins/Highcharts/highcharts.js' %}"></script>
+<script src="{% static 'External_files/Plugins/Highcharts/exporting.js' %}"></script>
+
+
+
+<script src="{% static 'External_files/Plugins/flatpickr/flatpickr.js' %}"></script>
+
+<script src="{% static 'External_files/Plugins/slimSelect/slimselect.min.js' %}"></script>
+
+
+
+<script src="{% static 'internal/js/dashboard/main.js' %}"></script>
+<script nonce="{{csp_nonce}}">
+
+
+    const dashboardUrl = "{% url 'dashboard' %}";
+
+    $(document).ready(function () {
+        $("#partno").change(function () {
+            var partId = $(this).val();
+            if (partId) {
+                $.ajax({
+                    url: dashboardUrl,
+                    method: "POST",
+                    data: {
+                        part_id: partId,
+                        csrfmiddlewaretoken: $('input[name="csrfmiddlewaretoken"]').val(),
+                    },
+                    success: function (response) {
+                        $("#dashboard-data").html(response);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX Error: " + status + error);
+                    },
+                });
+            } else {
+                $("#dashboard-data").html("<p>Select a PartNo to see the data.</p>");
+            }
+        });
+    });
+
+    function runCountingAnimation() {
+        $(".counting").each(function () {
+            const $this = $(this);
+            const countTo = $this.attr("data-count");
+
+            $({ countNum: 0 }).animate(
+                { countNum: countTo },
+                {
+                    duration: 1300,
+                    easing: "linear",
+                    step: function () {
+                        $this.text(Math.floor(this.countNum));
+                    },
+                    complete: function () {
+                        $this.text(this.countNum);
+                    },
+                }
+            );
+        });
+    }
+
+    function bindFilterButtons(partId) {
+        $(".filter-btn").off("click").on("click", function () {
+            $(".filter-btn").removeClass("active btn-success btn-danger btn-warning btn-info");
+            $(this).addClass("active btn-success");
+
+            const buttonId = $(this).attr("id");
+            let filterValue = {
+                allBtn: "all",
+                dailyBtn: "daily",
+                weeklyBtn: "weekly",
+                monthlyBtn: "monthly",
+            }[buttonId];
+
+            $.post(
+                dashboardUrl,
+                {
+                    part_id: partId,
+                    filter_type: filterValue,
+                    csrfmiddlewaretoken: $("input[name='csrfmiddlewaretoken']").val(),
+                },
+                function (response) {
+                    $("#dashboard-data").html(response);
+                    runCountingAnimation();
+                    bindFilterButtons(partId); // re-bind again
+
+                    setTimeout(() => {
+                        const chartContainer = $('#chart-container');
+                        if (chartContainer.length) {
+                            const okCount = parseInt(chartContainer.data("ok")) || 0;
+                            const notOkCount = parseInt(chartContainer.data("not-ok")) || 0;
+
+                            Highcharts.chart('chart-container', {
+                                chart: {
+                                    type: 'pie',
+                                    styledMode: false,
+                                    backgroundColor: '#f4f5f7'
+                                },
+                                title: {
+                                    text: 'Count Analysis (OK vs. Not OK)',
+                                    style: {
+                                        fontSize: '18px',
+                                        fontWeight: 'bold',
+                                    }
+                                },
+                                tooltip: {
+                                    pointFormat: '<b>{point.y}</b> scans'
+                                },
+                                series: [{
+                                    name: 'Scans',
+                                    data: [
+                                        {
+                                            name: 'OK Count',
+                                            y: okCount,
+                                            color: {
+                                                linearGradient: { x1: 0, y1: 0, x2: 1, y2: 1 },
+                                                stops: [[0, '#00FF00'], [1, '#004d00']]
+                                            }
+                                        },
+                                        {
+                                            name: 'Not OK Count',
+                                            y: notOkCount,
+                                            color: {
+                                                linearGradient: { x1: 0, y1: 0, x2: 1, y2: 1 },
+                                                stops: [[0, '#FF5733'], [1, '#8B0000']]
+                                            }
+                                        }
+                                    ],
+                                    colorByPoint: true,
+                                    showInLegend: true
+                                }],
+                                plotOptions: {
+                                    pie: {
+                                        allowPointSelect: true,
+                                        cursor: 'pointer',
+                                        dataLabels: {
+                                            enabled: true,
+                                            format: '{point.y}',
+                                            distance: -30,
+                                            style: {
+                                                fontWeight: 'bold',
+                                                color: 'white',
+                                                fontSize: '14px'
+                                            }
+                                        }
+                                    }
+                                },
+                                legend: {
+                                    align: 'center',
+                                    verticalAlign: 'bottom',
+                                    layout: 'horizontal',
+                                    itemStyle: {
+                                        fontWeight: 'bold',
+                                        fontSize: '14px'
+                                    }
+                                },
+                                credits: { enabled: false },
+                                accessibility: { enabled: false }
+                            });
+                        }
+                    }, 100);
+
+
+                }
+            );
+        });
+    }
+
+    $(document).ready(function () {
+        $("#partno").change(function () {
+            const partId = $(this).val();
+            if (partId) {
+                $.ajax({
+                    url: dashboardUrl,
+                    method: "POST",
+                    data: {
+                        part_id: partId,
+                        csrfmiddlewaretoken: $("input[name='csrfmiddlewaretoken']").val(),
+                    },
+                    success: function (response) {
+                        $("#dashboard-data").html(response);
+                        runCountingAnimation();
+                        bindFilterButtons(partId);
+
+                        setTimeout(() => {
+                            const chartContainer = $('#chart-container');
+                            if (chartContainer.length) {
+                                const okCount = parseInt(chartContainer.data("ok")) || 0;
+                                const notOkCount = parseInt(chartContainer.data("not-ok")) || 0;
+
+                                Highcharts.chart('chart-container', {
+                                    chart: {
+                                        type: 'pie',
+                                        styledMode: false,
+                                        backgroundColor: '#f4f5f7'
+
+                                    },
+                                    title: {
+                                        text: 'Count Analysis (OK vs. Not OK)',
+                                        style: {
+                                            fontSize: '18px',
+                                            fontWeight: 'bold',
+                                        }
+                                    },
+                                    tooltip: {
+                                        pointFormat: '<b>{point.y}</b> scans'
+                                    },
+                                    series: [{
+                                        name: 'Scans',
+                                        data: [
+                                            {
+                                                name: 'OK Count',
+                                                y: okCount,
+                                                color: {
+                                                    linearGradient: { x1: 0, y1: 0, x2: 1, y2: 1 },
+                                                    stops: [[0, '#00FF00'], [1, '#004d00']]
+                                                }
+                                            },
+                                            {
+                                                name: 'Not OK Count',
+                                                y: notOkCount,
+                                                color: {
+                                                    linearGradient: { x1: 0, y1: 0, x2: 1, y2: 1 },
+                                                    stops: [[0, '#FF5733'], [1, '#8B0000']]
+                                                }
+                                            }
+                                        ],
+                                        colorByPoint: true,
+                                        showInLegend: true
+                                    }],
+                                    plotOptions: {
+                                        pie: {
+                                            allowPointSelect: true,
+                                            cursor: 'pointer',
+                                            dataLabels: {
+                                                enabled: true,
+                                                format: '{point.y}',
+                                                distance: -30,
+                                                style: {
+                                                    fontWeight: 'bold',
+                                                    color: 'white',
+                                                    fontSize: '14px'
+                                                }
+                                            }
+                                        }
+                                    },
+                                    legend: {
+                                        align: 'center',
+                                        verticalAlign: 'bottom',
+                                        layout: 'horizontal',
+                                        itemStyle: {
+                                            fontWeight: 'bold',
+                                            fontSize: '14px'
+                                        }
+                                    },
+                                    credits: { enabled: false },
+                                    accessibility: { enabled: false }
+                                });
+                            }
+                        }, 100);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX Error:", status, error);
+                    },
+                });
+            } else {
+                $("#dashboard-data").html("<p>Select a PartNo to see the data.</p>");
+            }
+        });
+    });
+
+
+</script>
+
+
+
+
+
+{% endblock body %}

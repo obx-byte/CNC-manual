@@ -1,0 +1,119 @@
+{% extends 'layout.html' %}
+
+{% load static %}
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/page/qrcode.css' %}">
+
+<div class="container-fluid mt-4">
+
+
+    <div class="col-md-12">
+
+
+        <div class="tab">
+            <ul class="nav nav-pills justify-content-center " role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active text-blue" data-toggle="tab" href="#Qrcode" role="tab" aria-selected="true">Operator Qrcode</a>
+                </li>
+                <li class="nav-item ml-5">
+                    <a class="nav-link  text-blue" data-toggle="tab" href="#List" role="tab" aria-selected="false">Operator List</a>
+                </li>
+
+            </ul>
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="Qrcode" role="tabpanel">
+
+                    <input type="hidden" value="{{ csrf_token }}" id="csrfTokenForQrcode">
+
+                    <div class="row justify-content-center mt-4">
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <img src="{% static 'assets/img/refresh12.png' %}" class="refreshIcon" alt="Refresh" class="refresh-icon">
+                                    <h2 class="card-title text-center mb-3">QR Code Generator</h2>
+                                    <form id="qrCodeForm">
+
+                                        <div class="mb-3">
+                                            <label for="qr_data" class="form-label">Enter the Data:</label>
+                                            <textarea class="form-control" id="qr_data" name="qr_data" required></textarea>
+                                        </div>
+                                        <button type="submit" class="btn bg-gradient-primary w-100 text-white">Generate QR Code</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QR Code Display Section -->
+                    <div class="row justify-content-center mt-4">
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div id="qrCodeResult" class="mt-1 text-center">
+                                    <h3>Your QR Code will appear here:</h3>
+                                    <p><span id="employeeName" class="font-weight-bold"></span></p>
+                                    <img id="qrCodeImage" src="" alt="QR Code" class="img-fluid">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="tab-pane fade" id="List" role="tabpanel">
+                    <div class="row justify-content-center mt-3">
+
+                        <div class="col-lg-10">
+                            <div class="card mb-4" data-aos="fade-up">
+                                <div class="card-header pt-3 pb-0 d-flex flex-row  justify-content-center">
+                                    <h6 class="m-0 font-weight-bold text-primary">OPERATOR LIST</h6>
+                                </div>
+                                <div class="table-responsive p-3">
+                                    <table class="table align-items-center table-flush table-hover" id="OperatorList">
+                                        <thead class="thead-light">
+                                            <tr>
+                                                <th class="text-center thSize">Operator Code</th>
+                                                <th class="text-center thSize">Operator Name</th>
+                                                <th class="text-center thSize">Plant</th>
+                                                <th class="text-center thSize">Department</th>
+                                                <th class="text-center thSize">Qrcode </th>
+
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for operator in operatorList %}
+                                            <tr>
+                                                <td class="text-center tdSize">{{ operator.operator_code }}</td>
+                                                <td class="text-center tdSize">{{ operator.operator_name }}</td>
+                                                <td class="text-center tdSize">{{ operator.plant.name }}</td>
+                                                <td class="text-center tdSize">{{ operator.department.name }}</td>
+
+                                                <td>
+                                                    <img src="{{ operator.qr_image.url }}" class="EmpQr" alt="QR Code">
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'internal/js/pages/qrcode.js' %}"></script>
+
+
+
+{% endblock body %}

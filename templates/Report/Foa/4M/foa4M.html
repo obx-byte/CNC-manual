@@ -1,0 +1,134 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+<link rel="stylesheet" href="{% static 'internal/css/Report/foa/foaReport.css' %}">
+
+
+<div class="container-fluid">
+    <div class="row p-3 justify-content-center">
+        <div class="col-lg-8 card" data-aos="fade-up">
+            <div class="row justify-content-center mt-0 bg-white">
+                <div class="col-md-3 mt-2 mb-1">
+                    <img src="{% static 'External_files/images/LGB_Logo.png' %}" class="logo LgbLogo" alt="Left Logo">
+
+                </div>
+                <div class="col-md-6 mt-2 text-center mb-1">
+
+                    <div class="ReporttHead">FIRST OFF APPROVAL REPORT</div>
+                </div>
+                <div class="col-md-3 mt-3">
+
+                </div>
+
+            </div>
+
+
+
+            <div class="row mt-4 justify-content-around">
+                <div class="col-md-1"></div>
+                <div class="col-md-6 ">
+                    <div class="mt-2 font16"><span class="fontColors">Part Name :</span> {{ processflow.part.part_desc }}</div>
+                    <div class="mt-2 font16"><span class="fontColors">Part Number :</span> {{ processflow.part.part_number }}</div>
+                    <div class="mt-2 font16"><span class="fontColors">Control Plan No :</span> {{ processflow.part.control_plan_no }}</div>
+                    <div class="mt-2 font16"><span class="fontColors">Operation Name :</span> {{ processflow.operation_name }}</div>
+                </div>
+
+                <div class="col-md-4 floatRight">
+                    {% for item in report_data %}
+
+                    {% if forloop.first %}
+                    <div class="mt-2 font16">
+                        <div class="mt-2 font16"><span class="colorBlack">Date :</span> {{ item.product_data.date|date:"Y-m-d" }} </div>
+                        <div class="mt-2 font16"><span class="colorBlack">Time :</span> {{ item.product_data.time }} </div>
+                        <div class="mt-2 font16"><span class="colorBlack">Operator :</span> {{item.product_data.employee_code }} </div>
+                        <div class="mt-2 font16"><span class="colorBlack">Machine No :</span> {{item.product_data.machine_number }} </div>
+                    </div>
+                    {% endif %}
+
+                    {% endfor %}
+
+
+
+
+
+
+                </div>
+                <div class="col-md-1"></div>
+
+            </div>
+
+            <div class="row mt-4 justify-content-between">
+                <div class="col-md-1"></div>
+                <span class="colorBlack"><input disabled class="mr-1" type="checkbox">Every 24hrs</span>
+                <span class="colorBlack"><input disabled class="mr-1" type="checkbox">Product Change</span>
+                <span class="colorBlack"><input disabled class="mr-1" type="checkbox">Major Breakdown</span>
+                <span class="colorBlack"><input disabled class="mr-1" type="checkbox" checked>4M Change</span>
+                <div class="col-md-1"></div>
+
+            </div>
+
+
+            <table class="mt-4 mb-3">
+                <thead>
+                    <tr>
+                        <th>SI No.</th>
+                        <th>Tear Drop No</th>
+                        <th>Parameter</th>
+                        <th>USL</th>
+                        <th>LSL</th>
+                        <th>Method of Inspection</th>
+                        <th>Spl char</th>
+                        <th>Value</th>
+
+
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in report_data %}
+                    <tr>
+                        <td>{{ forloop.counter }}.</td>
+                        <td>{{ item.parameter_data.tear_drop_no }}</td>
+                        <td>{{ item.parameter_data.parameter_name }}</td>
+                        <td>{{ item.parameter_data.ucl|default:'-' }}</td>
+                        <td>{{ item.parameter_data.lcl|default:'-' }}</td>
+                        <td>{{ item.parameter_data.method_of_inspection }}</td>
+                        <td>{{ item.parameter_data.critical_parameter_type|default:'-' }}</td>
+                        {% if item.product_data.actual_val %}
+                        <td>{{ item.product_data.actual_val }}</td>
+                        {% else %}
+                        <td>{{ item.product_data.actualStatus }}</td>
+                        {% endif %}
+
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="row mt-3 justify-content-center">
+                <div class="col-md-6 pl-5">
+                    <div class="mt-2 font16">
+                        <span class="colorBlack">Status :</span>
+                        {% if metadata.approval == "approved" %}
+                        Accepted
+                        {% elif metadata.approval == "rejected" %}
+                        Rejected
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-6 pl-5">
+                    <div class="mt-2 font16">
+                        <span class="colorBlack">Approved by :</span> {{ metadata.approved_by|default:'-' }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-5"></div>
+        </div>
+    </div>
+
+</div>
+
+
+{% endblock body %}

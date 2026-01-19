@@ -1,0 +1,142 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<style nonce="{{csp_nonce}}">
+    button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .status-ok {
+        color: #0f9d58;
+        font-weight: bolder;
+    }
+
+    .status-fail {
+        color: #d93025;
+        font-weight: bolder;
+    }
+</style>
+
+
+<link rel="stylesheet" href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}">
+
+<link rel="stylesheet" href="{% static 'internal/components/tabulator.css' %}">
+<link rel="stylesheet" href="{% static 'assets/Plugins/tabulator/css/tabulator.min.css' %}">
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+<script src="{% static 'assets/Plugins/tabulator/js/tabulator.min.js' %}"></script>
+<script src="{% static 'assets/Plugins/jspdf/jspdf.umd.min.js' %}"></script>
+<script src="{% static 'assets/Plugins/jspdf/jspdf.plugin.autotable.min.js' %}"></script>
+
+<script src="{% static 'assets/js/xlsx.full.min.js' %}"></script>
+
+<div class="container-fluid mt-4">
+
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white py-2" id="report-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <img src="{% static 'External_files/images/LGB_Logo.png' %}" class="logo LgbLogo" height="40">
+
+                <h4 class="font-weight-bolder mb-0 text-center">
+                    PDR REPORT --- {{report_no}}
+                </h4>
+
+                <img src="{% static 'External_files/images/Rolon Logo.png' %}" class="logo RolonLogo" height="40">
+            </div>
+
+
+            <div class="table-responsive small">
+                <table class="table table-sm table-bordered mb-0">
+                    <tr>
+                        <td class="font-weight-bold text12">Part Number :</td>
+                        <td>{{ part_no.part_number }}</td>
+
+                        <td class="font-weight-bold text12">Part Description :</td>
+                        <td>{{ part_no.part_desc }}</td>
+
+                        <td class="font-weight-bold text12">Material Code :</td>
+                        <td>{{ processflow.operation_name }}</td>
+
+
+                    </tr>
+
+                    <tr>
+                        <td class="font-weight-bold text12">SAP Material Code :</td>
+                        <td>{{ part_no.sapMaterialCode }}</td>
+
+                        <td class="font-weight-bold text12">Control Plan Rev No :</td>
+                        <td>{{ part_no.control_plan_rev_no }}</td>
+
+                        <td class="font-weight-bold text12">Material Description :</td>
+                        <td>{{ processflow.description }}</td>
+
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-body p-2 border-bottom bg-light print-hide">
+            <div class="form-row align-items-center">
+
+                <div class="col-md-4">
+                    <input type="text" id="global-search" class="form-control form-control-sm" placeholder="🔍 Search anything...">
+                </div>
+
+                <div class="col-md-8 text-right">
+                    <button id="export-xlsx" class="btn btn-success btn-sm">Excel</button>
+                    <button id="export-csv" class="btn btn-primary btn-sm">CSV</button>
+                    <button id="export-pdf" class="btn btn-danger btn-sm">PDF</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ✅ TABULATOR TABLE -->
+        <div class="card-body p-0">
+            <div id="report-table"></div>
+        </div>
+
+    </div>
+
+
+
+    <form method="post" action="{% url 'submitpdrapprove' %}">
+        {% csrf_token %}
+        <input type="hidden" name="report_no" value="{{ report_no }}">
+        <input type="hidden" name="approved_by" value="{{ request.user.username }}">
+        <input type="hidden" name="part_id" value="{{ part_no.id }}">
+
+
+
+        <div class="text-center mt-4 mb-3">
+            <label class="fontBlack">Invoice Number :</label>
+            <input type="text" id="invoice-number" name="invoice_number" class="mr-5">
+
+            <button type="submit" id="approve-btn" name="approval" value="approved" class="btn btn-sm btn-success me-3" disabled>
+                Approve Report
+            </button>
+
+            <button type="submit" id="reject-btn" name="approval" value="rejected" class="btn btn-sm ml-5 btn-danger" disabled>
+                Reject Report
+            </button>
+        </div>
+
+    </form>
+
+
+</div>
+
+<script id="table-data" type="application/json">
+    {{ table_data|safe }}
+</script>
+
+
+<script src="{% static 'internal/js/inspection/FinalInspection/PdrApprove.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+
+<style nonce="{{csp_nonce}}">
+    .nav-pills .nav-link {
+        transition: all 0.3s ease;
+        border-radius: 5px;
+        font-weight: 500;
+        border: 1px solid #585e67ff;
+        padding: 2px 4px;
+        font-size: 14px;
+    }
+
+    .nav-pills .nav-link:hover {
+        background-color: #e3f2fd;
+        color: #0d6efd;
+    }
+
+    .nav-pills .nav-link.active {
+        background-color: #0d6efd;
+        color: #fff;
+        transform: scale(1.05);
+        box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
+    }
+
+
+    @keyframes fadeSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-radius: 16px;
+    }
+
+
+
+    .row.align-items-center>div>input {
+        transition: box-shadow 0.3s ease;
+    }
+
+    .row.align-items-center>div>input:focus {
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+</style>
+
+<link rel="stylesheet" href="{% static 'internal/css/Report/Histo - Safety.css' %}">
+
+<div class="container-fluid" id="container-wrapper">
+    <div class="text-center justify-content-between mb-4">
+
+        <h5 class="mb-4" style="font-weight: bold;">
+            PARAMETERS FOR PART NUMBER --
+            <span style="text-transform: uppercase;">{{ part.part_number }}</span>
+        </h5>
+
+        <!-- ✅ TOP NAV PILLS -->
+        <ul class="nav nav-pills justify-content-center mb-4">
+            {% for pf in processflows %}
+            <li class="nav-item mx-1">
+                <button class="nav-link mt-2 {% if forloop.first %}active{% endif %}" data-bs-toggle="pill" data-bs-target="#pf{{ pf.id }}">
+                    {{ pf.operation_name }}
+                </button>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <!-- ✅ BOTTOM CONTENT -->
+        <div class="tab-content">
+
+            {% for pf in processflows %}
+            <div class="tab-pane fade {% if forloop.first %}show active{% endif %}" id="pf{{ pf.id }}">
+
+                <div class="row">
+
+                    {% for parameter in parameters %}
+                    {% if parameter.processflow_id == pf.id %}
+
+                    <div class="col-lg-3 col-md-4 col-sm-6 col-12 mb-4">
+                        <div class="cookieCard">
+                            <p class="cookieHeading">
+                                {{ parameter.tear_drop_no }}.
+                                {{ parameter.parameter_name }}
+                                -- ( {{ parameter.processflow.description }} )
+                            </p>
+
+                            <div class="row">
+                                <a href="{% url 'histogram' parameter.id %}" class="acceptButton ml-4">
+                                    View Cp Cpk
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% endif %}
+                    {% endfor %}
+
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+</div>
+
+<script src="{% static 'assets/Plugins/gsap/gsap.min.js' %}"></script>
+<script src="{% static 'internal/js/report/inprocess/spcOperation.js' %}"></script>
+
+<script src="{% static 'assets/bootstrap.bundle.min.js' %}"></script>
+
+{% endblock body %}

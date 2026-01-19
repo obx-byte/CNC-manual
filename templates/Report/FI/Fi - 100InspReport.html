@@ -1,0 +1,188 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/components/tabulator.css' %}">
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'assets/Plugins/tabulator/css/tabulator.min.css' %}">
+
+<script src="{% static 'assets/Plugins/tabulator/js/tabulator.min.js' %}"></script>
+<script src="{% static 'assets/Plugins/jspdf/jspdf.umd.min.js' %}"></script>
+<script src="{% static 'assets/Plugins/jspdf/jspdf.plugin.autotable.min.js' %}"></script>
+
+<script src="{% static 'assets/js/xlsx.full.min.js' %}"></script>
+
+
+<script src="{% static 'internal/js/report/inprocess/datas/wodetail.js' %}"></script>
+
+<div class="container-fluid">
+
+
+
+
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white py-2" id="report-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <img src="{% static 'External_files/images/LGB_Logo.png' %}" class="logo LgbLogo" height="40">
+
+                <h4 class="font-weight-bolder mb-0 text-center">
+                   100% INSPECTION REPORT
+                </h4>
+
+                <img src="{% static 'External_files/images/Rolon Logo.png' %}" class="logo RolonLogo" height="40">
+            </div>
+
+
+            <div class="table-responsive small">
+                <table class="table table-sm table-bordered mb-0">
+                    <tr>
+                        <td class="font-weight-bold text12">Part Number :</td>
+                        <td>{{ work_order.part.part_number }}</td>
+                        <td class="font-weight-bold text12">Plant :</td>
+                        <td>{{ work_order.part.qmsproject.plant }}</td>
+                        <td class="font-weight-bold text12">Work Order Number :</td>
+                        <td>{{ work_order.workOrderNumber }}</td>
+                    </tr>
+
+                    <tr>
+                        <td class="font-weight-bold text12">SAP Material Code :</td>
+                        <td>{{ work_order.part.sapMaterialCode }}</td>
+                        <td class="font-weight-bold text12">Quantity :</td>
+                        <td>{{ work_order.perWorkOrderQuantity }}</td>
+                        <td class="font-weight-bold text12"></td>
+                        <td></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+
+
+
+
+
+        <div class="card-body p-2 border-bottom bg-light print-hide">
+            <div class="form-row align-items-center">
+
+                <div class="col-md-4">
+                    <input type="text" id="global-search" class="form-control form-control-sm" placeholder="🔍 Search anything...">
+                </div>
+
+                <div class="col-md-8 text-right">
+                    <button id="export-xlsx" class="btn btn-success btn-sm">Excel</button>
+                    <button id="export-csv" class="btn btn-primary btn-sm">CSV</button>
+                    <button id="export-pdf" class="btn btn-danger btn-sm">PDF</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ✅ TABULATOR TABLE -->
+        <div class="card-body p-0">
+            <div id="report-table"></div>
+        </div>
+
+
+    </div>
+</div>
+
+
+  <script nonce="{{csp_nonce}}">
+        document.addEventListener("DOMContentLoaded", function () {
+
+    var tableData = [
+        {% for report in reports %}
+        {
+            date: "{{ report.date|default:'-' }}",
+            time: "{{ report.time|default:'-' }}",
+            operation_name: "{{ report.processflows.operation_name|default:'-' }}",
+            teardrop: "{{ report.tear_drop_no|default:'-' }}",
+            parameter_name: "{{ report.parameter_name|default:'-' }}",
+            method_of_inspection: "{{ report.method_of_inspection|default:'-' }}",
+            ucl: "{{ report.ucl|default:'-' }}",
+            lcl: "{{ report.lcl|default:'-' }}",
+            mean: "{{ report.mean|default:'-' }}",
+            qrcode: "{{ report.qrcode_value|default:'-' }}",
+            shift: "{{ report.shift|default:'-' }}",
+            employeecode: "{{ report.employee_code|default:'-' }}",
+            actualVal: "{{ report.actual_val|default:'-' }}",
+            actualStatus: "{{ report.actualStatus|default:'-' }}",
+            status: "{{ report.status|default:'-' }}"
+        },
+        {% endfor %}
+    ];
+
+    var table = new Tabulator("#report-table", {
+        data: tableData,
+        layout: "fitDataStretch",
+        maxHeight: "600px",
+        responsiveLayout: false,
+        resizableColumns: true,
+        movableColumns: true,
+        pagination: "local",
+        paginationSize: 20,
+        placeholder: "❌ No records found",
+
+        columns: [
+            { title: "Date", field: "date" },
+            { title: "Time", field: "time" },
+            { title: "Operation Name", field: "operation_name" },
+            { title: "Tear Drop No", field: "teardrop" },
+            { title: "Parameter Name", field: "parameter_name" },
+            { title: "Method", field: "method_of_inspection" },
+            { title: "USL", field: "ucl" },
+            { title: "LSL", field: "lcl" },
+            { title: "Operator ID", field: "employeecode" },
+            { title: "Shift", field: "shift" },
+            { title: "Qrcode Value", field: "qrcode" },
+            { title: "Observed Value", field: "actualVal" },
+
+            {
+                title: "Status",
+                field: "status",
+                formatter: function (cell) {
+                    var value = cell.getValue();
+                    if (value === "OK")
+                        return "<span class='text-success font-weight-bold'>OK</span>";
+                    if (value === "NOT OK")
+                        return "<span class='text-danger font-weight-bold'>NOT OK</span>";
+                    return value;
+                },
+            },
+            {
+                title: "Visual Result",
+                field: "actualStatus",
+                formatter: function (cell) {
+                    var value = cell.getValue();
+                    if (value === "OK")
+                        return "<span class='text-success font-weight-bold'>OK</span>";
+                    if (value === "NOT OK")
+                        return "<span class='text-danger font-weight-bold'>NOT OK</span>";
+                    return value;
+                },
+            },
+        ],
+    });
+});
+    </script>
+
+
+
+
+
+
+<script src="{% static 'assets/js/xlsx.full.min.js' %}"></script>
+<script src="{% static 'External_files/js/html2pdf.bundle.min.js' %}"></script>
+
+
+
+
+
+
+
+
+{% endblock body %}

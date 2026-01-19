@@ -1,0 +1,330 @@
+{% include 'includes/UpdateControlPlan/FrquencyJs.html' %}
+
+
+<style nonce="{{csp_nonce}}">
+    .New {
+        height: 7.5vh;
+        overflow-y: auto;
+        width: 100%;
+    }
+</style>
+
+<script nonce="{{csp_nonce}}">
+    function deleteAllProcesses(containerId) {
+        const container = document.getElementById(containerId);
+        if (container) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "To Delete All Processes",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    container.innerHTML = "";
+                    Swal.fire(
+                        'Deleted!',
+                        'All processes have been deleted.',
+                        'success'
+                    );
+                }
+            });
+        }
+    }
+
+
+
+
+    let processAdded = false;
+    let partIndex = 0; // Initialize partIndex globally
+    let parameterRowIndex = 0; // Initialize parameterRowIndex globally
+    let processCount = '{{ process_flows|length }}';
+
+    function addSingleProcess(item = null) {
+        const container = document.getElementById('process-container');
+        container.style.paddingLeft = '-15px';
+        container.style.paddingRight = '-15px';
+        const newRow = document.createElement('div');
+        newRow.classList.add('col', 'input-row', 'mb-3');
+        newRow.style.padding = '20px';
+
+        newRow.style.backgroundColor = '#fff';
+        newRow.style.borderRadius = '8px';
+        newRow.style.boxShadow = 'rgba(50, 50, 93, 0.25) 0px 13px 27px -5px, rgba(172, 200, 219, 0.911) 0px 8px 16px -8px';
+        newRow.style.border = '1px solid #ddd';
+
+        newRow.innerHTML = `
+        <div class="row mb-3">
+            <div class="col-lg-3">
+                <label for="OperationName${processCount}" class="form-label font-weight-bold">Operation Name :</label>
+                <input type="text" class="form-control" id="OperationName${processCount}" name="NewOperationname[]" placeholder="Operation Name">
+            </div>
+            <div class="col-lg-2">
+                <label for="DrawingNo${processCount}" class="form-label font-weight-bold">Drawing Part Number :</label>
+                <input type="text" class="form-control" id="DrawingNo${processCount}" name="Newdrawingno[]" placeholder="Drawing Part Number ">
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-12 mb-2">
+                    <label for="OperationNoList${processCount}" class="form-label font-weight-bold">Operation Nos:</label>
+                    <input type="text" class="form-control New" id="OperationNoList${processCount}" name="NewOperationNoList[]" 
+                       placeholder="Operation Nos">
+
+                       
+            </div>
+
+
+            <div class="col-lg-3 col-md-6 col-12 d-flex align-items-center mb-2">
+                    <div class="row w-100">
+                        <!-- QC Sheet -->
+                        <div class="col-md-4 col-12 mb-2">
+                            <label class="form-label font-weight-bold ml-3">QC Sheet</label>
+                            <div class="custom-checkbox-container ml-3 mt-2">
+                                <input type="checkbox" id="QcCheckbox${processCount}" name="NewqcCheckbox[]" class="custom-checkbox" onchange="handleCheckboxChange(${processCount})">
+                                <label for="QcCheckbox${processCount}" class="custom-checkbox-label"></label>
+                            </div>
+                        </div>
+                        
+                        <!-- Remove Button -->
+                        <div class="col-md-3 col-12 d-flex mt-3 mb-2">
+                            <button type="button" class="btn btn-success btn-sm mt-3 mb-3"  onclick="addParameters(${processCount})">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+        
+                        <!-- Add Parameter Button -->
+                        <div class="col-md-5 col-12 d-flex  mb-2">
+                            <button type="button" class="btn btn-danger ml-2 mt-3 mb-3 btn-sm" onclick="deleteProcess(this)">
+                                <i class="fas fa-trash-alt"><span class="ml-3">Remove Operation</span></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+           
+            <div class="col-12 col-md-2 d-flex flex-column flex-md-row justify-content-center align-items-center align-items-md-start"></div>
+        </div>
+        <div id="ExtraInputContainer${processCount}" class="ExtraInputContainer mt-2 col-12"></div>
+        `;
+
+        container.appendChild(newRow);
+
+        const newInput = document.getElementById(`OperationNoList${processCount}`);
+        if (newInput) {
+            const tagify = new Tagify(newInput);
+
+            const tagifyContainer = tagify.DOM.scope;
+            if (tagifyContainer) {
+                tagifyContainer.classList.add(`tagify-operation-${processCount}`);
+            }
+        } else {
+            processCount
+            console.error(`Tagify input element not found: OperationNoList${ProcessCount}`);
+        }
+
+        document.getElementById('submit-container').style.display = 'block';
+
+        processCount++; // Increment processCount for each new process added
+    }
+
+
+
+
+    function deleteProcess(button) {
+        const processContainer = button.closest('.input-row');
+        processContainer.remove();
+        processAdded = false;
+    }
+
+    function handleCheckboxChange(processIndex) {
+        const qcCheckbox = document.getElementById(`QcCheckbox${processIndex}`);
+        const extraContainer = document.getElementById(`ExtraInputContainer${processIndex}`);
+
+        extraContainer.innerHTML = ''; // Clear previous parameters
+
+        if (qcCheckbox && qcCheckbox.checked) {
+            addParameterFields(processIndex); // Add parameters if checked
+        }
+    }
+
+    // Function to add parameter fields
+    function addParameterFields(processIndex) {
+        const extraContainer = document.getElementById(`ExtraInputContainer${processIndex}`);
+
+        if (!extraContainer) {
+            console.error(`Element with ID ExtraInputContainer${processIndex} not found.`);
+            return; // Stop if the container is not found
+        }
+
+        const extraRow = document.createElement('div');
+        extraRow.classList.add('row', 'align-items-center', 'input-row1', 'mb-3', 'mt-3');
+        extraRow.style.paddingTop = "10px";
+        extraRow.style.marginTop = "10px";
+        extraRow.style.borderTop = "2px solid #2275e2";
+
+        extraRow.innerHTML = `
+            <div class="col-lg-2">
+                <label class="form-label font-weight-bold">Tear Drop No:</label>
+                <input type="text" class="form-control" name="NewTeardropno[]" placeholder="Enter Tear Drop No">
+            </div>
+            <div class="col-lg-3">
+                <label class="form-label font-weight-bold">Parameter Name:</label>
+                <input type="text" class="form-control" name="Newparametername[]" placeholder="Enter Parameter Name">
+            </div>
+            <div class="col-lg-3">
+                <label class="form-label font-weight-bold">Method of Inspection:</label>
+                <input type="text" class="form-control" name="Newmethodofinspection[]" placeholder="Enter Method of Inspection">
+            </div>
+            <div class="col-lg-2">
+                <label class="form-label font-weight-bold">Type:</label>
+                <select name="NewInspectionType[]" class="form-control" onchange="updateParameterFields(this, ${processIndex})">
+                    <option value="" disabled selected>Select Type</option>
+                    <option value="ShopFloor">ShopFloor</option>
+                    <option value="Lab">Lab</option>
+                    <option value="Visual">Visual</option>
+                </select>
+            </div>
+            <div class="col-lg-2 mt-4">
+                <button type="button" class="btn btn-danger" onclick="deleteParameterFields(this)">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+            <div class="col-lg-12">
+                <div class="parameter-fields-container"></div>
+            </div>
+        `;
+
+        extraContainer.appendChild(extraRow);
+        parameterRowIndex++; // Increment parameter row index for each new row
+    }
+    function updateParameterFields(selectElement, currentPartIndex) {
+        const extraContainer = selectElement.closest('.input-row1').querySelector('.parameter-fields-container');
+        const processType = selectElement.value;
+
+        // Clear previous fields
+        extraContainer.innerHTML = '';
+
+        const parameterFields = document.createElement('div');
+        parameterFields.classList.add('row', 'align-items-center', 'input-row', 'mb-3', 'pl-3', 'mt-2');
+
+        if (processType === 'ShopFloor' || processType === 'Lab') {
+            parameterFields.innerHTML = `
+                <div class="col-lg-1">
+                    <label class="form-label font-weight-bold">USL :</label>
+                    <input type="text" class="form-control" name="Newucl[]" placeholder="Enter usl">
+                </div>
+                <div class="col-lg-1">
+                    <label class="form-label font-weight-bold">LSL :</label>
+                    <input type="text" class="form-control" name="Newlcl[]" placeholder="Enter lsl">
+                </div>
+               
+                <div class="col-lg-1">
+                    <label class="form-label font-weight-bold">Mean:</label>
+                    <input type="text" class="form-control" name="Newmean[]" readonly>
+                </div>
+                <div class="col-lg-2">
+                    <label class="form-label font-weight-bold">Set Frequency :</label>
+                    <textarea class="form-control" id="frequency_${partIndex}_${parameterRowIndex}" name="Newfrequencies[]" readonly></textarea>
+                </div>
+                <div class="col-lg-2">
+                    <button type="button" class="btn btn-primary mt-5" 
+                        onclick="generateSeriesFrequency3(${partIndex}, ${parameterRowIndex})">
+                        Set Frequency
+                    </button>
+                    <input type="hidden" id="frequencyCriteria-${partIndex}-${parameterRowIndex}" name="frequencyCriteria${partIndex}[]">
+
+                </div>
+
+                <div class="col-md-2">
+                    <div>
+                        <label class="form-label font-weight-bold">Critical Parameter:</label>
+                    </div>
+                    <input type="checkbox" class="form-control" name="NewCritical[]" 
+                        id="CriticalCheckbox_${partIndex}_${parameterRowIndex}" 
+                        onchange="toggleCriticalSelect2(${partIndex}, ${parameterRowIndex})">
+                </div>
+
+                <div class="col-md-2" id="CriticalSelectContainer_${partIndex}_${parameterRowIndex}" style="display: none;">
+                        <div>
+                            <label for="CriticalSelect" class="form-label mt-2 font-weight-bold">Critical Parameter Type:</label>                      
+                        </div>
+                        <select id="CriticalSelect_${partIndex}_${parameterRowIndex}" name="NewCriticalType[]" class="form-select form-control mt-2 ml-3">
+                            <option value="">Select an option</option>
+                            <option value="S">S</option>
+                            <option value="C">C</option>
+                            <option value="M">M</option>
+                            <option value="F">F</option>
+                        </select>                      
+                    </div
+                
+                `;
+        } else if (processType === 'Visual') {
+            parameterFields.innerHTML = `
+            <div class="col-lg-2">
+                <label class="form-label font-weight-bold">Manual Status:</label>
+                <input type="text" class="form-control" name="NewmanualStatus[]" value="Not Ok" disabled>
+            </div>
+            <div class="col-lg-2">
+                <label class="form-label font-weight-bold">Set Frequency :</label>
+                <textarea class="form-control" id="frequency_${partIndex}_${parameterRowIndex}" name="Newfrequencies[]" readonly></textarea>
+                <input type="hidden" id="frequencyCriteria-${partIndex}-${parameterRowIndex}" name="frequencyCriteria${partIndex}[]">
+
+
+
+            </div>
+            <div class="col-lg-2">
+                <button type="button" class="btn btn-primary mt-5" 
+                    onclick="generateSeriesFrequency3(${currentPartIndex}, ${parameterRowIndex})">
+                    Set Frequency
+                </button>
+            </div>
+            
+            `;
+        }
+
+        extraContainer.appendChild(parameterFields);
+    }
+
+
+    function toggleCriticalSelect2(partIndex, parameterRowIndex) {
+        const containerId = `CriticalSelectContainer_${partIndex}_${parameterRowIndex}`;
+        const checkboxId = `CriticalCheckbox_${partIndex}_${parameterRowIndex}`;
+        const selectContainer = document.getElementById(containerId);
+        const checkbox = document.getElementById(checkboxId);
+
+        if (checkbox.checked) {
+            selectContainer.style.display = "block"; // Show the dropdown container
+        } else {
+            selectContainer.style.display = "none"; // Hide the dropdown container
+            const select = document.getElementById(`CriticalSelect_${partIndex}_${parameterRowIndex}`);
+            if (select) {
+                select.value = ""; // Reset the dropdown value
+            }
+        }
+    }
+
+
+
+
+
+    function addParameters(processIndex) {
+        const qcCheckbox = document.querySelector(`#QcCheckbox${processIndex}`);
+        if (qcCheckbox && qcCheckbox.checked) {
+            addParameterFields(processIndex);
+        }
+    }
+
+    // Function to delete parameter fields
+    function deleteParameterFields(button) {
+        const parameterContainer = button.closest('.input-row1');
+        parameterContainer.remove();
+    }
+
+    function removeRow(button) {
+        const row = button.parentElement.parentElement;
+        row.remove();
+    }
+</script>

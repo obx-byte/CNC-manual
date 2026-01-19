@@ -1,0 +1,32 @@
+.QrImage {
+    width: 120px;
+    height: 120px;
+    margin: auto;
+}
+
+
+.table {
+    width: 100%;
+    margin-bottom: 1rem;
+    color: #757575
+}
+
+.table td,
+.table th {
+    padding: 0.55rem;
+    vertical-align: top;
+    border-top: 1px solid #e3e6f0
+}
+
+.thSize {
+    font-size: 14px;
+}
+
+.tdSize {
+    font-size: 13px;
+}
+
+.Qrimage {
+    width: 30px;
+    height: 30px;
+}

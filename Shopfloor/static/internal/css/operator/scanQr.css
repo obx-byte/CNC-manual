@@ -1,0 +1,32 @@
+#qr-input {
+    position: absolute;
+    top: -9999px;
+}
+
+#qr-reader-results {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.loading {
+    color: #2c7a9e;
+}
+
+.success {
+    color: green;
+}
+
+#qr-reader-results {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+#qr-reader-results img {
+    width: 38vw;
+    height: auto;
+    margin-top: 10px;
+}

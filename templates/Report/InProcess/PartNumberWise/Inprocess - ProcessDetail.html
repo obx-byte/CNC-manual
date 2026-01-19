@@ -1,0 +1,401 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block body %}
+{% load custom_filters %}
+
+<link rel="stylesheet" href="{% static 'External_files/Plugins/slimSelect/slimselect.css' %}">
+<link rel="stylesheet" href="{% static 'External_files/Plugins/flatpickr/flatpickr.min.css' %}">
+
+<link rel="stylesheet" href="{% static 'internal/components/loading.css' %}">
+
+<link rel="stylesheet" href="{% static 'internal/components/tabulator.css' %}">
+<style nonce="{{csp_nonce}}">
+    .tabulator-row.bg-light-blue {
+        background-color: #d4e7ef !important;
+    }
+
+    .tabulator-row.bg-light-green {
+        background-color: #a6d5a6 !important;
+    }
+
+    .tabulator-row.bg-light-yellow {
+        background-color: #fffbe6 !important;
+    }
+
+    .LgbLogo {
+        width: 90px;
+        height: 45px;
+    }
+
+    .RolonLogo {
+        width: 100px;
+        height: 50px;
+    }
+
+    .total-pieces-box {
+        border: 1px solid #ccc;
+        padding: 4px;
+        border-radius: 8px;
+        background-color: #f9f9f9;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+
+    .total-pieces-box p {
+        font-size: 16px;
+        font-weight: 600;
+        margin-top: 10px;
+    }
+
+    .total-pieces-box span {
+        font-size: 18px;
+        font-weight: 800;
+        color: #007bff;
+    }
+
+
+
+
+    /* ✅ Status Pills */
+    .status-ok {
+        background: #28a745;
+        color: #fff;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .status-not-ok {
+        background: #dc3545;
+        color: #fff;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <form method="POST" action="" id="filter-form">
+        {% csrf_token %}
+
+        <div class="row justify-content-center">
+            <div class="col-md-2">
+                <label for="date" style="font-weight: bold;">Start Date:</label>
+                <input class="form-control" style="background-color: white;" placeholder="Select Date" type="text" id="dateFilter1" name="start_date" value="{{ request.POST.date1 }}">
+            </div>
+
+            <div class="col-md-2">
+                <label for="date" style="font-weight: bold;">End Date:</label>
+                <input class="form-control" style="background-color: white;" placeholder="Select Date" type="text" id="dateFilter2" name="end_date" value="{{ request.POST.date2 }}">
+            </div>
+
+            <div class="col-md-2">
+                <label for="shift" style="font-weight: bold;">Shift:</label>
+                <select id="shift" name="shift" class="form-control">
+                    <option value="" selected>All Shifts</option>
+                    <option value="I" "{% if request.POST.shift == " I" %}" selected{% endif %}>I</option>
+                    <option value="II" "{% if request.POST.shift == " II" %}" selected{% endif %}>II</option>
+                    <option value="III" "{% if request.POST.shift == " III" %}" selected{% endif %}>III</option>
+                </select>
+            </div>
+
+
+            <div class="col-md-2 mt-4">
+                <button class="btn mt-2 bg-gradient-primary text-white" type="submit">Filter</button>
+                <button id="clearBtn" class="btn ml-2 mt-2  bg-gradient-danger text-white" type="button">Clear</button>
+            </div>
+
+
+        </div>
+
+    </form>
+
+    <div id="loading-container" class="row justify-content-center mt-5 d-none">
+        <div class="container">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+
+    <span id="MachineResponse" class="mb-5">
+
+    </span>
+
+    <div id="report-wrapper" class="d-none mt-3">
+
+        <div class="card shadow-sm">
+
+            <!-- ✅ REAL CARD HEADER WITH LOGOS -->
+            <div class="card-header bg-white py-2" id="report-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <img src="{% static 'External_files/images/LGB_Logo.png' %}" class="logo LgbLogo" height="40">
+
+                    <h4 class="font-weight-bolder mb-0 text-center">
+                        PART WISE REPORT
+                    </h4>
+
+                    <img src="{% static 'External_files/images/Rolon Logo.png' %}" class="logo RolonLogo" height="40">
+                </div>
+
+                <div class="row">
+                    <div class="col-md-10">
+                        <div class="table-responsive small">
+                            <table class="table table-sm table-bordered mb-0">
+                                <tr>
+                                    <td class="font-weight-bold text12">CONTROL PLAN NUMBER</td>
+                                    <td>{{ part.control_plan_no }}</td>
+
+                                    <td class="font-weight-bold text12">CONTROL PLAN REV NO</td>
+                                    <td>{{ part.control_plan_rev_no }}</td>
+
+                                    <td class="font-weight-bold text12">MATERIAL CODE</td>
+                                    <td>{{ processflow.operation_name }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-weight-bold text12">PART NUMBER</td>
+                                    <td>{{ part.part_number }}</td>
+
+                                    <td class="font-weight-bold text12">PART NAME</td>
+                                    <td>{{ part.part_desc }}</td>
+
+                                    <td class="font-weight-bold text12">MATERIAL DESCRIPTION</td>
+                                    <td>{{ processflow.description }}</td>
+
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-md-2 total-pieces-box">
+                        <p>Total Pieces: <span id="TotalPieces"></span></p>
+                    </div>
+
+                </div>
+
+
+            </div>
+
+            <!-- ✅ PART DETAILS -->
+
+
+
+            <!-- ✅ TOOLBAR (SEARCH + EXPORT) -->
+            <div class="card-body p-2 border-bottom bg-light print-hide">
+                <div class="form-row align-items-center">
+
+                    <div class="col-md-4">
+                        <input type="text" id="global-search" class="form-control form-control-sm" placeholder="🔍 Search anything...">
+                    </div>
+
+                    <div class="col-md-8 text-right">
+                        <button id="export-xlsx" class="btn btn-success btn-sm">Excel</button>
+                        <button id="export-csv" class="btn btn-primary btn-sm">CSV</button>
+                        <button id="export-pdf" class="btn btn-danger btn-sm">PDF</button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ✅ TABULATOR TABLE -->
+            <div class="card-body p-0">
+                <div id="report-table"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+
+    <div class="mt-2"></div>
+
+</div>
+
+
+
+<link rel="stylesheet" href="{% static 'assets/Plugins/tabulator/css/tabulator.min.css' %}">
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+<script src="{% static 'assets/Plugins/tabulator/js/tabulator.min.js' %}"></script>
+
+<script src="{% static 'External_files/Plugins/flatpickr/flatpickr.js' %}"></script>
+
+<script src="{% static 'External_files/Plugins/slimSelect/slimselect.min.js' %}"></script>
+
+
+<script src="{% static 'internal/js/report/inprocess/mainProcessReport.js' %}"></script>
+<script src="{% static 'assets/Plugins/jspdf/jspdf.umd.min.js' %}"></script>
+<script src="{% static 'assets/Plugins/jspdf/jspdf.plugin.autotable.min.js' %}"></script>
+
+<script src="{% static 'internal/js/report/inprocess/datas/process.js' %}"></script>
+
+
+
+<script nonce="{{csp_nonce}}">
+    $(document).ready(function () {
+
+        $("#filter-form").on("submit", function (e) {
+            e.preventDefault();
+
+            $('#loading-container').removeClass('d-none');
+
+            $.ajax({
+                url: "",
+                type: "POST",
+                data: $(this).serialize(),
+                dataType: "json",
+
+                success: function (response) {
+                    $("#loading-container").hide();
+
+                    if (response.success) {
+                        $('#loading-container').addClass('d-none');
+                        table.setData(response.data);   // ✅ TABULATOR DATA LOAD
+
+                        $("#TotalPieces").text(response.TotalPieces);
+
+
+                        $("#report-wrapper").removeClass("d-none");
+
+                        // ✅ Redraw for correct layout
+                        table.redraw(true);
+
+
+
+                        $("#global-search").trigger("input");
+                    }
+                },
+
+                error: function () {
+                    $("#loading-container").hide();
+                    alert("Failed to load report data");
+                }
+            });
+        });
+
+    });
+
+    $("#export-xlsx").click(function () {
+
+        const visibleColumns = table.getColumns()
+            .filter(col => col.isVisible())
+            .map(col => col.getField());
+
+        const filteredData = table.getData("active");
+
+        if (!filteredData.length) {
+            alert("No data available to export.");
+            return;
+        }
+
+        table.download("xlsx", "Part_Wise_Report.xlsx", {
+            sheetName: "Report",
+            columns: visibleColumns,
+        });
+
+    });
+
+    $("#export-csv").click(function () {
+        table.download("csv", "Process_Report.csv");
+    });
+
+    $("#export-pdf").click(async function () {
+
+        // ✅ Convert logos to Base64
+        const lgbLogo = await toBase64("{% static 'External_files/images/LGB_Logo.png' %}");
+        const rolonLogo = await toBase64("{% static 'External_files/images/Rolon Logo.png' %}");
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF("l", "mm", "a4");
+
+        // =========================
+        // ✅ HEADER WITH LOGOS
+        // =========================
+        doc.addImage(lgbLogo, "PNG", 10, 8, 35, 15);
+        doc.addImage(rolonLogo, "PNG", 250, 8, 35, 15);
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(16);
+        doc.text("PART WISE REPORT", 148, 18, { align: "center" });
+
+        // =========================
+        // ✅ PART INFO + TOTAL PIECES
+        // =========================
+        doc.setFontSize(10);
+
+        const totalPieces = document.getElementById("TotalPieces")?.innerText || "0";
+
+        doc.autoTable({
+            startY: 28,
+            theme: "grid",
+            body: [
+                [ "CONTROL PLAN NUMBER", "{{ part.control_plan_no }}",
+                    "CONTROL PLAN REV NO", "{{ part.control_plan_rev_no }}",
+                    "MATERIAL CODE", "{{ processflow.operation_name }}" ],
+
+                [ "PART NUMBER", "{{ part.part_number }}",
+                    "PART NAME", "{{ part.part_desc }}",
+                    "MATERIAL DESCRIPTION", "{{ processflow.description }}" ],
+
+                [ "TOTAL PIECES", totalPieces, "", "", "", "" ]
+            ],
+            styles: { fontSize: 9 },
+            columnStyles: {
+                0: { cellWidth: 45 },
+                1: { cellWidth: 45 },
+                2: { cellWidth: 45 },
+                3: { cellWidth: 45 },
+                4: { cellWidth: 45 },
+                5: { cellWidth: 45 },
+            }
+        });
+
+        // =========================
+        // ✅ TABULATOR DATA (ONLY VISIBLE COLUMNS, CORRECT ORDER)
+        // =========================
+
+        // ✅ Get ONLY visible columns in correct order
+        const visibleColumns = table.getColumns()
+            .filter(col => col.isVisible())
+            .map(col => ({
+                field: col.getField(),
+                title: col.getDefinition().title
+            }));
+
+        const pdfHead = [ visibleColumns.map(col => col.title) ];
+
+        const tableData = table.getData();
+        const pdfBody = tableData.map(row =>
+            visibleColumns.map(col => row[ col.field ] ?? "")
+        );
+
+        doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 5,
+            head: pdfHead,
+            body: pdfBody,
+            styles: { fontSize: 7 },
+            headStyles: { fillColor: [ 40, 40, 40 ] },
+            margin: { left: 8, right: 8 },
+            tableWidth: "auto",
+        });
+
+        doc.save("Part_Wise_Report.pdf");
+
+    });
+
+</script>
+
+
+<script src="{% static 'assets/js/xlsx.full.min.js' %}"></script>
+<script src="{% static 'External_files/js/html2pdf.bundle.min.js' %}"></script>
+
+
+
+{% endblock body %}

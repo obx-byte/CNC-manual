@@ -1,0 +1,19 @@
+.headSize {
+    color: black;
+    text-align: center;
+}
+
+.iframeOption {
+    border: 1px solid #ccc;
+}
+
+.noReport {
+    height: 600px;
+    border: 2px dashed #ddd;
+    background-color: #f8f9fa;
+    border-radius: 10px;
+}
+
+.fileIconColor {
+    color: #4e9ee4;
+}

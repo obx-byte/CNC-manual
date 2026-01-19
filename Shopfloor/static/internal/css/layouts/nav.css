@@ -1,0 +1,183 @@
+.sidebar .nav-item .collapse .collapse-inner .collapse-item.active,
+.sidebar .nav-item .collapsing .collapse-inner .collapse-item.active {
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.sidebar-light .sidebar-brand {
+    background-color: #6777ef;
+}
+
+.under {
+    background: linear-gradient(135deg, #38a1db, #2c7a9e);
+
+    padding: 2px;
+    border-radius: 5px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.TextUnder {
+    color: white;
+    transition: color 0.3s ease;
+}
+
+.sidebar.toggled .nav-item .nav-link {
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar .nav-item .nav-link {
+    padding: 4px;
+    width: 13rem;
+    transition: color 0.3s ease, background-color 0.3s ease;
+}
+
+.sidebar-light .nav-item.active .nav-link:hover span {
+    color: #000000;
+}
+
+.sidebar .nav-item .nav-link:hover {
+    color: black;
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+/* Collapse Styles */
+.collapse-item {
+    display: block;
+    padding: 0;
+    text-decoration: none;
+    font-size: 13px;
+    color: #333;
+    border-radius: 4px;
+    transition: background-color 0.3s, color 0.3s;
+    margin: 0;
+}
+
+.collapse-item.active {
+    display: block;
+    padding: 0;
+    text-decoration: none;
+    font-size: 13px;
+    color: #ff0000;
+    border-radius: 4px;
+    transition: background-color 0.3s, color 0.3s;
+    margin: 0;
+}
+
+.collapse-item:hover {
+    background: linear-gradient(135deg, #38a1db, #2c7a9e);
+    color: white;
+}
+
+.collapse-item i {
+    font-size: 15px;
+    color: #38a1db;
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.collapse-item:hover i {
+    color: #ffffff;
+    transform: scale(1.2);
+}
+
+.collapse-item.active i {
+    color: #ffffff;
+    transform: scale(1.2);
+}
+
+.collapse-item.active {
+    background: #38a1db;
+    color: white;
+}
+
+.collapse-item+.collapse-item {
+    margin-top: 8px;
+}
+
+.collapse.show {
+    transition: height 0.3s ease;
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+    .sidebar .nav-item .nav-link {
+        padding: 8px;
+        width: 100%;
+        font-size: 14px;
+    }
+
+    .sidebar-light .sidebar-brand {
+        background: #38a1db;
+    }
+
+    .collapse-item {
+        font-size: 12px;
+    }
+
+    .collapse-item i {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 576px) {
+    .sidebar {
+        width: 100%;
+        position: fixed;
+        z-index: 999;
+    }
+
+    .sidebar .nav-item .nav-link {
+        text-align: center;
+        padding: 6px;
+        font-size: 12px;
+    }
+
+    .collapse-item {
+        font-size: 11px;
+        padding: 4px;
+    }
+
+    .collapse-item.active,
+    .collapse-item:hover {
+        font-size: 12px;
+        background: #38a1db;
+
+    }
+
+    .sidebar .nav-item {
+        margin-bottom: 4px;
+    }
+}
+
+@media (min-width: 769px) {
+    .sidebar {
+        width: 250px;
+    }
+}
+
+
+.sidebar .nav-item .nav-link[data-toggle="collapse"]::after {
+    margin-top: 6px;
+}
+
+.LgbLogo1 {
+    width: 90px;
+    height: 50px;
+}
+
+.gap10 {
+    gap: 10px;
+}
+
+.sidebarColor {
+    background-color: #38a1db;
+}
+
+.navWidth {
+    width: 38px;
+}
+
+
+.sidebar-light .sidebar-brand {
+    background-color: #38a1db;
+}

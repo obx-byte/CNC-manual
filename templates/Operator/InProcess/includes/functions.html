@@ -1,0 +1,75 @@
+<script>
+    function onFocusAjaxCall(parameterId, ucl, lcl) {
+        $.ajax({
+            url: '/Rs232-response/',
+            type: 'GET',
+            data: {
+                parameter_id: parameterId,
+                user_ip: '{{ user_ip  }}'
+            },
+            success: function (response) {
+                if (response.data) {
+                    const inputElement = document.getElementById(`${parameterId}_actual_val`);
+                    inputElement.value = response.data; // Update the value
+                    validateInput(inputElement, ucl, lcl); // Manually trigger validation
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("AJAX request failed:", error);
+            }
+        });
+    }
+
+    setInterval(() => {
+        $('#parameterList input[type="text"]').each(function () {
+            const parameterId = $(this).attr('id').split('_')[0];
+            onFocusAjaxCall(parameterId);
+        });
+    }, 10000);
+
+    function validateInput(inputElement, ucl, lcl) {
+        const value = parseFloat(inputElement.value);
+        const statusSpan = $(inputElement).siblings('span');
+
+        if (isNaN(value)) {
+            inputElement.style.backgroundColor = "";
+            inputElement.style.color = "";
+            inputElement.style.fontWeight = "normal";
+            statusSpan.text("Status: ");
+            return;
+        }
+
+        if (value > ucl || value < lcl) {
+            inputElement.style.backgroundColor = "#E97451";
+            inputElement.style.color = "Black";
+            inputElement.style.fontWeight = "bold";
+            statusSpan.text("Status: Not OK");
+            statusSpan.data("status", "NOT OK");
+        } else {
+            inputElement.style.backgroundColor = "#AFE1AF";
+            inputElement.style.color = "Black";
+            inputElement.style.fontWeight = "bold";
+            statusSpan.text("Status: OK");
+            statusSpan.data("status", "OK");
+        }
+    }
+
+
+
+    function allowOnlyNumbersAndDot(event) {
+        const char = String.fromCharCode(event.which);
+        const input = event.target.value;
+
+        if (!/^[0-9.]$/.test(char)) {
+            return false;
+        }
+
+        if (char === '.' && input.includes('.')) {
+            return false;
+        }
+
+        return true;
+    }
+
+
+</script>

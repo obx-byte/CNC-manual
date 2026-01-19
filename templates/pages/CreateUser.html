@@ -1,0 +1,56 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'External_files/Plugins/slimSelect/slimselect.css' %}">
+
+
+<script src="{% static 'External_files/Plugins/jquery/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'External_files/Plugins/slimSelect/slimselect.min.js' %}"></script>
+
+
+<div class="container-fluid">
+    <div class="col-md-12">
+
+        <input type="hidden" value="{{ csrf_token }}" id="csrfToken">
+        <div class="tab">
+            <ul class="nav nav-pills justify-content-center " role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link  text-blue" data-toggle="tab" href="#CreateUser" role="tab" aria-selected="true">Create User</a>
+                </li>
+                <li class="nav-item ml-5">
+                    <a class="nav-link active text-blue" data-toggle="tab" href="#AssignRole" role="tab" aria-selected="false">Assign Role</a>
+                </li>
+
+            </ul>
+            <div class="tab-content">
+                <div class="tab-pane fade  " id="CreateUser" role="tabpanel">
+                    {% include 'pages/includes/AddUser.html' %}
+                </div>
+
+
+                <div class="tab-pane fade show active" id="AssignRole" role="tabpanel">
+                    {% include 'pages/includes/AssignRole.html' %}
+                </div>
+            </div>
+        </div>
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+{% endblock body %}

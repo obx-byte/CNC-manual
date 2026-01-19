@@ -1,0 +1,325 @@
+<style>
+    .Send-button {
+        font-family: inherit;
+        font-size: 15px;
+        background: linear-gradient(to bottom, #4dc7d9 0%, #66a6ff 100%);
+        color: white;
+        padding: 0.2em 0.9em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 25px;
+        box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s;
+    }
+
+    .Send-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .Send-button:active {
+        transform: scale(0.95);
+        box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .Send-button span {
+        display: block;
+        margin-left: 0.4em;
+        transition: all 0.3s;
+    }
+
+    .Send-button svg {
+        width: 18px;
+        height: 18px;
+        fill: white;
+        transition: all 0.3s;
+    }
+
+    .Send-button .svg-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.2);
+        margin-right: 0.5em;
+        transition: all 0.3s;
+    }
+
+    .Send-button:hover .svg-wrapper {
+        background-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .Send-button:hover svg {
+        transform: rotate(45deg);
+    }
+
+
+    .filter {
+        background-color: #1197cc;
+        box-shadow: #094c66 4px 4px 0px;
+        border-radius: 8px;
+        margin-top: 15px;
+        height: 40px;
+        padding: 5px 5px;
+        color: #fff;
+        border: none;
+        font-size: 15px;
+        text-transform: uppercase;
+        min-width: 80px;
+        min-height: 40px;
+        transition: transform 200ms, box-shadow 200ms;
+    }
+
+    @keyframes talk {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.1);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .talking {
+        animation: talk 0.5s infinite;
+    }
+
+    .chat-bubble {
+        background-color: #E6F8F1;
+        padding: 10px 20px;
+        -webkit-border-radius: 20px;
+        -webkit-border-bottom-left-radius: 2px;
+        -moz-border-radius: 20px;
+        -moz-border-radius-bottomleft: 2px;
+        border-radius: 20px;
+        border-bottom-left-radius: 2px;
+        display: inline-block;
+        margin-bottom: 10px;
+    }
+
+    .typing {
+        align-items: center;
+        display: flex;
+        height: 17px;
+    }
+
+    .typing .dot {
+        animation: mercuryTypingAnimation 1.8s infinite ease-in-out;
+        background-color: #6CAD96;
+        border-radius: 50%;
+        height: 7px;
+        margin-right: 4px;
+        vertical-align: middle;
+        width: 7px;
+        display: inline-block;
+    }
+
+    .typing .dot:nth-child(1) {
+        animation-delay: 200ms;
+    }
+
+    .typing .dot:nth-child(2) {
+        animation-delay: 300ms;
+    }
+
+    .typing .dot:nth-child(3) {
+        animation-delay: 400ms;
+    }
+
+    .typing .dot:last-child {
+        margin-right: 0;
+    }
+
+    @keyframes mercuryTypingAnimation {
+        0% {
+            transform: translateY(0px);
+            background-color: #6CAD96;
+        }
+
+        28% {
+            transform: translateY(-7px);
+            background-color: #9ECAB9;
+        }
+
+        44% {
+            transform: translateY(0px);
+            background-color: #B5D9CB;
+        }
+    }
+
+    .ai-message,
+    .user-message {
+        margin-bottom: 12px;
+        /* For space between messages and input */
+    }
+
+    .loading-message {
+        align-self: flex-start;
+        background: transparent;
+        margin-bottom: 40px;
+        /* 👈 Ensure space for typing bubble */
+    }
+
+
+
+    /* Ensure chat messages are flex children */
+    #response {
+        display: flex;
+        flex-direction: column-reverse;
+        /* remove scroll from here */
+        overflow-y: visible;
+        min-height: 500px;
+        max-height: none;
+        padding-bottom: 40px;
+    }
+
+
+
+
+    /* User messages (right side) */
+    .user-message {
+        align-self: flex-end;
+        background: #007bff;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 15px;
+        max-width: 75%;
+        word-wrap: break-word;
+        width: fit-content;
+        margin-left: auto;
+        /* Push to right */
+    }
+
+    /* AI messages (left side) */
+    .ai-message {
+        align-self: flex-start;
+        background: #e6e6e6;
+        color: black;
+        padding: 8px 15px;
+        border-radius: 15px;
+        max-width: 75%;
+        word-wrap: break-word;
+        width: fit-content;
+        margin-right: auto;
+        /* Push to left */
+        margin-bottom: 10px;
+    }
+
+    /* Loading Message */
+    .loading-message {
+        align-self: flex-start;
+        background: transparent;
+    }
+
+    /* Chat Box */
+    .chat-box {
+        flex: 1;
+        overflow-y: auto;
+        max-height: calc(80vh - 150px);
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        background: #f9f9f9;
+    }
+
+    /* Chat Input Box */
+    .chat-input {
+        display: flex;
+        padding: 10px;
+        background: white;
+        border-top: 1px solid #ccc;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+    }
+
+    .chat-input input {
+        flex: 1;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+
+
+    /* Avatar Animation */
+    .talking {
+        animation: bounce 1s infinite alternate;
+    }
+
+    @keyframes bounce {
+        0% {
+            transform: scale(1);
+        }
+
+        100% {
+            transform: scale(1.1);
+        }
+    }
+</style>
+
+
+<style>
+    .codehilite {
+        color: #000000 !important;
+        padding: 12px !important;
+        border-radius: 6px !important;
+        font-family: "Cascadia Code", "Courier New", monospace !important;
+        font-size: 14.5px !important;
+        line-height: 1.5 !important;
+        white-space: pre-wrap !important;
+        word-wrap: break-word !important;
+        overflow: hidden !important;
+        display: block !important;
+    }
+
+    .codehilite code {
+        background: none !important;
+        padding: 0 !important;
+        border: none !important;
+    }
+
+    .codehilite .hll {
+        background-color: #282c34;
+    }
+
+    .codehilite .c {
+        color: #7f848e;
+    }
+
+    .codehilite .err {
+        color: #e06c75;
+    }
+
+    .codehilite .k {
+        color: #c678dd;
+    }
+
+    .codehilite .o {
+        color: #56b6c2;
+    }
+
+    .codehilite .cm {
+        color: #7f848e;
+    }
+
+    .codehilite .cp {
+        color: #e5c07b;
+    }
+
+    .codehilite .n {
+        color: #e5c07b;
+    }
+
+    .codehilite .s {
+        color: #98c379;
+    }
+</style>

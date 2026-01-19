@@ -1,0 +1,777 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/operator/updateParameter.css' %}">
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+
+
+
+
+<h5 class="ml-5" id="processQrcode">Scan Process QR Code</h5>
+
+
+<div class="row ml-5">
+    <div class="col-sm-3">
+        <input type="text" class="pl-3 form-control" id="processQrCodeInput" autofocus autocomplete="off" placeholder="Scan Process QR">
+
+    </div>
+</div>
+
+<div class="row p-2 ml-3">
+    <div class="col-sm-5 pt-0 mt-0">
+        <div id="parameterList"></div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="{% static 'External_files/Plugins/slimSelect/slimselect.css' %}">
+<script src="{% static 'External_files/Plugins/slimSelect/slimselect.min.js' %}"></script>
+
+<script nonce="{{csp_nonce}}">
+
+    window.addEventListener("unload", function () {
+        const url = "{% url 'stop_process' %}";
+        const data = new FormData();
+        data.append("user_ip", "{{ user_ip }}");
+
+        navigator.sendBeacon(url, data);
+    });
+
+    // Bind input event after DOM is loaded
+    document.addEventListener("DOMContentLoaded", function () {
+        $('#processQrCodeInput').on('input', function () {
+            scanProcess();
+        });
+    });
+
+    let scanTimeout;
+    let currentParameterId = null;
+    var clickedButton;
+    var buttonValue;
+    const Types = {
+        "buttonValue": null,
+        "cardValue": null,
+        "machineValue": null,
+        "foaValue": null,
+    }
+
+    let selectedCard = "";
+
+    function scanProcess() {
+        clearTimeout(scanTimeout);
+
+        scanTimeout = setTimeout(function () {
+            let qrCodeValue = $('#processQrCodeInput').val();
+
+            $.ajax({
+                type: 'POST',
+                url: '{% url "verify_process_qr_code" %}',
+                data: {
+                    'qr_code_value': qrCodeValue,
+                    'workorder_id': "{{ work_order_id }}",
+                    'csrfmiddlewaretoken': '{{ csrf_token }}',
+                    'user_ip': '{{ user_ip }}'
+                },
+                success: function (data) {
+                    if (data.success) {
+                        $("#processQrcode").hide();
+                        $("#ParameterShow").removeClass('d-none');
+                        $("#processQrCodeInput").hide();
+
+                        var MachineNumbers = data.parameter.machineNumbers;
+
+                        $("#parameterList").html(`
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="font-weight-bold" for="MachineNumberOP">Select Machine Number :</label>
+                                    <select class="form-control" required id="MachineNumberOP">
+                                        <option value="" disabled selected>Select Machine Number</option>
+                                        ${MachineNumbers.map(machine => `<option value="${machine}">${machine}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mt-3 ml-2">
+                                <div class="card mr-3 distance__section" id="inProcessCard">
+                                    <div class="card-body">
+                                        <span class="font-weight-bold card-title">In Process</span>
+                                    </div>
+                                </div>
+                                <div class="card mr-3 distance__section d-none" id="shiftChangeModeCard">
+                                    <div class="card-body">
+                                        <span class="font-weight-bold card-title">Shift Change</span>
+                                    </div>
+                                </div>
+                                <div class="card distance__section" id="abnormalityModeCard">
+                                    <div class="card-body">
+                                        <span class="font-weight-bold card-title">Abnormality</span>
+                                    </div>
+                                </div>
+                                <div class="card distance__section ml-3" id="FoaModeCard">
+                                    <div class="card-body">
+                                        <span class="font-weight-bold card-title">Foa Process</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `);
+
+                        new SlimSelect({
+                            select: '#MachineNumberOP',
+                            placeholder: 'Select a Machine No',
+                        });
+
+                        // Disable card selection initially
+                        $(".card").addClass("disabled-card").css("pointer-events", "none");
+
+                        // Enable cards only when a machine is selected
+                        $('#MachineNumberOP').change(function () {
+                            const machineNoValue = $(this).val();
+                            Types[ "machineValue" ] = machineNoValue;
+
+                            // Enable cards
+                            $(".card").removeClass("disabled-card").css("pointer-events", "auto");
+                        });
+
+                        // Handle card click event
+                        $(".card").on("click", function () {
+                            if (!Types[ "machineValue" ]) {
+                                alert("Please select a machine number first!");
+                                return;
+                            }
+
+                            var cardValues = $(this).find("span").text();
+                            Types[ "cardValue" ] = cardValues;
+                            selectedCard = $(this).attr("id");
+
+                            $("#CardRow").hide();
+                            $("#MachineRow").hide();
+                        });
+
+                        // Cards individual click handlers
+                        $("#inProcessCard").on("click", function () {
+                            $("#inputRow").remove();
+                            displayParameter(data.parameter);
+                        });
+
+                        $("#shiftChangeModeCard").on("click", function () {
+                            $("#inputRow").remove();
+
+                            var frequencies = data.parameter.remaining_frequencies;
+
+                            var inputHTML = `
+                            <div class="row" id="inputRow">
+                                <div class="col-sm-12">
+                                    <label class="font-weight-bold" for="input-frequency">Select Frequency for :</label>
+                                    <select class="form-control" required id="input-frequency">
+                                        ${frequencies.map(frequency => `<option value="${frequency}">${frequency}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                            `;
+
+                            $("#parameterList").before(inputHTML);
+
+                            new SlimSelect({
+                                select: '#input-frequency',
+                                placeholder: 'Select a frequency',
+                            });
+
+                            displayParameter(data.parameter);
+                        });
+
+                        $("#abnormalityModeCard").on("click", function () {
+                            $("#inProcessCard").hide();
+                            $("#shiftChangeModeCard").hide();
+                            $("#FoaModeCard").hide();
+                            $(this).hide();
+
+                            $(this).parent().append(`
+
+                                <div class="row" id="buttonRow">
+                                    <div class="col-12 col-sm-4 mb-2 mb-sm-0">
+                                        <button class="btn btn-md btn-outline-primary w-100" value="PC" id="pcButton">PC</button>
+                                    </div>
+                                    <div class="col-12 col-sm-4 mb-2 mb-sm-0">
+                                        <button class="btn btn-md btn-outline-primary w-100" value="ES" id="esButton">ES</button>
+                                    </div>
+                                    <div class="col-12 col-sm-4">
+                                        <button class="btn btn-md btn-outline-primary w-100" value="MB" id="mbButton">MB</button>
+                                    </div>
+                                </div>
+                            `);
+
+                            function handleButtonClick(clickedButton) {
+                                $("#pcButton, #esButton, #mbButton").hide();
+
+                                var buttonValue = $(clickedButton).val();
+
+                                Types[ "buttonValue" ] = buttonValue;
+                                var buttonText = $(clickedButton).text();
+                                $("#inputRow").remove();
+
+                                var frequencies = data.parameter.remaining_frequencies;
+
+                                var inputHTML = `
+                                    <div class="row" id="inputRow">
+                                        <div class="col-sm-12">
+                                            <label class="font-weight-bold" for="input-frequency">Select Frequency for :</label>
+                                            <select class="form-control" required id="input-frequency">
+                                                ${frequencies.map(frequency => `<option value="${frequency}">${frequency}</option>`).join('')}
+                                            </select>
+                                        </div>
+                                    </div>
+                                `;
+
+                                $("#parameterList").before(inputHTML);
+
+                                new SlimSelect({
+                                    select: '#input-frequency',
+                                    placeholder: 'Select a frequency',
+                                });
+
+                                displayParameter(data.parameter);
+                            }
+
+                            $("#pcButton").on("click", function () {
+                                handleButtonClick(this);
+                            });
+
+                            $("#esButton").on("click", function () {
+                                handleButtonClick(this);
+                            });
+
+                            $("#mbButton").on("click", function () {
+                                handleButtonClick(this);
+                            });
+                        });
+
+                        $("#FoaModeCard").on("click", function () {
+                            $("#inProcessCard").hide();
+                            $("#shiftChangeModeCard").hide();
+                            $("#abnormalityModeCard").hide();
+                            $("#inputRow").remove();
+                            $(this).hide();
+
+                            $(this).parent().append(`
+                                <div class="row" id="FoaRow">
+                                    <div class="col-12 col-sm-3 mb-2 mb-sm-0">
+                                        <button class="btn btn-primary w-100 foa-button" value="forEvery24hrs">24</button>
+                                    </div>
+                                    <div class="col-12 col-sm-3 mb-2 mb-sm-0">
+                                        <button class="btn btn-primary w-100 foa-button" value="productChange">PC</button>
+                                    </div>
+                                    <div class="col-12 col-sm-3 mb-2 mb-sm-0">
+                                        <button class="btn btn-primary w-100 foa-button" value="majorBreakDown">MB</button>
+                                    </div>
+                                    <div class="col-12 col-sm-3">
+                                        <button class="btn btn-primary w-100 foa-button" value="endShift">ES</button>
+                                    </div>
+                                </div>
+                            `);
+
+                            $(".foa-button").on("click", function () {
+                                Types[ "foaValue" ] = $(this).val();
+                                $("#FoaRow").hide();
+                                displayParameter(data.parameter);
+                            });
+                        });
+
+                    } else {
+                        alert(data.message);
+                    }
+                },
+                error: function () {
+                    alert("Error scanning process QR code.");
+                }
+            });
+        }, 400); // delay for input debounce
+    }
+
+
+    function displayParameter(parameter) {
+        if (!parameter || !parameter.name) {
+            alert("Error: Invalid parameter data.");
+            return;
+        }
+
+        let parameterList = $('#parameterList');
+        parameterList.empty();
+
+        let listItem;
+
+        if (parameter.parameter_type === "ShopFloor") {
+            listItem = `
+            <div class="mt-1">
+                <div class="col-sm-12 p-2 widthFull">
+                    <table class="table table-bordered backgroundWhite" >
+                        <thead>
+                            <tr>
+                                <th>No</th><th>Parameter</th><th>Min</th><th>Max</th><th>M.of.Inspection</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>${parameter.TearDropNo}</td>
+                                <td>${parameter.name}</td>
+                                <td>${parameter.lcl}</td>
+                                <td>${parameter.ucl}</td>
+                                <td>${parameter.methodInspection}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <input class="form-control mt-1" type="text" id="${parameter.id}_actual_val" />
+
+                <span hidden id="${parameter.id}_status">Status: </span>
+                <div class="mt-4 row mb-5 justify-content-center">
+                    <button id="ShowButton" class="btn btn-primary btn-lg">Submit Values</button>
+                </div>
+            </div>`;
+        } else if (parameter.parameter_type === "Visual") {
+            listItem = `
+            <div class="mt-5">
+                <div class="card p-2">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>No</th><th>Parameter</th><th>M.of.Inspection</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>${parameter.TearDropNo}</td>
+                                <td>${parameter.name}</td>
+                                <td>${parameter.methodInspection}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-5 row justify-content-center">
+                    <button class="btn btn-success" id="okButton">OK</button>
+                    <button class="btn btn-danger ml-5" id="notOkButton">Not OK</button>
+                </div>
+            </div>`;
+        } else {
+            console.error("Invalid parameter type.");
+            alert("Error: Invalid parameter type.");
+            return;
+        }
+
+        parameterList.append(listItem);
+        currentParameterId = parameter.id;
+
+        if (parameter.parameter_type === "ShopFloor") {
+            const inputElement = document.getElementById(`${parameter.id}_actual_val`);
+            if (inputElement) {
+                inputElement.addEventListener('focus', () => {
+                    onFocusAjaxCall(parameter.id, parameter.ucl, parameter.lcl);
+                });
+                inputElement.addEventListener('input', () => {
+                    validateInput(inputElement, parameter.ucl, parameter.lcl);
+                });
+                inputElement.addEventListener('keypress', (event) => {
+                    if (!allowOnlyNumbersAndDot(event)) {
+                        event.preventDefault();
+                    }
+                });
+                inputElement.focus();
+            }
+
+            const submitButton = document.getElementById('ShowButton');
+            if (submitButton) {
+                submitButton.addEventListener('click', () => {
+                    submitActualValues('input');
+                });
+            }
+        } else if (parameter.parameter_type === "Visual") {
+            const okBtn = document.getElementById('okButton');
+            const notOkBtn = document.getElementById('notOkButton');
+            if (okBtn) okBtn.addEventListener('click', () => submitActualValues('OK'));
+            if (notOkBtn) notOkBtn.addEventListener('click', () => submitActualValues('NOT OK'));
+        }
+    }
+
+    function displayParameter2(parameter) {
+        if (!parameter || !parameter.name) {
+            alert("Error: Invalid parameter data.");
+            return;
+        }
+
+        let parameterList = $('#parameterList');
+        parameterList.empty();
+
+        let listItem;
+
+        if (parameter.parameter_type === "ShopFloor") {
+            listItem = `
+        <div class="mt-1">
+            <div class="col-sm-12 p-2 widthFull">
+                <table class="table table-bordered backgroundWhite">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Parameter</th>
+                            <th>Min</th>
+                            <th>Max</th>
+                            <th>M.of.Inspection</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>${parameter.TearDropNo}</td>
+                            <td>${parameter.name}</td>
+                            <td>${parameter.lcl}</td>
+                            <td>${parameter.ucl}</td>
+                            <td>${parameter.methodInspection}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <input class="form-control mt-1" type="text" id="${parameter.id}_actual_val" />
+            <span hidden id="${parameter.id}_status">Status: </span>
+            <div class="mt-4 row mb-5 justify-content-center">
+                <button id="ShowButton" class="btn btn-primary btn-lg">Submit Values</button>
+            </div>
+        </div>`;
+        } else if (parameter.parameter_type === "Visual") {
+            listItem = `
+        <div class="mt-5">
+            <div class="card p-2">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Parameter</th>
+                            <th>M.of.Inspection</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>${parameter.TearDropNo}</td>
+                            <td>${parameter.name}</td>
+                            <td>${parameter.methodInspection}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-5 row justify-content-center">
+                <button id="okButton" class="btn btn-success">OK</button>
+                <button id="notOkButton" class="btn btn-danger ml-5">Not OK</button>
+            </div>
+        </div>`;
+        } else {
+            console.error("Invalid parameter type.");
+            alert("Error: Invalid parameter type.");
+            return;
+        }
+
+        parameterList.append(listItem);
+        currentParameterId = parameter.id;
+
+        // Attach events
+
+        if (parameter.parameter_type === "ShopFloor") {
+            const inputElem = document.getElementById(`${parameter.id}_actual_val`);
+            inputElem.focus();
+
+            inputElem.addEventListener('focus', function () {
+                onFocusAjaxCall(parameter.id, parameter.ucl, parameter.lcl);
+            });
+
+            inputElem.addEventListener('input', function () {
+                validateInput(this, parameter.ucl, parameter.lcl);
+            });
+
+            inputElem.addEventListener('keypress', function (e) {
+                if (!allowOnlyNumbersAndDot(e)) {
+                    e.preventDefault();
+                }
+            });
+
+            document.getElementById('ShowButton').addEventListener('click', function () {
+                submitActualValues('input');
+            });
+        } else if (parameter.parameter_type === "Visual") {
+            document.getElementById('okButton').addEventListener('click', function () {
+                submitActualValues('OK');
+            });
+            document.getElementById('notOkButton').addEventListener('click', function () {
+                submitActualValues('NOT OK');
+            });
+        }
+    }
+
+
+    function onFocusAjaxCall(parameterId, ucl, lcl) {
+        $.ajax({
+            url: '/Rs232_response/',
+            type: 'GET',
+            data: {
+                parameter_id: parameterId,
+                user_ip: '{{ user_ip  }}'
+            },
+            success: function (response) {
+                if (response.data) {
+                    const inputElement = document.getElementById(`${parameterId}_actual_val`);
+                    inputElement.value = response.data; // Update the value
+                    validateInput(inputElement, ucl, lcl); // Manually trigger validation
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("AJAX request failed:", error);
+            }
+        });
+    }
+
+    setInterval(() => {
+        $('#parameterList input[type="text"]').each(function () {
+            const parameterId = $(this).attr('id').split('_')[ 0 ];
+            onFocusAjaxCall(parameterId);
+        });
+    }, 10000);
+
+    function validateInput(inputElement, ucl, lcl) {
+        const value = parseFloat(inputElement.value);
+        const statusSpan = $(inputElement).siblings('span');
+
+        if (isNaN(value)) {
+            inputElement.style.backgroundColor = "";
+            inputElement.style.color = "";
+            inputElement.style.fontWeight = "normal";
+            statusSpan.text("Status: ");
+            return;
+        }
+
+        if (value > ucl || value < lcl) {
+            inputElement.style.backgroundColor = "#E97451";
+            inputElement.style.color = "Black";
+            inputElement.style.fontWeight = "bold";
+            statusSpan.text("Status: Not OK");
+            statusSpan.data("status", "NOT OK");
+        } else {
+            inputElement.style.backgroundColor = "#AFE1AF";
+            inputElement.style.color = "Black";
+            inputElement.style.fontWeight = "bold";
+            statusSpan.text("Status: OK");
+            statusSpan.data("status", "OK");
+        }
+    }
+
+
+
+    function allowOnlyNumbersAndDot(event) {
+        const char = String.fromCharCode(event.which);
+        const input = event.target.value;
+
+        if (!/^[0-9.]$/.test(char)) {
+            return false;
+        }
+
+        if (char === '.' && input.includes('.')) {
+            return false;
+        }
+
+        return true;
+    }
+
+
+    function submitActualValues(type) {
+
+        let actualVal = "";
+        let inputElement = ''
+        let status = null;
+        let actualStatus = null;
+        let frequency = null;
+        let machineNoValue = null;
+        var InspectionTypes = Types[ "cardValue" ]
+
+
+        if (type === 'input') {
+            const inputElement = $(`#${currentParameterId}_actual_val`);
+            if (!inputElement.length) {
+                console.error(`Element with ID '${currentParameterId}_actual_val' not found.`);
+                return;
+            }
+
+            actualVal = inputElement.val()?.trim(); // Get the value and trim whitespace
+
+            if (!actualVal) {
+                alert("The input value cannot be empty. Please enter a valid number.");
+                return; // Stop submission
+            }
+
+            status = $(`#${currentParameterId}_status`).data("status") || "not_ok";
+        } else {
+            actualStatus = type;
+        }
+
+        const frequencyInput = $('#input-frequency');
+        if (frequencyInput.length) {
+            frequency = frequencyInput.val();
+        }
+
+
+
+        $.ajax({
+            type: 'POST',
+            url: '{% url "update_actual_values" work_order_id=work_order_id %}',
+            data: {
+                'parameters_data': JSON.stringify([ {
+                    "parameter_id": currentParameterId,
+                    "actual_val": actualVal,
+                    "actualStatus": actualStatus,
+                    "status": status,
+                    "frequency": frequency,
+                    "machineNumber": Types[ "machineValue" ],
+                    "buttonType": Types[ "buttonValue" ],
+                    "InspectionType": Types[ "cardValue" ],
+                    "foaValue": Types[ "foaValue" ],
+                    "employee_code": "{{ employee_code }}"
+                } ]),
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function (data) {
+                if (data.success) {
+
+
+                    if (Types[ "cardValue" ] !== "Foa Process") {
+                        loadNextParameter();
+                    } else {
+                        loadNextParameterForFOA();
+                    }
+                } else {
+                    alert(data.message);
+                }
+            },
+            error: function () {
+                alert("Error updating parameter values.");
+            }
+        });
+    }
+
+
+    function loadNextParameter() {
+        $.ajax({
+            type: 'POST',
+            url: '{% url "get_next_parameter" work_order_id=work_order_id %}',
+            data: {
+                'parameter_id': currentParameterId,
+                'workorder_id': "{{ work_order_id}}",
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function (data) {
+                if (data.message == "redirect") {
+                    var $form = $('<form>').attr({
+                        method: 'POST',
+                        action: "{% url 'qrworkorder' %}",
+                    }).css('display', 'none');
+                    $form.append($('<input>').attr({
+                        type: 'hidden',
+                        name: 'csrfmiddlewaretoken',
+                        value: '{{csrf_token}}'
+                    }));
+                    $('body').append($form);
+                    $form.submit();
+                } else if (data.success) {
+
+                    if (data.parameter.remaining_frequencies) {
+                        if (selectedCard === "shiftChangeModeCard" || selectedCard === "abnormalityModeCard") {
+                            var frequencies = data.parameter.remaining_frequencies;
+
+                            $("#inputRow").remove();
+
+                            var inputHTML = `
+                                <div class="row" id="inputRow">
+                                    <div class="col-md-12">
+                                        <label class="font-weight-bold" for="input-frequency">Select Frequency for :</label>
+                                        <select class="form-control" required id="input-frequency">
+                                            ${frequencies.map(frequency => `<option value="${frequency}">${frequency}</option>`).join('')}
+                                        </select>
+                                    </div>
+                                </div>
+                            `;
+                            $("#parameterList").before(inputHTML);
+
+                            // Reinitialize SlimSelect for the updated dropdown
+                            new SlimSelect({
+                                select: '#input-frequency',
+                                placeholder: 'Select a frequency',
+                            });
+                        }
+
+                        // Always display the parameters regardless of the card
+                        displayParameter(data.parameter);
+                    }
+
+                    displayParameter(data.parameter);
+                } else {
+                    alert(data.message);
+                }
+            },
+            error: function () {
+                alert("Error loading next parameter.");
+            }
+        });
+    }
+
+
+
+    function loadNextParameterForFOA() {
+        $.ajax({
+            type: 'POST',
+            url: '{% url "foaNext" work_order_id=work_order_id %}',
+            data: {
+                'parameter_id': currentParameterId,
+                'workorder_id': "{{ work_order_id}}",
+                'foa_mode': Types[ "foaValue" ],
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function (data) {
+                if (data.message == "redirect") {
+                    var $form = $('<form>').attr({
+                        method: 'POST',
+                        action: "{% url 'qrworkorder' %}",
+                    }).css('display', 'none');
+                    $form.append($('<input>').attr({
+                        type: 'hidden',
+                        name: 'csrfmiddlewaretoken',
+                        value: '{{csrf_token}}'
+                    }));
+                    $('body').append($form);
+                    $form.submit();
+                } else if (data.success) {
+                    displayParameter(data.parameter);
+                } else {
+                    alert(data.message);
+                }
+            },
+            error: function () {
+                alert("Error loading next parameter.");
+            }
+        });
+    }
+
+
+</script>
+
+
+<!-- {% include 'Operator/InProcess/includes/displayParameter.html' %}
+
+{% include 'Operator/InProcess/includes/functions.html' %}
+
+{% include 'Operator/InProcess/includes/submission.html' %} -->
+
+<!-- {% include 'Operator/InProcess/includes/loadnextParameter.html' %} -->
+
+
+
+
+{% endblock body %}

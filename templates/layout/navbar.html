@@ -1,0 +1,227 @@
+{% load static %}
+
+
+
+
+
+
+{% load custom_filters %}
+<ul class="navbar-nav sidebar sidebar-light accordion gap10" id="accordionSidebar">
+    <div class="sidebar-brand d-flex align-items-center justify-content-center">
+        <div class="sidebar-brand-icon">
+            <img class="LgbLogo1" src="{% static 'External_files/images/lgbnewlogo.png' %}">
+        </div>
+
+    </div>
+    <!-- <hr class="sidebar-divider my-0"> -->
+
+    {% if request.user.is_authenticated %}
+
+    <li class="nav-item active p-2">
+        <a class="nav-link {% if name == 'ProjectList' %} under {% endif %}" href="{% url 'ProjectList' %}">
+            {% if name == 'ProjectList' %}
+            <img src="{% static 'assets/img/activeprojects.png' %}" class="navWidth">
+            {% else %}
+            <img src="{% static 'assets/img/projects.gif' %}" class="ColourChange navWidth">
+            {% endif %}
+            <span class="ml-2 {% if name == 'ProjectList' %} TextUnder {% endif %}">PROJECT LIST</span>
+        </a>
+    </li>
+
+    {% endif %}
+
+
+    <li class="nav-item p-2">
+        {% with active_names="operator,UpdateWorkOrder,fiscanqr,FiUpdateWorkOrder" %}
+
+        <a class="nav-link collapsed {% if name|default:''|is_active:active_names %}under{% endif %}" href="#" data-toggle="collapse" data-target="#collapseBootstrap3" aria-expanded="{% if name|default:''|is_active:active_names %}true{% else %}false{% endif %}" aria-controls="collapseBootstrap3">
+
+
+            <img src="{% static 'assets/img/presentation.gif' %}" class="navWidth">
+
+
+            <span class="ml-2 font-weight-bold {% if name|is_active:active_names %}TextUnder{% endif %}">OPERATOR</span>
+        </a>
+
+        <div id="collapseBootstrap3" class="collapse m-1 {% if name|is_active:active_names %}show{% endif %} mt-3" aria-labelledby="headingBootstrap" data-parent="#accordionSidebar">
+            <div class="bg-white py-2 collapse-inner rounded">
+
+                <a class="collapse-item mt-2 {% if name == 'operator' %}active{% endif %}" href="{% url 'qrworkorder' %}">
+                    <i class="fas fa-box mr-2"></i><span class="font-weight-bold ml-2">IN PROCESS</span>
+                </a>
+
+                <a class="collapse-item mt-2 {% if name == 'fiscanqr' %}active{% endif %}" href="{% url 'fiscanqr' %}">
+                    <i class="fas fa-box mr-2"></i><span class="font-weight-bold ml-2">FINAL INSPECTION</span>
+                </a>
+                <a class="collapse-item mt-2 {% if name == 'multigauge_scan_qr' %}active{% endif %}" href="{% url 'multigauge_scan_qr' %}">
+                    <i class="fas fa-box mr-2"></i><span class="font-weight-bold ml-2">MULTIGAUGE</span>
+                </a>
+                <a class="collapse-item mt-2 {% if name == 'camera_inspection' %}active{% endif %}" href="{% url 'camera_inspection' %}">
+                    <i class="fas fa-box mr-2"></i><span class="font-weight-bold ml-2">CAMERA INSPECTION</span>
+                </a>
+
+            </div>
+        </div>
+        {% endwith %}
+    </li>
+
+
+    {% if request.user.is_authenticated %}
+
+
+    {% if selected_project_id %}
+
+
+
+
+
+    <li class="nav-item active p-2">
+        <a class="nav-link {% if name == 'partnoList'  or name == 'workOrderListQr' or name == 'PrintQr' or name == 'PartDuplicate' or name == 'UpdateControlPlan' %} under {% endif %}" href="{% url 'listpart' %}">
+            {% if name == 'partnoList' %}
+            <img src="{% static 'assets/img/activepartlist.png' %}" class="navWidth">
+            {% else %}
+            <img src="{% static 'assets/img/task.gif' %}" class="ColourChange navWidth">
+            {% endif %}
+            <span class="ml-2 {% if name == 'partnoList'  or name == 'workOrderListQr' or name == 'PrintQr' or name == 'PartDuplicate' or name == 'UpdateControlPlan' %} TextUnder {% endif %}">PART LIST</span>
+        </a>
+    </li>
+
+    {% endif %}
+
+
+    <li class="nav-item p-2">
+        {% get_active_names as active_names %}
+
+        <a class="nav-link collapsed {% if name|is_active:active_names|join:' ,' %}under{% endif %}" href="#" data-toggle="collapse" data-target="#collapseBootstrap" aria-expanded="{% if name|default:''|is_active:active_names %}true{% else %}false{% endif %}" aria-controls="collapseBootstrap">
+
+            {% if name|default:''|is_active:active_names %}
+            <img src="{% static 'assets/img/activereport.png' %}" class="navWidth">
+            {% else %}
+            <img src="{% static 'assets/img/report.gif' %}" class="ColourChange navWidth">
+            {% endif %}
+
+            <span class="ml-2 font-weight-bold {% if name|is_active:active_names %}TextUnder{% endif %}">REPORT</span>
+        </a>
+
+        <div id="collapseBootstrap" class="collapse m-1 {% if name|is_active:active_names %}show{% endif %} mt-3" aria-labelledby="headingBootstrap" data-parent="#accordionSidebar">
+            <div class="bg-white py-2 collapse-inner rounded">
+                <a class="collapse-item mt-2 {% if name == 'PartWise - Operation,Parameters' or name == 'PartWise - OperationList' or name == 'PartWise - OperationDetail' or name == 'PartWise - ParametersList'  or name == 'PartWise - ParametersDetail' %}active{% endif %}" href="{% url 'ReportForParts' %}">
+                    <i class="fas fa-list mr-2"></i><span class="font-weight-bold">PART NO WISE</span>
+                </a>
+                <a class="collapse-item mt-2 {% if name == 'filter_part' or name == 'WorkOrder-List' or name == 'Workorder-Report' %}active{% endif %}" href="{% url 'filter_part' %}">
+                    <i class="fas fa-box mr-2"></i> <span class="font-weight-bold">WORK ORDER</span>
+                </a>
+                <!-- <a class="collapse-item mt-2 {% if name == 'list_unique_parameters' or name == 'Operation-Report' %}active{% endif %}" href="{% url 'list_unique_parameters' %}">
+                    <i class="fas fa-cogs mr-2"></i> <span class="font-weight-bold">OPERATION</span>
+                </a> -->
+                <a class="collapse-item mt-2 {% if name == 'ReportForSpc' or name == 'ProductionReportSpc' or name == 'SPC-List' or name == 'SPC-Report' or name == 'SafetyParam' %}active{% endif %}" href="{% url 'ReportForSpc' %}">
+                    <i class="fas fa-chart-line mr-2"></i> <span class="font-weight-bold">CONTROL CHART</span>
+                </a>
+
+                <a class="collapse-item mt-2 {% if name == 'pdrlist' or name == 'layoutReport' or name == 'pdrReport' or name == '100Report' %}active{% endif %}" href="{% url 'pdrlist' %}">
+                    <i class="fas fa-file mr-2"></i> <span class="font-weight-bold">FI REPORT</span>
+                </a>
+
+
+
+                <a class="collapse-item mt-2 {% if name == 'foaPart' or name == 'FoaProcess' or name == 'foaPcList' or name == 'foaPcReport' or name == 'foa24List' or name == 'foa24Report' or name == 'foaMbList' or name == 'foaMbReport' or name == 'foa4mList' or name == 'foa4mReport' %} active{% endif %}" href="{% url 'foaPart' %}">
+                    <i class="fas fa-list mr-2"></i> <span class="font-weight-bold">FOA REPORT</span>
+                </a>
+
+            </div>
+        </div>
+    </li>
+
+
+
+
+    <li class="nav-item active p-2">
+        <a class="nav-link {% if name == 'invoiceList' or name == 'RmList' or name == 'batchList'  or name == 'forgeSet'  or name == 'RmSet' %} under {% endif %}" href="{% url 'invoiceList' %}">
+            {% if name == 'inspectionPlan' %}
+            <img src="{% static 'assets/img/batch.gif' %}" class="navWidth">
+            {% else %}
+            <img src="{% static 'assets/img/batch.gif' %}" class="ColourChange navWidth">
+            {% endif %}
+            <span class="ml-2 {% if name == 'invoiceList' or name == 'RmList' or name == 'batchList'  or name == 'forgeSet'  or name == 'RmSet'  %} TextUnder {% endif %}">INWARD INSPECTION</span>
+        </a>
+    </li>
+
+
+
+
+
+
+
+
+    <li class="nav-item active p-2">
+        <a class="nav-link {% if name == 'inspectionPlan' or name == 'approvalOrderList' or name == 'approvalOrder' %} under {% endif %}" href="{% url 'inspectionPanel' %}">
+            {% if name == 'inspectionPlan' %}
+            <img src="{% static 'assets/img/activeinspection.png' %}" class="navWidth">
+            {% else %}
+            <img src="{% static 'assets/img/inspection.gif' %}" class="ColourChange navWidth">
+            {% endif %}
+            <span class="ml-2 {% if name == 'inspectionPlan' or name == 'approvalOrderList' or name == 'approvalOrder' %} TextUnder {% endif %}">INSPECTION PANEL</span>
+        </a>
+    </li>
+
+
+
+
+
+
+
+
+
+
+    <li class="nav-item p-2">
+        {% with active_names="QrcodePage,folder,create_user,devicelist,fileConfig" %}
+
+        <a class="nav-link collapsed {% if name|default:''|is_active:active_names %}under{% endif %}" href="#" data-toggle="collapse" data-target="#collapseBootstrap1" aria-expanded="{% if name|default:''|is_active:active_names %}true{% else %}false{% endif %}" aria-controls="collapseBootstrap1">
+
+            <img src="{% static 'assets/img/gear.gif' %}" class="navWidth">
+
+
+            <span class="ml-2 font-weight-bold {% if name|is_active:active_names %}TextUnder{% endif %}">SETTINGS</span>
+        </a>
+
+        <div id="collapseBootstrap1" class="collapse m-1 {% if name|is_active:active_names %}show{% endif %} mt-3" aria-labelledby="headingBootstrap" data-parent="#accordionSidebar">
+            <div class="bg-white py-2 collapse-inner rounded">
+
+
+                <a class="collapse-item mt-2 {% if name == 'folder' %}active{% endif %}" href="{% url 'cfolder' %}">
+                    <i class="fas fa-folder mr-2"></i><span class="font-weight-bold">FOLDER LOGS</span>
+                </a>
+
+
+
+                <a class="collapse-item mt-2 {% if name == 'QrcodePage' %}active{% endif %}" href="{% url 'QrcodePage' %}">
+                    <i class="fas fa-qrcode  mr-2"></i><span class="font-weight-bold">EMPLOYEE QRCODE</span>
+                </a>
+
+
+                <a class="collapse-item mt-2 {% if name == 'create_user' %}active{% endif %}" href="{% url 'create_user' %}">
+                    <i class="fas fa-user  mr-2"></i><span class="font-weight-bold">ROLE MANAGEMENT</span>
+                </a>
+
+                <a class="collapse-item mt-2 {% if name == 'pcd_upload' %}active{% endif %}" href="{% url 'pcd_upload' %}">
+                    <i class="fas fa-upload  mr-2"></i><span class="font-weight-bold">PCD UPLOAD</span>
+                </a>
+
+                <a class="collapse-item mt-2 {% if name == 'devicelist' %}active{% endif %}" href="{% url 'devicelist' %}">
+                    <i class="fas fa-server  mr-2"></i><span class="font-weight-bold">DEVICE LIST</span>
+                </a>
+
+                <a class="collapse-item mt-2 {% if name == 'fileConfig' %}active{% endif %}" href="{% url 'fileConfig' %}">
+                    <i class="fas fa-network-wired  mr-2"></i><span class="font-weight-bold">FILE TRANSFER</span>
+                </a>
+
+
+            </div>
+        </div>
+        {% endwith %}
+    </li>
+
+
+    {% endif %}
+
+</ul>

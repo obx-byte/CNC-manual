@@ -1,0 +1,240 @@
+"""Views related to user authentication in the Accounts app."""
+
+import traceback
+import requests
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import login, logout
+from django.contrib.auth import get_user_model
+from django.shortcuts import render, redirect
+from django.utils import timezone
+
+from Shopfloor.utils.createLog import CreateLog
+
+from .models import Employee, Role
+from .functions.masterCreation import (
+    create_plant,
+    create_section,
+    create_grade,
+    create_department,
+    create_designation,
+    create_division,
+)
+
+User = get_user_model()
+
+
+# pylint: disable=R0801
+
+
+def AuthSignIn(request):
+    """Handles user sign-in authentication."""
+    if request.user.is_authenticated:
+        return redirect(request.GET.get("next", "/ProjectList"))
+    employee_code = False
+    dj_user = False
+    qmsUser = False
+    if request.method == "POST":
+        try:
+            employee_code = request.POST["username"]
+            password = request.POST["password"]
+
+            loginApi = settings.LOGINAPI
+            response = requests.post(
+                loginApi, json={"apitype": "accesstoken"}, timeout=10
+            )
+            if response.status_code != 200:
+                messages.error(request, "AMS Api Failed")
+                CreateLog(request, 1, f"AMS Api failed for {employee_code}")
+                return render(request, "auth_signin.html")
+            api_data = response.json()
+            token = api_data["token"]
+            auth_json = {
+                "apitype": "login",
+                "username": employee_code,
+                "password": password,
+                "token": token,
+            }
+            auth_status = requests.post(loginApi, json=auth_json, timeout=10).json()
+            if auth_status["result"]:
+
+                user_data = {
+                    "employeename": auth_status["employeename"],
+                    "gender": auth_status["gender"],
+                    "employee_doj": auth_status["employee_doj"],
+                    "employee_dob": auth_status["employee_dob"],
+                    "approver_id": auth_status["approver_id"],
+                    "departmentcode": auth_status["departmentcode"],
+                    "departmentname": auth_status["departmentname"],
+                    "designationcode": auth_status["designationcode"],
+                    "designationname": auth_status["designationname"],
+                    "locationcode": auth_status["locationcode"],
+                    "locationname": auth_status["locationname"],
+                    "division_code": auth_status["division_code"],
+                    "division_name": auth_status["division_name"],
+                    "grade_code": auth_status["grade_code"],
+                    "grade_name": auth_status["grade_name"],
+                    "section_code": auth_status["section_code"],
+                    "section_name": auth_status["section_name"],
+                    "mobile": auth_status["mobile"],
+                    "email_id": auth_status["email_id"],
+                }
+                plant = (
+                    create_plant(user_data["locationcode"], user_data["locationname"])
+                    if user_data["locationcode"]
+                    else None
+                )
+                department = (
+                    create_department(
+                        user_data["departmentcode"],
+                        user_data["departmentname"],
+                    )
+                    if user_data["departmentcode"]
+                    else None
+                )
+                division = (
+                    create_division(
+                        user_data["division_code"], user_data["division_name"]
+                    )
+                    if user_data["division_code"]
+                    else None
+                )
+                designation = (
+                    create_designation(
+                        user_data["designationcode"],
+                        user_data["designationname"],
+                    )
+                    if user_data["designationcode"]
+                    else None
+                )
+                grade = (
+                    create_grade(user_data["grade_code"], user_data["grade_name"])
+                    if user_data["grade_code"]
+                    else None
+                )
+                section = (
+                    create_section(user_data["section_code"], user_data["section_name"])
+                    if user_data["section_code"]
+                    else None
+                )
+                if User.objects.filter(username=employee_code).exists():
+
+                    user = User.objects.get(username=employee_code)
+                    login(request, user)
+
+                    if user:
+                        dj_user_det = User.objects.get(username=employee_code)
+                        qmsUser = Employee.objects.get(employee_code=dj_user_det)
+                        fields_to_update = {
+                            "plant": plant,
+                            "department": department,
+                            "division": division,
+                            "designation": designation,
+                            "grade": grade,
+                            "section": section,
+                            "employee_name": user_data["employeename"],
+                            "gender": user_data["gender"],
+                            "doj": (
+                                timezone.datetime.strptime(
+                                    user_data["employee_doj"], "%Y-%m-%d"
+                                )
+                                if user_data["employee_doj"]
+                                else None
+                            ),
+                            "dob": timezone.datetime.strptime(
+                                user_data["employee_dob"], "%Y-%m-%d"
+                            ),
+                        }
+                        for field, value in fields_to_update.items():
+                            if getattr(qmsUser, field) != value:
+                                setattr(qmsUser, field, value)
+                        qmsUser.save()
+                        login(request, user)
+                        CreateLog(request, 0, "Logged On")
+                        RESPONSE = redirect(request.GET.get("next", "ProjectList"))
+                        RESPONSE.set_cookie(
+                            "prev_qmsUser",
+                            employee_code,
+                            max_age=60 * 60 * 60,
+                        )
+                        return RESPONSE
+
+                    CreateLog(
+                        request,
+                        2,
+                        "Invalid Django username or password",
+                    )
+                    messages.error(request, "Invalid username or password")
+                else:
+                    dj_user = User.objects.create(
+                        username=employee_code,
+                        first_name=user_data["employeename"],
+                    )
+                    dj_user.set_unusable_password()
+                    dj_user.save()
+                    qmsUser = Employee.objects.create(
+                        employee_code=dj_user,
+                        employee_name=user_data["employeename"],
+                        role=Role.objects.get(role_id="1"),
+                        plant=plant,
+                        department=department,
+                        division=division,
+                        designation=designation,
+                        grade=grade,
+                        section=section,
+                        gender=(user_data["gender"] if user_data["gender"] else None),
+                        mobile=(user_data["mobile"] if user_data["mobile"] else None),
+                        email=(
+                            str(user_data["email_id"]).lower()
+                            if user_data["email_id"]
+                            else None
+                        ),
+                        dob=(
+                            timezone.datetime.strptime(
+                                user_data["employee_dob"], "%Y-%m-%d"
+                            )
+                            if user_data["employee_dob"]
+                            else None
+                        ),
+                        doj=(
+                            timezone.datetime.strptime(
+                                user_data["employee_doj"], "%Y-%m-%d"
+                            )
+                            if user_data["employee_doj"]
+                            else None
+                        ),
+                    )
+
+                    login(request, dj_user)
+                    CreateLog(request, 0, "Logged On")
+                    RESPONSE = redirect(request.GET.get("next", "/ProjectList"))
+                    RESPONSE.set_cookie(
+                        "prev_qmsUser", employee_code, max_age=60 * 60 * 60
+                    )
+                    return RESPONSE
+
+            elif auth_status["message"] == "Access Denied":
+                messages.error(request, "Too Many Attempts. Try Again Later")
+            else:
+                messages.error(request, "Invalid username or password")
+        except:
+
+            CreateLog(request, 2, traceback.format_exc())
+            messages.error(request, "Something Went Wrong")
+    return render(
+        request,
+        "Auth/signin.html",
+        {
+            "employee_code": (
+                employee_code if employee_code else request.COOKIES.get("prev_qmsUser")
+            ),
+        },
+    )
+
+
+def SignOut(request):
+    """Logs out the user and redirects to the sign-in page."""
+    CreateLog(request, 0, "Logged Off")
+    logout(request)
+    return redirect("signin")

@@ -1,0 +1,60 @@
+{% extends 'layout.html' %}
+
+{% load static %}
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/Report/WoList.css' %}">
+
+<link rel="stylesheet" href="{% static 'internal/css/Report/table.css' %}">
+
+
+
+<div class="col-lg-12 p-4">
+    <div class="card mb-4">
+        <div class="card-header py-3 d-flex flex-row  justify-content-center">
+            <h6 class="m-0 font-weight-bold text-primary">HUNDRED INSPECTION WORK ORDER LIST</h6>
+        </div>
+        <div class="table-responsive p-3">
+            <table class="table align-items-center table-flush table-hover" id="WorkOrderReport">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="text-center thSize">Work Order Number</th>
+                        <th class="text-center thSize">Batch No</th>
+                        <th class="text-center thSize">Quantity</th>
+                        <th class="text-center thSize">Actions</th>
+
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% if work_orders %}
+                    {% for work in work_orders %}
+                    <tr>
+                        <td class="text-center tdSize">{{ work.workOrderNumber }}</td>
+                        <td class="text-center tdSize">{{ work.batch_no.batch_no }}</td>
+                        <td class="text-center tdSize">{{ work.perWorkOrderQuantity }}</td>
+                        <td class="text-center tdSize"><a href="{% url 'inspection_report' work_order_id=work.id %}" class="button1">View Report</a></td>
+
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td class="text-center" colspan="1">No work orders found.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+<script src="{% static 'internal/js/report/inprocess/wolist.js' %}"></script>
+
+
+{% endblock body %}

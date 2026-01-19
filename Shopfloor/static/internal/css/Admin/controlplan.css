@@ -1,0 +1,170 @@
+.old {
+    height: auto !important;
+    min-height: 150px;
+    max-height: 300px;
+    overflow-y: auto;
+    width: 100%;
+}
+
+.tagify__tag {
+    font-size: 16px;
+    padding: 2px 4px;
+}
+
+.tagifyStyle {
+    height: 8vh;
+    overflow-y: auto;
+    width: 100%;
+}
+
+
+.custom-checkbox {
+    display: none;
+}
+
+.custom-checkbox-label {
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+    background-color: #ccc;
+    border-radius: 20px;
+    position: relative;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.custom-checkbox-label::after {
+    content: "";
+    width: 18px;
+    height: 18px;
+    background-color: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    transition: left 0.3s;
+}
+
+.custom-checkbox:checked+.custom-checkbox-label {
+    background-color: #668efc;
+}
+
+.custom-checkbox:checked+.custom-checkbox-label::after {
+    left: 21px;
+
+}
+
+.swal-title-sm {
+    font-size: 20px;
+    color: #6777ef;
+
+}
+
+.label-sm {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.delete-btn {
+    background-color: rgb(255, 68, 68);
+    color: #ffffff;
+}
+
+input[type=checkbox] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    position: relative;
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border: none;
+    outline: none;
+}
+
+input[type=checkbox]:before {
+    content: "";
+    display: block;
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    top: 0;
+    left: 0;
+    border: 2px solid #4a4ce9;
+    border-radius: 3px;
+    background-color: white;
+    box-sizing: border-box;
+}
+
+input[type=checkbox]:checked:after {
+    content: "";
+    display: block;
+    width: 8px;
+    height: 10px;
+    border: solid rgb(41, 72, 211);
+    border-width: 0 2px 2px 0;
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+    position: absolute;
+    top: 2px;
+    left: 6px;
+    box-sizing: border-box;
+}
+
+#GetSapData {
+    width: 31px;
+    height: 31px;
+    float: right;
+    cursor: pointer;
+}
+
+.BorderParameters {
+    border-top: 2px solid #2275e2;
+    padding-top: 10px;
+}
+
+
+
+.tagify__tag {
+    font-size: 12px;
+
+}
+
+.New {
+    height: 7.5vh;
+    overflow-y: auto;
+    width: 100%;
+}
+
+
+/* Space between tabs */
+.nav-pills .nav-item {
+    margin-right: 10px;
+}
+
+/* Button style */
+.nav-pills .nav-link {
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-weight: bold;
+    font-size: 12px;
+    transition: all 0.3s ease;
+    border: 1px solid #ccc;
+    color: #000;
+    background-color: #fff;
+}
+
+/* Active state */
+.nav-pills .nav-link.active {
+    background-color: #007bff;
+    color: #fff;
+    border-color: #007bff;
+}
+
+/* Hover effect */
+.nav-pills .nav-link:hover {
+    background-color: #f8f9fa;
+    border-color: #999;
+}

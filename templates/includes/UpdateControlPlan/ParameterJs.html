@@ -1,0 +1,414 @@
+{% include 'includes/UpdateControlPlan/FrquencyJs.html' %}
+
+
+<script nonce="{{csp_nonce}}">
+    let parameterCounter = 0;
+    document.addEventListener("DOMContentLoaded", function () {
+        // Attach listener to all AddParameterButtons
+        document.querySelectorAll(".AddParameterButton").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                const processId = this.getAttribute("data-process-id");
+                addParameter1(processId);
+            });
+        });
+    });
+
+    function addParameter1(processId) {
+        parameterCounter++;
+        const container = document.getElementById(`parameters-container-${processId}`);
+        const paramRowId = `${processId}-${parameterCounter}`;
+
+        const newRow = document.createElement('div');
+        newRow.className = 'row mb-2 process-control align-items-center';
+        newRow.id = `parameter-row-${paramRowId}`;
+        newRow.style.paddingTop = "10px";
+        newRow.style.marginTop = "10px";
+        newRow.style.borderTop = "2px solid #2275e2";
+
+        newRow.innerHTML = `
+        <div class="col-md-2">
+            <label class="form-label font-weight-bold">Tear Drop No:</label>
+            <input type="text" class="form-control" name="ExistingTearDropNo" placeholder="Enter Tear Drop No" id="teardrop-no-${paramRowId}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label font-weight-bold">Parameter Name:</label>
+            <input type="text" class="form-control" name="ExistingParameters" placeholder="Enter Parameter Name" id="parameter-name-${paramRowId}">
+        </div>
+        <div class="col-lg-3">
+            <label class="form-label font-weight-bold">Method of Inspection:</label>
+            <input type="text" class="form-control" name="ExistingInspection" placeholder="Enter Method of Inspection" id="method-inspection-${paramRowId}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label font-weight-bold">Inspection Type:</label>
+            <select class="form-control ExistingParameterType" data-param-id="${paramRowId}">
+                <option value="select">Select</option>
+                <option value="ShopFloor">ShopFloor</option>
+                <option value="Lab">Lab</option>
+                <option value="Visual">Visual</option>
+                <option value="Multigauge">Multigauge</option>
+            </select>
+        </div>
+        <div class="col-md-2 pl-0 mt-4">
+            <button class="btn btn-danger btn-sm RemoveDynamicParamBtn" data-param-id="${paramRowId}">
+                <i class="fas fa-trash-alt"><span class="ml-3">Remove Parameter</span></i>
+            </button>
+        </div>
+        <div class="col-md-12" id="toggleInspectionFields-${paramRowId}"></div>
+    `;
+
+        container.appendChild(newRow);
+
+        // Remove row
+        newRow.querySelector(".RemoveDynamicParamBtn").addEventListener("click", () => {
+            newRow.remove();
+        });
+
+        // Change select
+        newRow.querySelector(".ExistingParameterType").addEventListener("change", function () {
+            toggleInspectionFields(this, paramRowId);
+        });
+    }
+
+
+
+
+    function toggleInspectionFields(selectElement, uniqueId) {
+        const selectedValue = selectElement.value;
+        const toggleContainer = document.getElementById(`toggleInspectionFields-${uniqueId}`);
+        toggleContainer.innerHTML = '';
+
+        if (selectedValue === 'Lab' || selectedValue === 'ShopFloor') {
+            const labFields = document.createElement('div');
+            labFields.className = 'row mb-2 mt-3 lab-fields';
+
+            labFields.innerHTML = `
+            <div class="col-md-1">
+                <label class="form-label font-weight-bold">LSL :</label>
+                <input type="text" class="form-control" name="ExistingLcl" id="minInput-${uniqueId}" placeholder="Enter lsl">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label font-weight-bold">USL :</label>
+                <input type="text" class="form-control" name="ExistingUcl" id="maxInput-${uniqueId}" placeholder="Enter usl">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label font-weight-bold">Mean:</label>
+                <input type="text" class="form-control" name="ExistingMean" disabled id="meanInput-${uniqueId}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label font-weight-bold">Set Frequencies :</label>
+                <input type="text"  name="ExistingFrequencies[]" id="FrequencyInput-${uniqueId}" class="form-control">
+            </div>
+
+            <div class="col-md-1">
+                <label class="form-label font-weight-bold"> Submit :</label>
+                <input type="checkbox"  name="ExistingAutoSubmit[]" id="ExistingAutoSubmit-${uniqueId}" class="form-control">
+            </div>
+             <div class="col-md-1">
+                <label class="form-label font-weight-bold">QR ID :</label>
+                <input type="checkbox"  name="ExistingQrID[]" id="ExistingQrID-${uniqueId}" class="form-control">
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label font-weight-bold">Critical Parameter:</label>
+                <input type="checkbox" class="form-control" name="ExistingCritical" id="CriticalInput-${uniqueId}">
+            </div>
+            <div class="col-md-2" id="CriticalSelectContainer${uniqueId}" style="display: none;">
+                <label for="CriticalSelect" class="form-label mt-2 font-weight-bold">Critical Parameter Type:</label>
+                <select id="CriticalSelect${uniqueId}" name="ExistingCriticalType${uniqueId}[]" class="form-select form-control mt-2 ml-3">
+                    <option value="">Select an option</option>
+                    <option value="S">S</option>
+                    <option value="C">C</option>
+                    <option value="M">M</option>
+                    <option value="F">F</option>
+                </select>
+            </div>
+        `;
+
+            toggleContainer.appendChild(labFields);
+
+            // Attach logic after appending
+            document.getElementById(`minInput-${uniqueId}`).addEventListener("input", () => {
+                validateNumberInputEdit(event.target);
+                validateInputsAndCalculateMeanEdit(uniqueId);
+            });
+
+            document.getElementById(`maxInput-${uniqueId}`).addEventListener("input", () => {
+                validateNumberInputEdit(event.target);
+                validateInputsAndCalculateMeanEdit(uniqueId);
+            });
+
+
+
+            document.getElementById(`CriticalInput-${uniqueId}`).addEventListener("change", () => {
+                toggleCriticalDropdown(uniqueId);
+            });
+
+        } else if (selectedValue === 'Visual') {
+            const visualFields = document.createElement('div');
+            visualFields.className = 'row mb-2 mt-2 visual-fields';
+
+            visualFields.innerHTML = `
+            <div class="col-md-4">
+                <label class="form-label font-weight-bold">Manual Status:</label>
+                <input type="text" class="form-control" name="ExistingManualStatus" value="Not Ok" disabled placeholder="Enter Manual Status">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label font-weight-bold">Set Frequencies :</label>
+                <input type="text"  name="ExistingFrequencies[]" id="FrequencyInput-${uniqueId}" class="form-control">
+
+            </div>
+
+        `;
+
+            toggleContainer.appendChild(visualFields);
+
+            document.getElementById(`generateFrequency-${uniqueId}`).addEventListener("click", () => {
+                generateFrequencySeries2(uniqueId);
+            });
+        } else if (selectedValue === 'Multigauge') {
+            const multiFields = document.createElement('div');
+            multiFields.className = 'row mb-2 mt-2 multi-fields';
+
+            multiFields.innerHTML = `
+                <div class="col-md-4">
+                    <label class="form-label font-weight-bold">Selected Probe:</label>
+                    <input type="text" class="form-control" id="tagify-probes-${uniqueId}" name="ExistingProbes[]" placeholder="Enter probes">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label font-weight-bold">Specification :</label>
+                    <input type="text" name="ExistingSpecification[]" id="FrequencySpecification-${uniqueId}" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label font-weight-bold">Manual Ucl:</label>
+                    <input type="text"  name="ExistingManualUcl[]" id="ManualUcl-${uniqueId}" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label font-weight-bold">Manual lcl:</label>
+                    <input type="text"  name="ExistingManualLcl[]" id="ManualLcl-${uniqueId}" class="form-control">
+                </div>
+    `;
+
+            toggleContainer.appendChild(multiFields);
+
+            // --- Initialize Tagify for probes ---
+            setTimeout(() => {
+                const textarea = document.getElementById(`tagify-probes-${uniqueId}`);
+                if (!textarea) return;
+
+                const MAX = 10; // P1..P10
+
+                const tagify = new Tagify(textarea, {
+                    mode: "textarea",
+                    delimiters: ",|\n",
+                    trim: true,
+                    maxTags: MAX,
+                    enforceWhitelist: false,
+                    duplicates: false,
+                    placeholder: "Type P1, then P2, P3 in order...",
+                    transformTag(tagData) {
+                        tagData.value = String(tagData.value).toUpperCase();
+                    },
+                    validate(tagData) {
+                        const value = String(tagData.value).toUpperCase();
+                        const expected = `P${tagify.value.length + 1}`;
+                        return value === expected; // ✅ enforce order
+                    },
+                    dropdown: { enabled: 0 }, // 🚫 disable dropdown
+                });
+
+                // Start with P1 automatically
+                tagify.addTags([ "P1" ]);
+
+                // Prevent removing anything except the last tag
+                tagify.on("beforeRemoveTag", (e) => {
+                    const lastIndex = tagify.value.length - 1;
+                    if (e.detail.index !== lastIndex) {
+                        e.preventDefault();
+                    }
+                });
+            }, 0);
+        }
+
+    }
+
+    function toggleCriticalDropdown(uniqueId) {
+        // Get the checkbox and the container
+        const checkbox = document.getElementById(`CriticalInput-${uniqueId}`);
+        const selectContainer = document.getElementById(`CriticalSelectContainer${uniqueId}`);
+
+        // Toggle visibility based on checkbox state
+        if (checkbox.checked) {
+            selectContainer.style.display = "block"; // Show dropdown
+        } else {
+            selectContainer.style.display = "none"; // Hide dropdown
+            const select = document.getElementById(`CriticalSelect${uniqueId}`);
+            select.value = ""; // Clear the dropdown value
+        }
+    }
+
+
+
+    function deleteParameterRow(rowId) {
+        const row = document.getElementById(`parameter-row-${rowId}`);
+        if (row) {
+            row.remove();
+        }
+    }
+
+
+    function validateNumberInputEdit(input) {
+        let value = input.value.replace(/[^0-9.-]/g, '');
+        const parts = value.split('.');
+        if (parts.length > 2) {
+            value = parts[ 0 ] + '.' + parts.slice(1).join('');
+        }
+        if (value.indexOf('-') > 0) {
+            value = value.replace('-', '');
+        }
+        if (value.startsWith('-') && value.length > 1) {
+            value = '-' + value.replace(/-/g, '');
+        }
+
+        input.value = value;
+    }
+
+    function validateInputsAndCalculateMeanEdit(uniqueId) {
+        const uclInput = document.getElementById(`maxInput-${uniqueId}`);
+        const lclInput = document.getElementById(`minInput-${uniqueId}`);
+        const meanInput = document.getElementById(`meanInput-${uniqueId}`);
+
+        const ucl = parseFloat(uclInput.value);
+        const lcl = parseFloat(lclInput.value);
+
+        if (!isNaN(ucl) && !isNaN(lcl)) {
+            if (ucl < lcl) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'UCL should be greater than or equal to LCL.',
+                });
+
+                uclInput.value = '';
+                lclInput.value = '';
+                meanInput.value = '';
+            } else {
+                meanInput.value = ((ucl + lcl) / 2).toFixed(2);
+            }
+        } else {
+            meanInput.value = '';
+        }
+    }
+
+    document.getElementById("minInput2").addEventListener("change", function () {
+        validateNumberInputEdit2(this);
+        validateInputsAndCalculateMeanEdit2();
+    });
+
+    document.getElementById("maxInput2").addEventListener("change", function () {
+        validateNumberInputEdit2(this);
+        validateInputsAndCalculateMeanEdit2();
+    });
+
+
+
+    function validateNumberInputEdit1(input) {
+        let value = input.value.replace(/[^0-9.-]/g, '');
+
+
+        const parts = value.split('.');
+        if (parts.length > 2) {
+            value = parts[ 0 ] + '.' + parts.slice(1).join('');
+        }
+
+
+        if (value.indexOf('-') > 0) {
+            value = value.replace('-', '');
+        }
+        if (value.startsWith('-') && value.length > 1) {
+            value = '-' + value.replace(/-/g, '');
+        }
+
+        input.value = value;
+    }
+
+    function validateInputsAndCalculateMeanEdit1() {
+        const uclInput = document.getElementById('maxInput1');
+        const lclInput = document.getElementById('minInput1');
+        const meanInput = document.getElementById('meanInput1');
+        const ucl = parseFloat(uclInput.value);
+        const lcl = parseFloat(lclInput.value);
+
+        if (!isNaN(ucl) && !isNaN(lcl)) {
+            if (ucl < lcl) {
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'UCL should be greater than or equal to LCL.',
+                });
+                uclInput.value = '';
+                lclInput.value = '';
+                meanInput.value = '';
+            } else {
+
+                meanInput.value = ((ucl + lcl) / 2).toFixed(2);
+            }
+        } else {
+
+            meanInput.value = '';
+        }
+    }
+
+    function validateNumberInputEdit2(input) {
+        let value = input.value.replace(/[^0-9.-]/g, '');
+
+
+        const parts = value.split('.');
+        if (parts.length > 2) {
+            value = parts[ 0 ] + '.' + parts.slice(1).join('');
+        }
+
+
+        if (value.indexOf('-') > 0) {
+            value = value.replace('-', '');
+        }
+        if (value.startsWith('-') && value.length > 1) {
+            value = '-' + value.replace(/-/g, '');
+        }
+
+        input.value = value;
+    }
+
+    function validateInputsAndCalculateMeanEdit2() {
+        const uclInput = document.getElementById('maxInput2');
+        const lclInput = document.getElementById('minInput2');
+        const meanInput = document.getElementById('meanInput2');
+        const ucl = parseFloat(uclInput.value);
+        const lcl = parseFloat(lclInput.value);
+        if (!isNaN(ucl) && !isNaN(lcl)) {
+            if (ucl < lcl) {
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'UCL should be greater than or equal to LCL.',
+                });
+
+                uclInput.value = '';
+                lclInput.value = '';
+                meanInput.value = '';
+            } else {
+
+                meanInput.value = ((ucl + lcl) / 2).toFixed(2);
+            }
+        } else {
+            meanInput.value = '';
+        }
+    }
+
+    function validateInputFor(inputId) {
+        const input = document.getElementById(inputId);
+        input.value = input.value.replace(/[^0-9]/g, '');
+    }
+
+</script>

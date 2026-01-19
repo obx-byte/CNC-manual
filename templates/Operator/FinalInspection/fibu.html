@@ -1,0 +1,365 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+<style>
+    button.active {
+        background-color: #28a745 !important;
+        border-color: #28a745 !important;
+        color: white;
+    }
+</style>
+<script>
+    window.addEventListener("beforeunload", function (event) {
+        $.post('{% url "stop_process" %}', {
+            user_ip: "{{ user_ip }}",
+        });
+    });
+</script>
+
+
+
+
+<div class="row ml-5" id="ReportButtons">
+    <button class="btn btn-primary" id="normalReport">Normal</button>
+    <button class="btn btn-primary" style="margin-left: 90px;" id="hundredReport">100% Inspection</button>
+</div>
+
+<div class="row ml-5 " id="quantityRow" style="display: none;">
+    <div class="col-md-2">
+        <input type="text" style="width: 200px;" autofocus id="quantityInput" class="form-control" placeholder="Enter quantity" />
+    </div>
+</div>
+
+<div class="row ml-5 mt-3" id="CombinedOrIndivialButtons" style="display: none;">
+    <button class="btn btn-primary" id="Combined">Combined</button>
+    <button class="btn btn-primary" style="margin-left: 90px;" id="Individual">Individual</button>
+</div>
+
+
+
+
+<div class="row ml-5 mt-2" id="FiButtons" style="display: none;">
+    <button class="btn btn-primary" id="childPartButton" onclick="scanProcess()">Child Part</button>
+    <button class="btn btn-warning" style="margin-left: 90px;" id="assemblyButton" onclick="scanProcess()">Assembly</button>
+</div>
+
+<h5 id="currentPieceDisplay" class="text-primary mb-3">Current Piece: 1</h5>
+
+
+<div class="row p-3 ml-3">
+    <div class="col-md-5">
+        <div id="parameterList"></div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="{% static 'External_files/Plugins/slimSelect/slimselect.css' %}">
+<script src="{% static 'External_files/Plugins/slimSelect/slimselect.min.js' %}"></script>
+
+{% include 'Operator/FinalInspection/includes/SimpleJs.html' %}
+
+{% include 'Operator/FinalInspection/includes/NormalJs.html' %}
+
+
+<script>
+
+
+    let parameterList = [];
+    let currentParameterId = null;
+    var clickedButton;
+    const ReportProgression = {
+        "selectedReport": '',
+        "CombinedOrIndividual": '',
+        "selectedProcessType": ''
+    }
+    let Report = ""
+    let inspectionId = ""
+
+
+    let currentPiece = 1;
+    let totalQuantity = parseInt(document.getElementById("quantityInput").value);
+    let currentParameterIndex = 0;
+
+
+    $(document).ready(function () {
+        $("#normalReport").click(function () {
+            ReportProgression["selectedReport"] = "Normal";
+            $("#ReportButtons").hide();
+            $("#HideMainRow").hide();
+            $("#quantityRow").hide();
+            $("#FiButtons").show();
+            $("#CombinedOrIndivialButtons").hide();
+            $("#quantityInput").val("");
+
+            $("#Combined").removeClass("active");
+            $("#Individual").removeClass("active");
+        });
+
+        $("#hundredReport").click(function () {
+            ReportProgression["selectedReport"] = "100% Inspection";
+            $("#HideMainRow").hide();
+            $("#ReportButtons").hide();
+            $("#quantityRow").show();
+            $("#CombinedOrIndivialButtons").show();
+
+            $("#Combined").removeClass("active");
+            $("#Individual").removeClass("active");
+        });
+
+        $("#Combined").click(function () {
+            ReportProgression["CombinedOrIndividual"] = "Combined";
+            $("#Combined").hide();
+            $("#Individual").hide();
+            $("#FiButtons").show();
+            $("#quantityRow").hide();
+        });
+
+        $("#Individual").click(function () {
+            ReportProgression["CombinedOrIndividual"] = "Individual";
+            $("#quantityRow").hide();
+            $("#Combined").hide();
+            $("#Individual").hide();
+            $("#FiButtons").show();
+        });
+    });
+
+
+
+
+    function scanProcess() {
+        let BtnValue = "";
+        if (document.activeElement.id === "childPartButton") {
+            BtnValue = "CHILD PART";
+        } else if (document.activeElement.id === "assemblyButton") {
+            BtnValue = "ASSEMBLY";
+        }
+
+        ReportProgression["selectedProcessType"] = BtnValue;
+
+        if (ReportProgression["selectedReport"] === "100% Inspection") {
+            let quantityInput = document.getElementById("quantityInput");
+            let quantity = quantityInput.value;
+            totalQuantity = parseInt(quantity);
+
+            $.ajax({
+                type: 'POST',
+                url: '{% url "100assemble" %}',
+                data: {
+                    'BtnValue': ReportProgression["selectedProcessType"],
+                    "Report": ReportProgression["selectedReport"],
+                    "CombinedORindivual": ReportProgression["CombinedOrIndividual"],
+                    'workorder_id': "{{ work_order_id }}",
+                    'quantity': quantity,
+                    'csrfmiddlewaretoken': '{{ csrf_token }}',
+                    'user_ip': '{{ user_ip }}'
+                },
+                success: function (data) {
+                    if (data.success) {
+                        $("#FiButtons").hide();
+                        $("#processQrcode").hide();
+                        $("#ParameterShow").removeClass('d-none');
+                        $("#processQrCodeInput").hide();
+
+                        inspectionId = data.inspection_id;
+                        parameterList = data.parameter;
+
+                        currentPiece = 1;
+                        currentParameterIndex = 0;
+
+                        DisplayValues(parameterList[currentParameterIndex]);
+                        document.getElementById("currentPieceDisplay").innerText = `Current Piece: ${currentPiece}`;
+                    } else {
+                        alert(data.message);
+                    }
+                },
+                error: function () {
+                    alert("Error scanning process QR code.");
+                }
+            });
+
+        } else if (ReportProgression["selectedReport"] === "Normal") {
+            $.ajax({
+                type: 'POST',
+                url: '{% url "verify_assemble" %}',
+                data: {
+                    'BtnValue': BtnValue,
+                    'workorder_id': "{{ work_order_id }}",
+                    'csrfmiddlewaretoken': '{{ csrf_token }}',
+                    'user_ip': '{{ user_ip }}'
+                },
+                success: function (data) {
+                    if (data.success) {
+                        $("#FiButtons").hide();
+                        $("#processQrcode").hide();
+                        $("#ParameterShow").removeClass('d-none');
+                        $("#processQrCodeInput").hide();
+
+                        displayParameter(data.parameter);
+                    } else {
+                        alert(data.message);
+                    }
+                },
+                error: function () {
+                    alert("Error scanning process QR code.");
+                }
+            });
+        }
+    }
+
+
+    function HundredsubmitActualValues(valueType = 'input') {
+        let actualVal = "";
+
+        if (valueType === 'input') {
+            actualVal = document.getElementById(`${currentParameterId}_actual_val`).value;
+        } else {
+            actualVal = valueType; // OK or NOT OK
+        }
+
+        $.ajax({
+            type: 'POST',
+            url: '{% url "fi100Submit" %}',
+            data: {
+                'inspection_id': inspectionId,
+                'param_id': currentParameterId,
+                'actual_value': actualVal,
+                'report_type': ReportProgression["CombinedOrIndividual"],
+                'current_piece': currentPiece,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function (data) {
+                if (data.success) {
+                    if (ReportProgression["CombinedOrIndividual"] === "Individual") {
+                        if (currentPiece < totalQuantity) {
+                            currentPiece++;
+                        } else {
+                            currentPiece = 1;
+                            currentParameterIndex++;
+                        }
+                    } else if (ReportProgression["CombinedOrIndividual"] === "Combined") {
+                        if (currentParameterIndex < parameterList.length - 1) {
+                            currentParameterIndex++;
+                        } else {
+                            currentParameterIndex = 0;
+                            currentPiece++;
+                        }
+                    }
+
+                    // Check if inspection is done
+                    if (
+                        (ReportProgression["CombinedOrIndividual"] === "Individual" && currentParameterIndex >= parameterList.length) ||
+                        (ReportProgression["CombinedOrIndividual"] === "Combined" && currentPiece > totalQuantity)
+                    ) {
+                        alert("Inspection completed.");
+                        return;
+                    }
+
+                    // Show updated value
+                    DisplayValues(parameterList[currentParameterIndex]);
+                    document.getElementById("currentPieceDisplay").innerText = `Current Piece: ${currentPiece}`;
+
+                    // Clear input field
+                    let inputField = document.getElementById(`${currentParameterId}_actual_val`);
+                    if (inputField) inputField.value = "";
+
+                } else {
+                    alert(data.message || "Submission failed.");
+                }
+            },
+            error: function () {
+                alert("Error while submitting the parameter.");
+            }
+        });
+    }
+
+
+    function DisplayValues(parameter) {
+        if (!parameter || !parameter.name) {
+            console.error("Invalid parameter data:", parameter);
+            alert("Error: Invalid parameter data.");
+            return;
+        }
+
+        let parameterListDiv = $('#parameterList');
+        parameterListDiv.empty();
+
+        let listItem = "";
+
+        if (parameter.parameter_type === "ShopFloor") {
+            listItem = `
+        <div class="mt-1">
+            <div class="col-sm-12 p-2">
+                <table class="table table-bordered" style="background-color:white;">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Parameter</th>
+                            <th>Min</th>
+                            <th>Max</th>
+                            <th>M.of.Inspection</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>${parameter.TearDropNo}</td>
+                            <td>${parameter.name}</td>
+                            <td>${parameter.lcl}</td>
+                            <td>${parameter.ucl}</td>
+                            <td>${parameter.methodInspection}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <input class="form-control mt-1" type="text" id="${parameter.id}_actual_val"
+                onfocus="onFocusAjaxCall('${parameter.id}')"
+                oninput="validateInput(this, ${parameter.ucl}, ${parameter.lcl})"
+                onkeypress="return allowOnlyNumbersAndDot(event)">
+            <div class="mt-4 justify-content-center">
+                <button id="ShowButton" class="btn btn-primary" onclick="HundredsubmitActualValues('input')">Submit Values</button>
+            </div>
+        </div>`;
+        } else if (parameter.parameter_type === "Visual") {
+            listItem = `
+        <div class="mt-1">
+            <div class="col-sm-12 p-2">
+                <table class="table table-bordered" style="background-color:white;">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Parameter</th>
+                            <th>M.of.Inspection</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>${parameter.TearDropNo}</td>
+                            <td>${parameter.name}</td>
+                            <td>${parameter.methodInspection}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-2 d-flex flex-column flex-sm-row justify-content-center gap-2">
+                <button class="btn btn-success w-100 w-sm-auto" onclick="HundredsubmitActualValues('OK')">OK</button>
+                <button class="btn btn-danger w-100 w-sm-auto ml-5" onclick="HundredsubmitActualValues('NOT OK')">Not OK</button>
+            </div>
+        </div>`;
+        } else {
+            alert("Invalid parameter type.");
+            return;
+        }
+
+        parameterListDiv.append(listItem);
+        currentParameterId = parameter.id;
+
+        if (parameter.parameter_type === "ShopFloor") {
+            document.getElementById(`${parameter.id}_actual_val`).focus();
+        }
+    }
+</script>
+
+
+
+{% endblock body %}

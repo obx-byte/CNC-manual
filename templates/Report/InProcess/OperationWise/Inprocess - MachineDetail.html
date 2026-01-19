@@ -1,0 +1,182 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'External_files/Plugins/slimSelect/slimselect.css' %}">
+<link rel="stylesheet" href="{% static 'External_files/Plugins/flatpickr/flatpickr.min.css' %}">
+
+<link rel="stylesheet" href="{% static 'internal/css/Report/inprocess/operationReport.css' %}">
+<link rel="stylesheet" href="{% static 'internal/css/Report/inprocess/mainProcessReport.css' %}">
+
+<div class="container-fluid">
+
+
+    <form method="POST" action="" id="filter-form">
+        {% csrf_token %}
+
+        <div class="row justify-content-center">
+            <!-- Date Filter with Flatpickr -->
+            <div class="col-md-2">
+                <label for="date" style="font-weight: bold;">Start Date:</label>
+                <input class="form-control" style="background-color: white;" placeholder="Select Date" type="text" id="dateFilter1" name="start_date" value="{{ request.POST.date1 }}">
+            </div>
+
+            <div class="col-md-2">
+                <label for="date" style="font-weight: bold;">End Date:</label>
+                <input class="form-control" style="background-color: white;" placeholder="Select Date" type="text" id="dateFilter2" name="end_date" value="{{ request.POST.date2 }}">
+            </div>
+
+            <!-- Shift Filter with SlimSelect -->
+            <div class="col-md-2">
+                <label for="shift" style="font-weight: bold;">Shift:</label>
+                <select id="shift" name="shift" class="form-control">
+                    <option value="" selected>All Shifts</option>
+                    <option value="I" "{% if request.POST.shift == " I" %}" selected{% endif %}>I</option>
+                    <option value="II" "{% if request.POST.shift == " II" %}" selected{% endif %}>II</option>
+                    <option value="III" "{% if request.POST.shift == " III" %}" selected{% endif %}>III</option>
+                </select>
+            </div>
+
+            <!-- Part Number Filter with SlimSelect -->
+            <div class="col-md-2">
+                <label for="part_no" style="font-weight: bold;">Part Number:</label>
+                <select id="part_no" name="part_no" class="form-control">
+                    <option value="" selected>All Parts</option>
+                    {% for part_no in part_numbers %}
+                    <option value="{{ part_no }}" "{% if request.POST.part_no == part_no %}" selected{% endif %}>
+                        {{ part_no }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Filter and Clear Buttons -->
+            <div class="col-md-2 mt-4">
+                <button class="btn mt-2 bg-gradient-primary text-white" type="submit">Filter</button>
+                <button id="clearBtn" class="btn ml-2 mt-2  bg-gradient-danger text-white" type="button">Clear</button>
+            </div>
+
+
+        </div>
+
+    </form>
+
+    <div id="loading-container" class="row justify-content-center mt-5 ">
+        <div class="loader"></div>
+        <div class="loader-text">Loading...</div>
+    </div>
+
+    <span id="MachineResponse">
+
+    </span>
+
+    <div class="mt-2">
+
+    </div>
+
+
+</div>
+
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+<script src="{% static 'External_files/Plugins/flatpickr/flatpickr.js' %}"></script>
+
+<script src="{% static 'External_files/Plugins/slimSelect/slimselect.min.js' %}"></script>
+
+
+
+
+<script nonce="{{csp_nonce}}">
+    $(document).ready(function () {
+        $("#filter-form").on("submit", function (e) {
+            e.preventDefault();
+
+            $("#loading-container").show();
+
+            $.ajax({
+                url: "",
+                type: "POST",
+                data: $(this).serialize(),
+                success: function (response) {
+
+                    $("#loading-container").hide();
+                    $("#MachineResponse").html(response.html);
+                },
+                error: function (xhr, status, error) {
+                    $("#loading-container").hide();
+
+                    console.error("Error: " + error);
+                },
+            });
+        });
+    });
+
+</script>
+
+
+
+
+
+<script src="{% static 'assets/js/xlsx.full.min.js' %}"></script>
+<script src="{% static 'External_files/js/html2pdf.bundle.min.js' %}"></script>
+<script src="{% static 'internal/js/report/inprocess/operationReport.js' %}"></script>
+
+
+
+<script nonce="{{csp_nonce}}">
+
+    document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("click", function (e) {
+            if (e.target.closest("#generatePdf")) {
+                generatePDF();
+            }
+        });
+
+        document.addEventListener("click", function (e) {
+            if (e.target.closest("#generateExcel")) {
+                downloadExcel();
+            }
+        });
+    });
+    function downloadExcel() {
+        var Machine = "{{ processflow }}";
+        var filename = Machine ? Machine + ".xlsx" : "export.xlsx";
+        var table = document.getElementById("ParametersTable");
+        var wb = XLSX.utils.table_to_book(table, { sheet: "Sheet 1" });
+        XLSX.writeFile(wb, filename);
+    }
+
+
+    function generatePDF() {
+        var Machine = "{{ processflow }}";
+
+
+        var element = document.getElementById('report-content');
+        element.classList.add('pdf-style');
+
+        var opt = {
+            margin: 0.1,
+            filename: `${Machine}.pdf`,
+            image: { type: 'jpeg', quality: 1.0 },
+            html2canvas: {
+                scale: 3,
+                useCORS: true
+            },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' }
+        };
+
+        html2pdf().from(element).set(opt).save().then(function () {
+            element.classList.remove('pdf-style');
+        });
+    }
+
+</script>
+
+
+
+
+
+{% endblock body %}

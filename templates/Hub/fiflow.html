@@ -1,0 +1,237 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block body %}
+
+
+
+<link href="{% static 'External_files/Plugins/slimSelect/slimselect.css' %}" rel="stylesheet">
+
+<link rel="stylesheet" href="{% static 'internal/css/Admin/index.css' %}">
+
+
+<input type="hidden" value="{{ csrf_token }}" id="csrfTokenForFi">
+
+
+<div class="container-fluid" id="container-wrapper">
+    <div class="d-flex align-items-center justify-content-center mb-2">
+        <h1 class="h4 mb-0 text-center text-gray-800">PART NO -- <b>{{partnos.part_number}}</b></h1>
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="p-3">
+
+                <form action="" method="post" id="CreateIndexFlowForm">
+                    {% csrf_token %}
+
+                    <input type="hidden" id="partno-id" value="{{ partnos.id }}">
+
+
+                    <div class="row mt-0">
+
+                        <div class="col-md-3 mt-2">
+                            <label for="sap_job_number" class="form-label font-weight-bold">Plant :</label>
+                            <input type="text" disabled required class="form-control" id="" value="{{partnos.qmsproject.plant}}">
+                        </div>
+
+
+
+                        <div class="col-md-3 mt-2">
+                            <label for="sap_job_number" class="form-label font-weight-bold">SAP Material Code :</label>
+                            <input type="text" disabled class="form-control" id="sap_job_number" name="sapMaterialCode" value="{{partnos.sapMaterialCode}}">
+                        </div>
+
+
+                        <div class="col-md-3 mt-2">
+                            <label for="control_plan_no" class="form-label font-weight-bold">Control Plan No :</label>
+                            <input type="text" class="form-control" id="control_plan_no" name="control_plan_no" value="{{partnos.control_plan_no}}">
+                        </div>
+
+                        <div class="col-md-3 mt-2">
+                            <label for="control_plan_rev_no" class="form-label font-weight-bold">Control Plan Rev No :</label>
+                            <input type="text" class="form-control" id="control_plan_rev_no" name="control_plan_rev_no" value="{{partnos.control_plan_rev_no}}">
+                        </div>
+
+
+
+                    </div>
+
+
+
+
+                    {% if not parameters_data %}
+
+                    <section>
+                        <div class="d-flex align-items-center justify-content-end mt-4">
+                            <button type="button" class="icon-btn add-btn" id="addSingleProcessBtn">
+                                <span class="add-icon"></span>
+                                <span class="btn-txt">Add Final Process</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    {% endif %}
+
+
+
+                    <section class="mt-5">
+                        <div id="existing-parameters-container" class="mt-3">
+                            {% for item in parameters_data %}
+                            <div class="card mb-4 existing-parameter">
+                                <div class="card-body">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-5 mb-3">
+                                            <label class="form-label font-weight-bold">Operation Name :</label>
+                                            <input type="text" class="form-control" disabled name="ExistingProcessName[]" value="{{ item.processflow.operation_name }}" required id="process-name-{{ item.processflow.id }}">
+                                            <input type="hidden" name="existing_id[]" value="{{ item.processflow.id }}">
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label font-weight-bold">Drawing Part Number :</label>
+                                            <input type="text" class="form-control" disabled name="ExistingComponentNo[]" value="{{ item.processflow.drawing_part_no }}" required id="process-component-{{ item.processflow.id }}">
+                                            <input type="hidden" name="existing_id[]" value="{{ item.processflow.id }}">
+                                        </div>
+
+                                        <div class="col-md-1 mb-3 d-flex flex-column">
+                                            <label class="form-label font-weight-bold mb-2">QC Sheet:</label>
+                                            <input type="checkbox" disabled class="custom-checkbox" id="qc-checkbox-{{ item.processflow.id }}" name="ExistingQcCheckBox[]" {% if item.processflow.qc %}checked{% endif %}>
+                                            <label for="qc-checkbox-{{ item.processflow.id }}" class="custom-checkbox-label"></label>
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <div class="row mt-5">
+                                                <button type="button" class="btn btn-info mt-5 edit-process-btn" data-process-id="{{ item.processflow.id }}">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-success mt-5 ml-3 add-process-btn" data-processflow-id="{{ item.processflow.id }}">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-12 mt-2">
+                                        <div id="parameters-container-{{ item.processflow.id }}" class="process-controls-container">
+                                            {% for control in item.parameters_controls %}
+                                            <div class="row mb-2 process-control align-items-center" id="parameter-{{ control.id }}" data-parameter-type="{{ control.inspection_type }}">
+
+                                                <div class="col-md-3">
+                                                    <label class="form-label font-weight-bold">Tear Drop No:</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingTearDropNo{{ forloop.counter }}[]" value="{{ control.tear_drop_no }}" placeholder="Parameter Name" id="teardrop-no-{{ control.id }}">
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label font-weight-bold">Parameter Name :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingParameters{{ forloop.counter }}[]" value="{{ control.parameter_name }}" placeholder="Parameter Name" id="parameter-name-{{ control.id }}">
+                                                </div>
+
+                                                <div class="col-lg-3">
+                                                    <label class="form-label font-weight-bold">Method of Inspection:</label>
+                                                    <input type="text" value="{{ control.method_of_inspection }}" disabled class="form-control" name="ExistingInspection{{ forloop.counter }}[]" placeholder="Enter Inspection" id="method-inspection-{{ control.id }}">
+                                                </div>
+
+                                                <div class="col-md-3">
+                                                    <label class="form-label font-weight-bold">Inspection Type:</label>
+                                                    <select class="form-control" disabled name="ExistingParameterType[]" id="parameter-type-{{ control.inspection_type }}">
+                                                        <option value="ShopFloor" "{% if control.inspection_type == 'ShopFloor' %}" selected{% endif %}>ShopFloor</option>
+                                                        <option value="Lab" "{% if control.inspection_type == 'Lab' %}" selected{% endif %}>Lab</option>
+                                                        <option value="Visual" "{% if control.inspection_type == 'Visual' %}" selected{% endif %}>Visual</option>
+                                                    </select>
+                                                </div>
+
+                                                {% if control.inspection_type == 'ShopFloor' %}
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold mt-2">USL :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingUcl{{ forloop.counter }}[]" value="{{ control.ucl }}" placeholder="Max" id="ucl-{{ control.id }}">
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold mt-2 ">LSL :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingLcl{{ forloop.counter }}[]" value="{{ control.lcl }}" placeholder="Min" id="lcl-{{ control.id }}">
+                                                </div>
+
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold mt-2">Mean :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingMean{{ forloop.counter }}[]" value="{{ control.mean }}" placeholder="Mean" id="mean-{{ control.id }}">
+                                                </div>
+                                                {% elif control.inspection_type == 'Lab' %}
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold mt-2">USL :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingUcl{{ forloop.counter }}[]" value="{{ control.ucl }}" placeholder="UCL" id="ucl-{{ control.id }}">
+                                                </div>
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold mt-2">LSL :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingLcl{{ forloop.counter }}[]" value="{{ control.lcl }}" placeholder="LCL" id="lcl-{{ control.id }}">
+                                                </div>
+
+
+                                                <div class="col-md-2">
+                                                    <label class="form-label font-weight-bold mt-2">Mean :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingMean{{ forloop.counter }}[]" value="{{ control.mean }}" placeholder="Mean" id="mean-{{ control.id }}">
+                                                </div>
+                                                {% elif control.inspection_type == 'Visual' %}
+                                                <div class="col-md-3">
+                                                    <label class="form-label font-weight-bold mt-2">Manual Status :</label>
+                                                    <input type="text" disabled class="form-control" name="ExistingManualStatus{{ forloop.counter }}[]" value="{{ control.manualStatus|default:'Not Ok' }}" placeholder="Manual Status" id="manual-status-{{ control.id }}">
+                                                </div>
+                                                {% endif %}
+
+                                                <div class="col-md-4">
+
+                                                    <!-- <button type="button" class="btn btn-info" onclick="editParameter('{{ control.id }}')">
+                                                        <i class="fas fa-edit "></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-danger ml-2" onclick="deleteParameter('{{ control.id }}')">
+                                                        <i class="fas fa-trash "></i>
+                                                    </button> -->
+
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+
+
+                    <input type="hidden" id="deleted_ids" name="deleted_ids" value="">
+
+                    <div id="input-container"></div>
+
+
+
+                    <div id="process-container">
+                    </div>
+
+                    <div id="submit-container">
+                        <div class="row justify-content-center">
+                            <button type="button" class="btn btn-primary mt-3" id="submitProcessBtn">Submit Process</button>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% include 'includes/Final/FinalParameterJs.html' %}
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'internal/js/Admin/fi/parameter.js' %}"></script>
+<script src="{% static 'internal/js/Admin/fi/process.js' %}"></script>
+<script src="{% static 'internal/js/Admin/fi/submitProcess.js' %}"></script>
+
+
+
+
+
+
+{% endblock body %}

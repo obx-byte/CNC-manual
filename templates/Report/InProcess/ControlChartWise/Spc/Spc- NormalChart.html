@@ -1,0 +1,216 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/Report/inprocess/controlchart.css' %}">
+
+<script src="{% static 'External_files/Plugins/jquery/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'External_files/Plugins/Highcharts/highcharts.js' %}"></script>
+<script src="{% static 'assets/Plugins/gsap/gsap.min.js' %}"></script>
+<link rel="stylesheet" href="{% static 'External_files/Plugins/flatpickr/flatpickr.min.css' %}">
+<script src="{% static 'External_files/Plugins/flatpickr/flatpickr.js' %}"></script>
+
+<!-- <script src="{% static 'External_files/Highcharts/highcharts-3d.js' %}"></script> -->
+<script src="{% static 'External_files/Plugins/Highcharts/exporting.js' %}"></script>
+
+
+
+<h4 class="text-center">{{ processflow.operation_name }} -- Control Chart </h4>
+
+<form method="POST" action="" class="mt-3" id="filter-form">
+    {% csrf_token %}
+    <div class="row justify-content-center">
+
+        <div class="col-md-2">
+            <label style="font-weight: bold;">Start Date:</label>
+            <input
+                class="form-control"
+                style="background-color: white;"
+                type="date"
+                id="dateFilter1"
+                name="start_date"
+                value="{{ start_date|date:'Y-m-d' }}"
+            >
+        </div>
+
+        <div class="col-md-2">
+            <label style="font-weight: bold;">End Date:</label>
+            <input
+                class="form-control"
+                style="background-color: white;"
+                type="date"
+                id="dateFilter2"
+                name="end_date"
+                value="{{ end_date|date:'Y-m-d' }}"
+            >
+        </div>
+
+        <div class="col-md-2 mt-4">
+            <button class="btn mt-2 bg-gradient-primary text-white" type="submit">
+                Filter
+            </button>
+
+            <button id="clearBtn" class="btn ml-2 mt-2 bg-gradient-danger text-white" type="button"> Clear
+            </button>
+        </div>
+
+    </div>
+</form>
+
+
+<div class="row justify-content-center">
+    <div class="col-md-12 p-4">
+        <div class="row justify-content-center">
+            {% for chart in chart_data %}
+            <div class="col-md-3">
+                <div class="card mb-4 shadow-lg HeaddBorder">
+                    <div class="card-body">
+
+                        <p class="text-center mb-3">
+                            <span class="badge p-2 text-white bg-danger">USL: {{ chart.ucl }}</span>
+                            <span class="badge p-2 text-white bg-primary">LSL: {{ chart.lcl }}</span>
+                            <span class="badge p-2 text-white bg-success">Mean: {{ chart.mean }}</span>
+                        </p>
+
+                        <div class="ChartCont" id="chart-{{ forloop.counter }}"></div>
+                    </div>
+                </div>
+
+                <script type="text/javascript" nonce="{{ csp_nonce }}">
+                    document.addEventListener('DOMContentLoaded', function () {
+                        const chart = Highcharts.chart('chart-{{ forloop.counter }}', {
+                            chart: {
+                                type: 'line',
+                                backgroundColor: '#f4f6f9',
+                                borderRadius: 5,
+                                shadow: true,
+                                zoomType: 'x', // Enable zooming along the x-axis (can use 'xy' for both axes)
+                                panning: true, // Enable dragging
+                                panKey: 'shift', // Hold 'Shift' to pan (drag)
+                            },
+                            title: {
+                                text: '{{ chart.teardrop_no }}. {{ chart.parameter_name }} Control Chart',
+                                style: {
+                                    fontWeight: 'bold',
+                                    fontSize: '12px'
+                                }
+                            },
+                            xAxis: {
+                                categories: {{ chart.frequencies | safe }}, // All frequencies
+                        title: {
+                        text: 'Frequency'
+                    }
+                            },
+                        yAxis: {
+                        title: {
+                            text: 'Parameter Values'
+                        },
+                        plotLines: [
+                            { color: 'red', value: {{ chart.ucl }}, width: 2, dashStyle: 'ShortDash' },
+                        { color: 'blue', value: {{ chart.lcl }}, width: 2, dashStyle: 'ShortDash' },
+                        { color: 'green', value: {{ chart.mean }}, width: 2, dashStyle: 'ShortDash' }
+                                ]
+                            },
+                        series: [{
+                            name: 'Actual Values',
+                            data: {{ chart.actual_values | safe }},
+                        color: '#007bff',
+                        marker: {
+                            enabled: true
+                        }
+                            }],
+
+                        annotations: [{
+                            labels: (function () {
+                                const data = {{ chart.actual_values|safe }};
+                                const labels = [];
+
+                                data.forEach(function (val, i) {
+                                    if (val > {{ chart.ucl }} || val < {{ chart.lcl }}) {
+                                        labels.push({
+                                            point: { x: i, y: val, xAxis: 0, yAxis: 0 },
+                                            text: '⚠ Out of Control',
+                                            backgroundColor: 'rgba(255,0,0,0.85)',
+                                            borderColor: 'red',
+                                            style: { color: '#fff', fontSize: '10px' }
+                                        });
+                                    }
+                                });
+
+                                return labels;
+                            })()
+                        }],
+                        tooltip: {
+                        shared: true,
+                    },
+                        credits: {
+                        enabled: false
+                    },
+                        accessibility: {
+                        enabled: false
+                    }
+                        });
+
+                    // Add mouse wheel zoom functionality
+                    const container = chart.container;
+
+                    container.addEventListener('wheel', function (event) {
+                        event.preventDefault(); // Prevent the page from scrolling
+
+                        const xAxis = chart.xAxis[0];
+                        const extremes = xAxis.getExtremes();
+                        const range = extremes.max - extremes.min;
+
+                        if (event.deltaY < 0) {
+                            // Scroll up (Zoom In)
+                            const newMin = extremes.min + range * 0.1;
+                            const newMax = extremes.max - range * 0.1;
+
+                            if (newMin < newMax) {
+                                xAxis.setExtremes(newMin, newMax);
+                            }
+                        } else {
+                            // Scroll down (Zoom Out)
+                            const newMin = Math.max(extremes.dataMin, extremes.min - range * 0.1);
+                            const newMax = Math.min(extremes.dataMax, extremes.max + range * 0.1);
+
+                            xAxis.setExtremes(newMin, newMax);
+                        }
+                    });
+                    });
+                </script>
+            </div>
+            {% endfor %}
+
+
+
+        </div>
+    </div>
+</div>
+
+
+<script nonce="{{csp_nonce}}">
+    flatpickr("#dateFilter1", {
+        dateFormat: "Y-m-d",
+    });
+
+    flatpickr("#dateFilter2", {
+        dateFormat: "Y-m-d",
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", function () {
+    const today = new Date();
+    const last3 = new Date();
+    last3.setDate(today.getDate() - 2);
+
+    document.getElementById("dateFilter2").value = today.toISOString().slice(0,10);
+    document.getElementById("dateFilter1").value = last3.toISOString().slice(0,10);
+
+    document.getElementById("filter-form").submit();
+});
+
+</script>
+<script src="{% static 'internal/js/report/inprocess/spcChart.js' %}"></script>
+
+{% endblock body %}

@@ -1,0 +1,163 @@
+.container {
+    margin-top: 20px;
+}
+
+h3 {
+    color: #343a40;
+}
+
+.card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.no-qr {
+    color: #6c757d;
+}
+
+.print-btn {
+    float: right;
+    margin-bottom: 20px;
+}
+
+@media print {
+    .container {
+        margin: 0;
+
+    }
+
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+
+    }
+
+    .col-md-3 {
+        flex: 0 0 33.33%;
+
+        max-width: 33.33%;
+        box-sizing: border-box;
+
+    }
+
+    @media print {
+        .col-md-3 {
+            flex: 0 0 25%;
+
+            max-width: 25%;
+        }
+    }
+
+    .card {
+        margin: 10px;
+
+        page-break-inside: avoid;
+
+    }
+
+    .print-btn {
+        display: none;
+
+    }
+}
+
+.print-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    color: #fff;
+    border-radius: 4px;
+}
+
+.print-btn .print-icon {
+    display: inline-block;
+    position: relative;
+    width: 20px;
+    height: 15px;
+    background-color: #fff;
+    border-radius: 20% 20% 0 0;
+    border: solid 2px #2c7a9e;
+    box-sizing: border-box;
+}
+
+.print-btn .print-icon::before,
+.print-btn .print-icon::after {
+    content: "";
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    background-color: #fff;
+    box-sizing: border-box;
+    border: solid 2px #2c7a9e;
+}
+
+.print-btn .print-icon::before {
+    bottom: 100%;
+    height: 100%;
+    transition: height 0.2s 0.15s;
+}
+
+.print-btn .print-icon::after {
+    top: 55%;
+    height: 0;
+    background-image: linear-gradient(to top,
+            #fff 0, #fff 14%,
+            #2c7a9e 14%, #2c7a9e 28%,
+            #fff 28%, #fff 42%,
+            #2c7a9e 42%, #2c7a9e 56%,
+            #fff 56%, #fff 70%,
+            #2c7a9e 70%, #2c7a9e 84%,
+            #fff 84%, #fff 100%);
+    background-repeat: no-repeat;
+    background-size: 70% 90%;
+    background-position: center;
+    transition: height 0.2s, border-width 0s 0.2s, width 0s 0.2s;
+}
+
+.print-btn:hover .print-icon::before {
+    height: 0;
+    transition: height 0.2s;
+}
+
+.print-btn:hover .print-icon::after {
+    height: 100%;
+    transition: height 0.2s 0.15s, border-width 0s 0.16s;
+}
+
+.QrImage {
+    width: 120px;
+    height: 120px;
+    margin: auto;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #printableDiv,
+    #printableDiv * {
+        visibility: visible;
+    }
+
+    #printableDiv {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+    }
+
+    /* Optional: Prevent page break if content is small */
+    @page {
+        margin: 1cm;
+    }
+}

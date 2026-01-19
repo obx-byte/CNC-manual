@@ -1,0 +1,88 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+<link rel="stylesheet" href="{% static 'internal/css/Report/fi/filayout.css' %}">
+
+
+<div class="container-fluid">
+    <div class="row p-3">
+        <div class="col-lg-12 card" data-aos="fade-up">
+            <div class="row mt-0 bgColor">
+                <div class="col-md-4 mt-2 mb-1">
+                    <img src="{% static 'External_files/images/LGB_Logo.png' %}" class="logo LgbLogo" alt="Left Logo">
+
+                </div>
+                <div class="col-md-4 mt-2 mb-1">
+
+                    <div class="headd">LAYOUT INSPECTION REPORT</div>
+                </div>
+                <div class="col-md-4 mt-3">
+                    <!-- <div class="text-end mr-5 floatRight">Date :</div> -->
+                </div>
+
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-1"></div>
+                <div class="col-md-5 ">
+                    <div class="mt-2 font16">Part Name : {{ part.part_desc }}</div>
+                    <div class="mt-2 font16">Part Number : {{ part.part_number }}</div>
+                    <div class="mt-2 font16">Control Plan No : {{ part.control_plan_no }}</div>
+                </div>
+
+                <div class="col-md-5 textEnd">
+                    {% if invoice %}
+                    <p>Invoice Number: {{ invoice.invoice_number }}</p>
+                    <p>Invoice Date: {{ invoice.invoice_date }}</p>
+                    <p>Vendor: {{ invoice.vendor_name }}</p>
+                    {% else %}
+                    <p>No invoice found for this part's work orders.</p>
+                    {% endif %}
+                </div>
+                <div class="col-md-1"></div>
+
+            </div>
+
+            <table class="mt-4 mb-3">
+                <thead>
+                    <tr>
+                        <th>Tear Drop No</th>
+                        <th>Parameter</th>
+                        <th>USL</th>
+                        <th>LSL</th>
+                        <th>Method of Inspection</th>
+                        <th>Critical Parameter</th>
+                        {% for header in table_headers %}
+                        <th>{{ header }}</th>
+                        {% endfor %}
+                        <th>Status</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in table_rows %}
+                    <tr>
+                        <td>{{ row.tear_drop_no }}</td>
+                        <td>{{ row.parameter_name }}</td>
+                        <td>{{ row.usl|default:'' }}</td>
+                        <td>{{ row.lsl|default:'' }}</td>
+                        <td>{{ row.method_of_inspection }}</td>
+                        <td>{{ row.critical_parameter_type|default:'' }}</td>
+                        {% for result in row.results %}
+                        <td>{{ result }}</td>
+                        {% endfor %}
+                        <td>{{ row.CurrentStatus }}</td>
+                        <td>{{ row.Remarks }}</td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+
+{% endblock body %}

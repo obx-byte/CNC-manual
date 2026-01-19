@@ -1,0 +1,118 @@
+{% load static %}
+
+
+
+<span id="MachineResponse">
+
+    <style nonce="{{csp_nonce}}">
+
+    </style>
+
+    <div class="d-flex justify-content-end">
+        <!-- <div class="button" data-tooltip="" id="generatePdf">
+            <div class="button-wrapper">
+                <div class="text">
+                    <i class="fas fa-file-pdf MarginRight"></i>PDF Generator
+                </div>
+                <span class="icon">
+                    <svg width="2em" height="2em" viewBox="0 0 24 24">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"></path>
+                    </svg>
+                </span>
+            </div>
+        </div> -->
+
+        <!-- Button for Excel Export -->
+        <div class="button ml-2" data-tooltip="" id="generateExcel">
+            <div class="button-wrapper">
+                <div class="text">
+                    <i class="fas fa-file-excel MarginRight"></i>Excel Generator
+                </div>
+                <span class="icon">
+                    <svg width="2em" height="2em" viewBox="0 0 24 24">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"></path>
+                    </svg>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-3">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered text-center" id="report-table">
+                <thead class="bg-primary text-white">
+                    <tr>
+                        <th>WorkOrder No</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Shift</th>
+                        <th>Frequency</th>
+                        <th>Machine No</th>
+                        <th>Operator ID</th>
+
+                        <th>Tear Drop No</th>
+                        <th>Parameter Name</th>
+                        <th>Parameter Type</th>
+                        <th>Type</th>
+                        <th>USL</th>
+                        <th>LSL</th>
+                        <th>Value</th>
+                        <th>Status</th>
+                        <th>Visual Result</th>
+                        <th>Inspector ID</th>
+                        <th>Inspection Date</th>
+                        <th>Inspection Time</th>
+                        <th>Inspection Type</th>
+                        <th>Abnormal Situation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for value in values %}
+                    <tr class="{{ value.frequency_color_class }}">
+                        <td>{{ value.work_order_number }}</td>
+                        <td data-order="{{ value.entry_datetime|date:'Y-m-d H:i:s' }}">
+                            {{ value.date }}
+                        </td>
+
+                        <td data-order="{{value.entry_datetime|date:'Y-m-d H:i:s' }}">
+                            {{ value.time }}
+                        </td>
+                        <td>{{ value.shift }}</td>
+                        <td>{{ value.frequency|default:'-' }}</td>
+                        <td>{{ value.machineNumber|default:'-' }}</td>
+                        <td>{{ value.employee_code }}</td>
+
+                        <td>{{ value.tear_drop_no }}</td>
+                        <td>{{ value.parameter_name }}</td>
+                        <td>{{ value.method_of_inspection }}</td>
+                        <td>{{ value.parameter_type }}</td>
+                        <td>{{ value.ucl|default:"-" }}</td>
+                        <td>{{ value.lcl|default:"-" }}</td>
+                        <td>{{ value.actualVal|default:"-" }}</td>
+
+                        <td class="{% if value.status == 'OK' %}text-success{% elif value.status == 'NOT OK' %}text-danger{% endif %}">
+                            {{ value.status|default:'-' }}
+                        </td>
+
+                        <td class="{% if value.actualStatus == 'OK' %}text-success{% elif value.actualStatus == 'NOT OK' %}text-danger{% endif %}">
+                            {{ value.actualStatus|default:'-' }}
+                        </td>
+
+                        <td>{{ value.inspection_id|default:'' }}</td>
+                        <td>{{ value.inspection_date|default:'' }}</td>
+                        <td>{{ value.inspection_time|default:'' }}</td>
+                        <td>{{ value.InspectionType|default:'-' }}</td>
+                        <td>{{ value.abnormal_situation|default:'-' }}</td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+
+
+
+</span>

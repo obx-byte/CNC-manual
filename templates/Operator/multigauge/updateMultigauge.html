@@ -1,0 +1,414 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<!-- jQuery -->
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+<!-- SlimSelect Plugin -->
+<link rel="stylesheet" href="{% static 'External_files/Plugins/slimSelect/slimselect.css' %}">
+<script src="{% static 'External_files/Plugins/slimSelect/slimselect.min.js' %}"></script>
+
+<!-- Styles -->
+<style nonce="{{csp_nonce}}">
+    input.form-control.valid,
+    input.form-control.valid[readonly] {
+        background-color: #2d9946 !important;
+        color: #ffffff !important;
+        font-weight: bold !important;
+        border-color: #2d9946 !important;
+    }
+
+    input.form-control.invalid,
+    input.form-control.invalid[readonly] {
+        background-color: #da4350 !important;
+        color: #ffffff !important;
+        font-weight: bold !important;
+        border-color: #da4350 !important;
+    }
+
+    input.form-control[readonly] {
+        background-color: inherit !important;
+        opacity: 1 !important;
+        color: inherit !important;
+    }
+
+    input.form-control {
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+</style>
+
+<!-- QR Code Input -->
+<h5 class="ml-5" id="processQrcode">Scan Process QR Code</h5>
+<div class="row ml-5">
+    <div class="col-sm-3">
+        <input type="text" class="pl-3 form-control" id="processQrCodeInput" autofocus autocomplete="off" placeholder="Scan Process QR">
+    </div>
+</div>
+
+<!-- Probe Table Container -->
+<div class="row p-2 ml-3 d-none" id="CompRow">
+    <div class="col-sm-4 p-3 mt-0 card ml-3">
+        <label for="ComponentNumber " style="font-weight: bold;">Component Number:</label>
+        <input type="text" name="ComponentNumber" id="ComponentNumber" class="form-control" placeholder="Component Number" readonly>
+    </div>
+</div>
+
+<div class="row p-2 ml-3">
+    <div class="col-sm-8 pt-0 mt-0">
+        <div id="ParameterShow" class="d-none">
+            <div id="parameterList"></div>
+        </div>
+    </div>
+</div>
+<!-- JavaScript -->
+<script nonce="{{csp_nonce}}">
+    let scanTimeout;
+    let inputOrder = [];
+    let pollingInterval;
+    let valueChangeTimeouts = {};
+    let pendingValues = {};
+    let savedValues = {};
+    let lastPolledValues = [];
+    let isProcessingSave = {};
+    let currentValidationState = {};
+    let inputStatus = {};
+
+    window.addEventListener("unload", function () {
+        const url = "{% url 'stop_process' %}";
+        const data = new FormData();
+        data.append("user_ip", "{{ user_ip }}");
+        navigator.sendBeacon(url, data);
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+        $('#processQrCodeInput').on('input', function () {
+            scanProcess();
+        });
+    });
+
+    function scanProcess() {
+        clearTimeout(scanTimeout);
+        scanTimeout = setTimeout(function () {
+            let qrCodeValue = $('#processQrCodeInput').val();
+
+            // hide QR inputs right away
+            $("#processQrcode").hide();
+            $("#processQrCodeInput").hide();
+            $("#CompRow").removeClass('d-none');
+            $("#ParameterShow").removeClass('d-none');
+
+            setTimeout(function () {
+                $("#ComponentNumber").focus();
+
+                function pollComponentNumber() {
+                    $.ajax({
+                        type: 'GET',
+                        url: '{% url "get_component_number" %}',
+                        data: {
+                            'workorder_id': "{{ work_order_id }}",
+                            'csrfmiddlewaretoken': '{{ csrf_token }}',
+                            'user_ip': '{{ user_ip }}'
+                        },
+                        success: function (compData) {
+                            console.log("Component response:", compData);
+
+                            if (
+                                compData.success &&
+                                typeof compData.component_number === "string" &&
+                                /^\d+$/.test(compData.component_number)
+                            ) {
+                                $('#ComponentNumber').val(compData.component_number);
+
+                                // ✅ Now call VerifyProcessMG only after we got the component number
+                                $.ajax({
+                                    type: 'POST',
+                                    url: '{% url "VerifyProcessMG" %}',
+                                    data: {
+                                        'qr_code_value': qrCodeValue,
+                                        'workorder_id': "{{ work_order_id }}",
+                                        'csrfmiddlewaretoken': '{{ csrf_token }}',
+                                        'user_ip': '{{ user_ip }}'
+                                    },
+                                    success: function (processData) {
+                                        console.log("MG Process response:", processData);
+                                        if (processData.success) {
+                                            renderProbeTable(processData.parameters || []);
+                                            startPollingValues();
+                                        } else {
+                                            alert("Process verification failed: " + processData.message);
+                                        }
+                                    }
+                                });
+
+                            } else {
+                                $('#ComponentNumber').val('');
+                                setTimeout(pollComponentNumber, 1000);
+                            }
+                        },
+                        error: function () {
+                            setTimeout(pollComponentNumber, 1000);
+                        }
+                    });
+                }
+                pollComponentNumber();
+            }, 100);
+        }, 400);
+    }
+
+    function renderProbeTable(parameterList) {
+        if (!Array.isArray(parameterList) || parameterList.length === 0) {
+            console.warn("No parameters received:", parameterList);
+            $('#parameterList').html(
+                '<div class="alert alert-warning">No parameters found for this component.</div>'
+            );
+            return;
+        }
+
+        inputOrder = [];
+        let headers = [];
+        let inputs = [];
+
+        parameterList.forEach((param, paramIndex) => {
+            if (!param.probe_parameters || !Array.isArray(param.probe_parameters)) {
+                console.warn("Invalid probe_parameters:", param);
+                return;
+            }
+
+            const probes = param.probe_parameters;
+            const showIndex = probes.length > 1;
+
+            probes.forEach((probe, probeIndex) => {
+                const inputId = `input-${paramIndex}-${probeIndex}`;
+                const label = showIndex
+                    ? `${param.parameter_name}(${probeIndex + 1})`
+                    : `${param.parameter_name}`;
+                headers.push(label);
+
+                const min = parseFloat(probe.minProbeValue);
+                const max = parseFloat(probe.maxProbeValue);
+                const safeMin = isNaN(min) ? 0 : min;
+                const safeMax = isNaN(max) ? 9999 : max;
+
+                const inputHtml = `<input type="number" id="${inputId}"
+                    class="form-control text-center validate-probe"
+                    data-min="${safeMin}" data-max="${safeMax}"
+                    data-param-id="${param.parameter_id}"
+                    data-probe-id="${probe.probe_id}"
+                    placeholder="Enter value" readonly>`;
+
+                inputs.push(inputHtml);
+                inputOrder.push(inputId);
+
+                savedValues[inputId] = null;
+                isProcessingSave[inputId] = false;
+                currentValidationState[inputId] = null;
+                inputStatus[inputId] = null;
+            });
+        });
+
+        let html = `
+        <div class="card shadow p-3">
+            <div class="table-responsive">
+                <table class="table table-bordered text-center align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>`;
+        headers.forEach(header => { html += `<th>${header}</th>`; });
+        html += `</tr></thead><tbody><tr>`;
+        inputs.forEach(input => { html += `<td>${input}</td>`; });
+        html += `</tr></tbody></table></div></div>`;
+
+        $('#parameterList').html(html);
+    }
+
+    function validateInput(inputId, value) {
+        const $input = $("#" + inputId);
+        const min = parseFloat($input.data('min'));
+        const max = parseFloat($input.data('max'));
+
+        if (!isNaN(value)) {
+            let newValidationState;
+            let newStatus;
+
+            if (value >= min && value <= max) {
+                newValidationState = 'valid';
+                newStatus = 'OK';
+            } else {
+                newValidationState = 'invalid';
+                newStatus = 'Not OK';
+            }
+
+            if (currentValidationState[inputId] !== newValidationState) {
+                if (newValidationState === 'valid') {
+                    $input.addClass('valid').removeClass('invalid');
+                } else {
+                    $input.addClass('invalid').removeClass('valid');
+                }
+                currentValidationState[inputId] = newValidationState;
+                inputStatus[inputId] = newStatus;
+            }
+        } else {
+            if (currentValidationState[inputId] !== null) {
+                $input.removeClass('valid invalid');
+                currentValidationState[inputId] = null;
+                inputStatus[inputId] = null;
+            }
+        }
+    }
+
+    function processValueForAutoSave(inputId, value) {
+        const $input = $("#" + inputId);
+
+        if (!isNaN(value)) {
+            validateInput(inputId, value);
+
+            if (valueChangeTimeouts[inputId]) {
+                clearTimeout(valueChangeTimeouts[inputId]);
+            }
+
+            pendingValues[inputId] = {
+                value: value,
+                parameterId: $input.data('param-id'),
+                probeId: $input.data('probe-id'),
+                status: inputStatus[inputId]
+            };
+
+            valueChangeTimeouts[inputId] = setTimeout(() => {
+                sendValueToBackend(inputId);
+            }, 2000);
+        } else {
+            validateInput(inputId, value);
+            if (valueChangeTimeouts[inputId]) {
+                clearTimeout(valueChangeTimeouts[inputId]);
+                delete valueChangeTimeouts[inputId];
+            }
+            if (pendingValues[inputId]) {
+                delete pendingValues[inputId];
+            }
+        }
+    }
+
+    $(document).ready(function () {
+        $('#parameterList').on('input', '.validate-probe', function () {
+            const value = parseFloat($(this).val());
+            const inputId = $(this).attr('id');
+            if (isProcessingSave[inputId]) return;
+            processValueForAutoSave(inputId, value);
+        });
+    });
+
+    function sendValueToBackend(inputId) {
+        if (!pendingValues[inputId]) return;
+
+        const valueData = pendingValues[inputId];
+        console.log('Saving valueData:', valueData);
+
+        savedValues[inputId] = valueData.value;
+        isProcessingSave[inputId] = true;
+
+        $.ajax({
+            type: 'POST',
+            url: '{% url "save_probe_value" %}',
+            data: {
+                'workorder_id': "{{ work_order_id }}",
+                'parameter_id': valueData.parameterId,
+                'probe_id': valueData.probeId,
+                'value': valueData.value,
+                'status': valueData.status,
+                "employee_code": "{{ employee_code }}",
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function (response) {
+                if (response.success) {
+                    // Stop all ongoing processes
+                    if (pollingInterval) {
+                        clearInterval(pollingInterval);
+                        pollingInterval = null;
+                    }
+                    // Clear all probe value inputs
+                    inputOrder.forEach(function (id) {
+                        const $input = $("#" + id);
+                        $input.val("");
+                        $input.removeClass('valid invalid');
+                        currentValidationState[id] = null;
+                        inputStatus[id] = null;
+                        savedValues[id] = null;
+                        isProcessingSave[id] = false;
+                    });
+                    pendingValues = {};
+                    valueChangeTimeouts = {};
+                    // Clear and hide component number row
+                    $('#ComponentNumber').val("");
+
+                    // Immediately call get_component_number AJAX
+                    $.ajax({
+                        type: 'GET',
+                        url: '{% url "get_component_number" %}',
+                        data: {
+                            'workorder_id': "{{ work_order_id }}",
+                            'csrfmiddlewaretoken': '{{ csrf_token }}',
+                            'user_ip': '{{ user_ip }}'
+                        },
+                        success: function (compData) {
+                            if (compData.success && typeof compData.component_number === "string" && /^\d+$/.test(compData.component_number)) {
+                                $('#ComponentNumber').val(compData.component_number);
+                                $('#CompRow').removeClass('d-none');
+                            } else {
+                                $('#ComponentNumber').val('');
+                                $('#CompRow').addClass('d-none');
+                            }
+                        }
+                    });
+
+                    delete pendingValues[inputId];
+                    delete valueChangeTimeouts[inputId];
+                } else {
+                    console.error("Save failed:", response.message);
+                    savedValues[inputId] = null;
+                    isProcessingSave[inputId] = false;
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("Error saving value:", error);
+                savedValues[inputId] = null;
+                isProcessingSave[inputId] = false;
+            }
+        });
+    }
+
+    function startPollingValues() {
+        if (pollingInterval) clearInterval(pollingInterval);
+
+        pollingInterval = setInterval(function () {
+            $.ajax({
+                type: 'GET',
+                url: '{% url "get_probe_values" %}',
+                success: function (data) {
+                    console.log("Polling data:", data);
+
+                    const isSameData = JSON.stringify(data) === JSON.stringify(lastPolledValues);
+                    lastPolledValues = data;
+
+                    if (data.length === 0 || isSameData) return;
+
+                    for (let i = 0; i < data.length && i < inputOrder.length; i++) {
+                        const inputId = inputOrder[i];
+                        const value = data[i];
+                        const $input = $("#" + inputId);
+
+                        if (isProcessingSave[inputId]) continue;
+
+                        if (!pendingValues[inputId] &&
+                            savedValues[inputId] !== value &&
+                            $input.val() === '') {
+                            $input.val(value);
+                            processValueForAutoSave(inputId, value);
+                        }
+                    }
+                }
+            });
+        }, 2000);
+    }
+</script>
+{% endblock body %}

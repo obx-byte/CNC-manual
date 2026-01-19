@@ -1,0 +1,47 @@
+{% extends 'layout.html' %}
+
+
+{% block body %}
+<style>
+    pre {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        max-height: 75vh;
+        overflow-y: scroll;
+        padding: 1em;
+        border: 1px solid #444;
+        background-color: #000;
+        color: white;
+    }
+
+    #log {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        max-height: 75vh;
+        overflow-y: scroll;
+        padding: 1em;
+        color: white;
+        border: 1px solid #444;
+        background-color: #000;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+
+                <h2 class="text-center">Runserver Output Log</h2>
+                <div id="log">{{ log_content }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script nonce="{{ csp_nonce }}">
+    window.onload = function () {
+        const logDiv = document.getElementById("log");
+        logDiv.scrollTop = logDiv.scrollHeight;
+    }
+</script>
+{% endblock body %}

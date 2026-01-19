@@ -1,0 +1,150 @@
+#report-table .tabulator-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+#report-table {
+    overflow-x: auto;
+}
+
+.tabulator-tableholder::-webkit-scrollbar {
+    width: 25px;
+    height: 20px;
+    /* ✅ horizontal scrollbar thickness */
+}
+
+#report-table .tabulator-tableholder {
+    overflow-x: hidden !important;
+    /* hides horizontal bar */
+    overflow-y: auto !important;
+    /* keeps vertical bar */
+}
+
+/* ✅ For Chrome / Edge / Safari */
+#report-table .tabulator-tableholder::-webkit-scrollbar:horizontal {
+    height: 0px;
+}
+
+/* ✅ For Firefox */
+#report-table .tabulator-tableholder {
+    scrollbar-width: thin;
+    /* vertical */
+}
+
+#report-table {
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ✅ Header Styling */
+#report-table .tabulator-header {
+    background: linear-gradient(90deg, #007bff, #0056b3);
+    color: #000000;
+    font-weight: 600;
+    border-bottom: 2px solid #dee2e6;
+}
+
+#report-table .tabulator-col {
+    border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+#report-table .tabulator-col-title {
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* ✅ Row Styling */
+#report-table .tabulator-row {
+    font-size: 13px;
+    transition: all 0.2s ease-in-out;
+}
+
+#report-table .tabulator-row:hover {
+    background-color: #f1f7ff !important;
+}
+
+/* ✅ Pagination */
+#report-table .tabulator-paginator {
+    padding: 3px;
+    border-top: 1px solid #dee2e6;
+    color: black;
+}
+
+
+#report-table .tabulator-frozen.tabulator-frozen-left::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: -18px;
+    width: 18px;
+    height: 100%;
+    pointer-events: none;
+    background: linear-gradient(to right,
+            rgba(0, 0, 0, 0.18),
+            rgba(0, 0, 0, 0));
+}
+
+#report-table .tabulator-frozen.tabulator-frozen-left {
+    box-shadow: 4px 0 8px rgba(0, 0, 0, 0.15);
+    z-index: 3;
+}
+
+/* ✅ Header frozen shadow */
+#report-table .tabulator-header .tabulator-frozen.tabulator-frozen-left {
+    box-shadow: 4px 0 8px rgba(0, 0, 0, 0.25);
+}
+
+
+#report-table .tabulator-col-resize-handle:hover {
+    background-color: #007bff;
+}
+
+#report-table .tabulator-cell,
+#report-table .tabulator-col-title,
+#report-table .tabulator-header .tabulator-col {
+    text-align: center !important;
+    justify-content: center !important;
+}
+
+
+#report-table .tabulator-page {
+    background-color: #3498db;
+    color: white;
+    border: 1px solid #2980b9;
+    padding: 5px 10px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+}
+
+#report-table .tabulator-page[data-page="prev"] {
+    background-color: #3498db;
+}
+
+#report-table .tabulator-page[data-page="next"] {
+    background-color: #e74c3c;
+}
+
+#report-table .tabulator-page[disabled] {
+    background-color: #bdc3c7;
+    color: #7f8c8d;
+    cursor: not-allowed;
+}
+
+#report-table .tabulator-page:hover:not([disabled]) {
+    background-color: #2980b9;
+}
+
+#report-table .tabulator-page.active {
+    background-color: #16a085;
+    color: white;
+}
+
+#report-table .tabulator-page[data-page="number"] {
+    background-color: #2c3e50;
+    color: white;
+}

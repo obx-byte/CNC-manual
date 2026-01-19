@@ -1,0 +1,15 @@
+footer {
+    display: none;
+  }
+  .far {
+    font-size: 23px;
+  }
+  .changelink {
+    background-color: rgb(0, 167, 218);
+    border-bottom-color: rgb(0, 131, 192);
+  }
+  .changelink:hover {
+    background-color: rgb(0, 137, 179);
+    border-bottom-color: rgb(0, 131, 192);
+  }
+  

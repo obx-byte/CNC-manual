@@ -1,0 +1,60 @@
+.cookieCard {
+    width: 100%;
+    text-transform: uppercase;
+    height: 100%;
+    background: linear-gradient(135deg, #38a1db, #2c7a9e);
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.cookieCard::before {
+    width: 120px;
+    height: 120px;
+    content: "";
+    background: linear-gradient(135deg, #3893bd, #38a1db);
+
+    position: absolute;
+    z-index: 1;
+    border-radius: 50%;
+    right: -20%;
+    top: -20%;
+}
+
+.cookieHeading {
+    font-size: 1.2em;
+    font-weight: 600;
+    color: #f1f1f1;
+    z-index: 2;
+}
+
+.acceptButton {
+    padding: 7px 12px;
+    border: none;
+    color: #38a1db;
+    cursor: pointer;
+    font-weight: 600;
+    z-index: 2;
+    text-decoration: none;
+    border-radius: 5px;
+    border: 2px solid #ffffff;
+    background-color: #ffffff;
+    transition-duration: 0.2s;
+}
+
+.acceptButton:hover {
+    background-color: #38a1db;
+    color: #ffffff;
+    transition-duration: 0.2s;
+    text-decoration: none;
+}

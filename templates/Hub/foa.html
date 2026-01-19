@@ -1,0 +1,294 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/Admin/foa.css' %}">
+
+<input type="hidden" value="{{ csrf_token }}" id="csrfTokenForFoa">
+
+<div class="container-fluid" id="container-wrapper">
+    <div class="row">
+
+        <div class="col-lg-12">
+            <div class="p-3">
+
+                <h3 class="text-center"> SetUp First of Approval</h3>
+                <form id="updateParametersForm">
+                    <table class="parameter-table">
+                        <thead>
+                            <tr>
+                                <th class="text-center">Operation Name</th>
+                                <th class="text-center">Tear Drop No</th>
+                                <th class="text-center">Parameter Name</th>
+                                <th class="text-center">Method of Inspection</th>
+                                <th class="text-center">USL</th>
+                                <th class="text-center">LSL</th>
+                                <th class="text-center">For Every 24Hrs</th>
+                                <th class="text-center">Product Change</th>
+                                <th class="text-center">Major Breakdown</th>
+                                <th class="text-center">Four M Change</th>
+                            </tr>
+                        </thead>
+                        <tbody id="parameterTableBody">
+                            {% for parameter in parameters %}
+                            <tr data-operation-name="{{ parameter.processflow.operation_name }}">
+                                <td class="text-center">{{ parameter.processflow.operation_name }}</td>
+                                <td class="text-center">{{ parameter.tear_drop_no }}</td>
+                                <td class="text-center">{{ parameter.parameter_name }}</td>
+                                <td class="text-center">{{ parameter.method_of_inspection }}</td>
+                                <td class="text-center">{{ parameter.ucl|default:'' }}</td>
+                                <td class="text-center">{{ parameter.lcl|default:'' }}</td>
+                                <td class="text-center">
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" name="forEvery24hrs_{{ parameter.id }}" {% if parameter.forEvery24hrs %}checked{% endif %}>
+                                        <span class="checkbox-design"></span>
+                                    </label>
+                                </td>
+                                <td class="text-center">
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" name="productChange_{{ parameter.id }}" {% if parameter.productChange %}checked{% endif %}>
+                                        <span class="checkbox-design"></span>
+                                    </label>
+                                </td>
+                                <td class="text-center">
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" name="majorBreakdown_{{ parameter.id }}" {% if parameter.majorBreakdown %}checked{% endif %}>
+                                        <span class="checkbox-design"></span>
+                                    </label>
+                                </td>
+                                <td class="text-center">
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" name="fourMchange_{{ parameter.id }}" {% if parameter.fourMchange %}checked{% endif %}>
+                                        <span class="checkbox-design"></span>
+                                    </label>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+
+                    <div class="row justify-content-center mt-3">
+                        <button type="submit" class="btn btn-primary">Update Parameters</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addParameterModal" tabindex="-1" role="dialog" aria-labelledby="addParameterModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addParameterModalLabel">Select Processflow and Add Parameter</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Select Processflow -->
+                <div class="form-group">
+                    <label for="processflowSelect">Select Processflow</label>
+                    <select id="processflowSelect" class="form-control">
+                        <option value="" selected disabled>Choose Processflow</option>
+                        {% for processflow in processflows %}
+                        <option value="{{ processflow.id }}">{{ processflow.operation_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Dynamic Fields based on Processflow Type -->
+                <div id="dynamicFields">
+                    <!-- This will be populated dynamically -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="addRowButton">Add Parameter</button>
+                <button type="button" class="btn btn-info" id="clearFieldsButton">Clear Fields</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script nonce="{{csp_nonce}}">
+    window.part_id_from_template = "{{ part_id.id|default:''|escapejs }}";
+    window.csrf_token = "{{ csrf_token|default:''|escapejs }}";
+    window.foa_submit_url = "{% url 'FoaSubmit' %}";
+
+
+
+</script>
+
+
+
+<script src="{% static 'internal/js/Admin/foa/foaSubmit.js' %}"></script>
+
+
+<script nonce="{{csp_nonce}}">
+    $(document).ready(function () {
+        let addedRows = []; // Store added rows temporarily
+
+        // Function to update dynamic fields based on processflow selection
+        $('#processflowSelect').change(function () {
+            const selectedProcessflowId = $(this).val();
+            const selectedProcessflow = "{% for processflow in processflows %}"
+            "{% if processflow.id == selectedProcessflowId %}"
+            "{{ processflow }}"
+            "{% endif %}"
+            "{% endfor %}";
+            let htmlContent = '';
+
+            // Add parameter name and teardrop number
+            htmlContent += `
+                <div class="form-group">
+                    <label for="parameterName">Parameter Name</label>
+                    <input type="text" id="parameterName" class="form-control" placeholder="Enter Parameter Name">
+                </div>
+                <div class="form-group">
+                    <label for="tearDropNo">Tear Drop No</label>
+                    <input type="text" id="tearDropNo" class="form-control" placeholder="Enter Tear Drop No">
+                </div>
+            `;
+
+            // Add parameter type (Shopfloor, Lab, Visual)
+            htmlContent += `
+                <div class="form-group">
+                    <label for="parameterType">Parameter Type</label>
+                    <select id="parameterType" class="form-control">
+                        <option value="shopfloor">Shopfloor</option>
+                        <option value="lab">Lab</option>
+                        <option value="visual">Visual</option>
+                    </select>
+                </div>
+            `;
+
+            // Show specific fields based on parameter type
+            htmlContent += `
+                <div id="typeSpecificFields">
+                    <!-- Dynamic fields for UCL, LCL, or Manual Status will appear here -->
+                </div>
+            `;
+
+            // Append the fields to the modal body
+            $('#dynamicFields').html(htmlContent);
+
+            // Listen for parameter type change and show relevant inputs
+            $('#parameterType').change(function () {
+                const parameterType = $(this).val();
+                let specificFields = '';
+
+                if (parameterType === 'shopfloor' || parameterType === 'lab') {
+                    specificFields = `
+                        <div class="form-group">
+                            <label for="ucl">UCL</label>
+                            <input type="text" id="ucl" class="form-control" placeholder="Enter UCL">
+                        </div>
+                        <div class="form-group">
+                            <label for="lcl">LCL</label>
+                            <input type="text" id="lcl" class="form-control" placeholder="Enter LCL">
+                        </div>
+                    `;
+                } else if (parameterType === 'visual') {
+                    specificFields = `
+                        <div class="form-group">
+                            <label for="manualStatus">Manual Status</label>
+                            <input type="text" id="manualStatus" class="form-control" placeholder="Enter Manual Status">
+                        </div>
+                    `;
+                }
+
+                // Append specific fields based on selection
+                $('#typeSpecificFields').html(specificFields);
+            });
+        });
+
+        // Add parameter row when "Add Parameter" button is clicked
+        $('#addRowButton').click(function () {
+            const processflowId = $('#processflowSelect').val();
+            const parameterName = $('#parameterName').val();
+            const tearDropNo = $('#tearDropNo').val();
+            const parameterType = $('#parameterType').val();
+            let ucl = $('#ucl').val();
+            let lcl = $('#lcl').val();
+            let manualStatus = $('#manualStatus').val();
+
+            // Make sure all required fields are filled
+            if (!processflowId || !parameterName || !tearDropNo || !parameterType) {
+                alert('Please fill out all required fields.');
+                return;
+            }
+
+            // Add new row to the temporary added rows list
+            addedRows.push({
+                processflowId,
+                parameterName,
+                tearDropNo,
+                parameterType,
+                ucl,
+                lcl,
+                manualStatus
+            });
+
+            // Add new row to the parameter table
+            $('#parameterTableBody').append(`
+                <tr>
+                    <td class="text-center">${processflowId}</td>
+                    <td class="text-center">${tearDropNo}</td>
+                    <td class="text-center">${parameterName}</td>
+                    <td class="text-center">${parameterType}</td>
+                    <td class="text-center">${ucl || ''}</td>
+                    <td class="text-center">${lcl || ''}</td>
+                    <td class="text-center">
+                        <label class="checkbox-container">
+                            <input type="checkbox" name="forEvery24hrs_new">
+                            <span class="checkbox-design"></span>
+                        </label>
+                    </td>
+                    <td class="text-center">
+                        <label class="checkbox-container">
+                            <input type="checkbox" name="productChange_new">
+                            <span class="checkbox-design"></span>
+                        </label>
+                    </td>
+                    <td class="text-center">
+                        <label class="checkbox-container">
+                            <input type="checkbox" name="majorBreakdown_new">
+                            <span class="checkbox-design"></span>
+                        </label>
+                    </td>
+                    <td class="text-center">
+                        <label class="checkbox-container">
+                            <input type="checkbox" name="fourMchange_new">
+                            <span class="checkbox-design"></span>
+                        </label>
+                    </td>
+                </tr>
+            `);
+
+            // Reset fields for next entry but keep the modal open
+            $('#parameterName').val('');
+            $('#tearDropNo').val('');
+            $('#parameterType').val('shopfloor');
+            $('#ucl').val('');
+            $('#lcl').val('');
+            $('#manualStatus').val('');
+        });
+
+        // Clear the fields
+        $('#clearFieldsButton').click(function () {
+            $('#parameterName').val('');
+            $('#tearDropNo').val('');
+            $('#parameterType').val('shopfloor');
+            $('#ucl').val('');
+            $('#lcl').val('');
+            $('#manualStatus').val('');
+        });
+    });
+</script>
+
+{% endblock body %}

@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/Report/foa/foaTable.css' %}">
+
+<h4 class="headd text-center">FOA PRODUCT CHANGE REPORT</h4>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9 p-4" data-aos="fade-up">
+        <div class="card mb-4">
+            <div class="card-header py-3 d-flex flex-row  justify-content-center">
+                <h6 class="m-0 font-weight-bold text-primary">REPORT GENERATION LIST</h6>
+            </div>
+            <div class="table-responsive px-3 pb-3">
+                <table class="table align-items-center table-flush table-hover" id="FoaPC">
+                    <thead>
+                        <tr>
+                            <th class="text-center thSize">Report No</th>
+                            <th class="text-center thSize">Date</th>
+                            <th class="text-center thSize">Actions</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in report_list %}
+                        <tr>
+                            <td class="text-center tdSize">{{ report.report }}</td>
+                            <td class="text-center tdSize">{{ report.date }}</td>
+                            <td class="text-center tdSize">
+                                <a href="{% url 'foaPC_report_detail' processflow.id report.report %}" class="button1 ml-3">View Details</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+<script src="{% static 'internal/js/report/foa/foaTable.js' %}"></script>
+{% endblock %}

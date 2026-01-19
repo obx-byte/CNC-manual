@@ -1,0 +1,144 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/Report/Spc-PartList.css' %}">
+
+
+<link rel="stylesheet" href="{% static 'assets/Plugins/filepond/filepond.css' %}">
+
+<link rel="stylesheet" href="{% static 'internal/css/inward/heatList.css' %}">
+
+
+
+
+<link rel="stylesheet" href="{% static 'internal/css/button-dropdown.css' %}">
+<a href="{% url 'get_invoice_hm' %}" class="btn btn-sm text-white bg-gradient-primary ml-4 mb-3 float-end"> Get Invoice </a>
+<input type="hidden" value="{{ csrf_token }}" id="csrfToken">
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4" data-aos="fade-up">
+                <div class="card-header py-3 d-flex flex-row  justify-content-center">
+                    <h6 class="m-0 font-weight-bold text-primary">HEAT TREATMENT LIST</h6>
+                </div>
+                <div class="table-responsive px-3 pb-3">
+                    <table class="table align-items-center table-flush table-hover" id="HeatTreatmentTable">
+                        <thead>
+                            <tr>
+                                <th class="text-center thSize">Date</th>
+                                <th class="text-center thSize">Heat Treatment Batch No</th>
+                                <th class="text-center thSize">Invoice No</th>
+
+                                <th class="text-center thSize">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for heat in heats %}
+                            <tr>
+                                <td class="text-center tdSize">{{ heat.created_at|date:"M d, Y" }}</td>
+                                <td class="text-center tdSize">{{ heat.charge_number }}</td>
+                                <td class="text-center tdSize">{{ heat.invoice.invoice_number }}</td>
+
+                                <td class="text-center tdSize">
+
+                                    <div class="row justify-content-center">
+
+                                        <a href="{% url 'heatSet' heat_id=heat.id %}" class="btn bg-gradient-primary text-white btn-sm">View</a>
+
+                                        <div class="dropdown ml-3">
+                                            <button class="btn btn-sm btn-primary dropdown-toggle action-button" type="button" id="moreActionsDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                <i class="fas fa-ellipsis-h"></i> More Actions
+                                            </button>
+                                            <div class="dropdown-menu custom-dropdown" aria-labelledby="moreActionsDropdown">
+
+                                                <button id="SupplierInsp" data-heat="{{ heat.id }}" data-PartId="{{ part.id }}" class="dropdown-item">
+                                                    <i class="fas fa-file-alt text-success"></i> Supplier inspection Report
+                                                </button>
+
+                                                <button id="InwardInsp" data-heat="{{ heat.id }}" data-PartId="{{ part.id }}" class="dropdown-item">
+                                                    <i class="fas fa-box-open text-primary"></i> Inward inspection Report
+                                                </button>
+
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Supplier Inspection Modal -->
+<div class="modal fade" id="supplierModal" tabindex="-1" aria-labelledby="supplierModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+
+
+
+        <form id="supplierForm" enctype="multipart/form-data">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload Supplier Inspection Report</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="heat_id" id="supplierHeatId" value="{{ heat.id }}">
+                    <input type="file" name="inspection_file" id="filepondInput1" accept="application/pdf">
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Inward Inspection Modal -->
+<div class="modal fade" id="inwardModal" tabindex="-1" aria-labelledby="inwardModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form id="inwardForm" enctype="multipart/form-data">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload Inward Inspection Report</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="heat_id" id="inwardHeatId" value="{{ heat.id }}">
+                    <input type="file" name="inspection_file" id="filepondInput2" accept="application/pdf" />
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'assets/vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+
+<script src="{% static 'assets/Plugins/filepond/filepond.js' %}"></script>
+<script src="{% static 'assets/Plugins/filepond/filepond-plugin-file-validate-type.min.js' %}"></script>
+<script src="{% static 'internal/js/inward/heatList.js' %}"></script>
+
+{% endblock body %}

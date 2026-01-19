@@ -1,0 +1,126 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block body %}
+
+<style>
+    /* From Uiverse.io by nikk7007 */
+    .button1 {
+        --color: #6777ef;
+        background-color: transparent;
+        border-radius: .3em;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        transition: .5s;
+        border: 1px solid;
+        color: var(--color);
+        z-index: 1;
+    }
+
+    .button1::before,
+    .button1::after {
+        content: '';
+        display: block;
+        width: 50px;
+        height: 50px;
+        transform: translate(-50%, -50%);
+        position: absolute;
+        border-radius: 50%;
+        z-index: -1;
+        background-color: var(--color);
+        transition: 1s ease;
+    }
+
+    .button1::before {
+        top: -1em;
+        left: -1em;
+    }
+
+    .button1::after {
+        left: calc(100% + 1em);
+        top: calc(100% + 1em);
+    }
+
+    .button1:hover::before,
+    .button1:hover::after {
+        height: 410px;
+        width: 410px;
+    }
+
+    .button1:hover {
+        color: rgb(255, 255, 255);
+    }
+
+    .button1:active {
+        filter: brightness(.8);
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-12">
+            <div class="card shadow-lg p-5 rounded">
+                <div class="row align-items-center justify-content-center">
+                    <div class="col-lg-12 text-center">
+                        <h1 class="h3 mb-0 text-gray-800 font-weight-bold">Project Creation</h1>
+                    </div>
+                    <div class="col-lg-12 mt-5">
+                        <form action="" method="post">
+                            {% csrf_token %}
+                            <div class="row">
+
+                                <div class="col-lg-6">
+                                    <label for="Work_center_no" class="form-label font-weight-bold mt-3">Project Title</label>
+                                    <div class="input-group mb-3">
+                                        <input type="text" class="form-control border-primary shadow-sm" id="project_title" name="project_title" placeholder="Enter Project title" required>
+                                    </div>
+                                </div>
+
+
+
+
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="row mt-4">
+                                <div class="col-lg-12 text-center">
+                                    <button type="submit" class="btn button1 shadow-sm" id="submit-btn" style="display: none;">Submit</button>
+                                </div>
+                            </div>
+                        </form>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+<script>
+    $(document).ready(function () {
+        $('input').on('input', function () {
+            let allFilled = true;
+
+            // Check if all input fields in the form have a value
+            $('input').each(function () {
+                if ($(this).val().trim() === '') {
+                    allFilled = false;
+                    return false; // Exit the loop if any field is empty
+                }
+            });
+
+            if (allFilled) {
+                $('#submit-btn').fadeIn(); // Show the button with fade effect
+            } else {
+                $('#submit-btn').fadeOut(); // Hide the button with fade effect
+            }
+        });
+    });
+</script>
+{% endblock body %}

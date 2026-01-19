@@ -1,0 +1,190 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block body %}
+{% load custom_filters %}
+{% load tz %}
+
+<link rel="stylesheet" href="{% static 'internal/components/tabulator.css' %}">
+
+<div class="container-fluid">
+
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white py-2" id="report-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <img src="{% static 'External_files/images/LGB_Logo.png' %}" class="logo LgbLogo" height="40">
+
+                    <h4 class="font-weight-bolder mb-0 text-center">
+                        WORK ORDER REPORT
+                    </h4>
+
+                    <img src="{% static 'External_files/images/Rolon Logo.png' %}" class="logo RolonLogo" height="40">
+                </div>
+
+
+                        <div class="table-responsive small">
+                            <table class="table table-sm table-bordered mb-0">
+                              <tr>
+                        <td class="font-weight-bold text12">Part Number :</td>
+                        <td>{{ work_order.part.part_number }}</td>
+                        <td class="font-weight-bold text12">Plant :</td>
+                        <td>{{ work_order.part.qmsproject.plant }}</td>
+                        <td class="font-weight-bold text12">Work Order Number :</td>
+                        <td>{{ work_order.workOrderNumber }}</td>
+                    </tr>
+
+                    <tr>
+                        <td class="font-weight-bold text12">SAP Material Code :</td>
+                        <td>{{ work_order.part.sapMaterialCode }}</td>
+                        <td class="font-weight-bold text12">Quantity :</td>
+                        <td>{{ work_order.perWorkOrderQuantity }}</td>
+                        <td class="font-weight-bold text12"></td>
+                        <td></td>
+                    </tr>
+                            </table>
+                        </div>
+                    </div>
+
+
+
+
+
+
+                <div class="card-body p-2 border-bottom bg-light print-hide">
+                <div class="form-row align-items-center">
+
+                    <div class="col-md-4">
+                        <input type="text" id="global-search" class="form-control form-control-sm" placeholder="🔍 Search anything...">
+                    </div>
+
+                    <div class="col-md-8 text-right">
+                        <button id="export-xlsx" class="btn btn-success btn-sm">Excel</button>
+                        <button id="export-csv" class="btn btn-primary btn-sm">CSV</button>
+                        <button id="export-pdf" class="btn btn-danger btn-sm">PDF</button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ✅ TABULATOR TABLE -->
+            <div class="card-body p-0">
+                <div id="report-table"></div>
+            </div>
+
+
+            </div>
+        </div>
+
+    </div>
+
+    <link rel="stylesheet" href="{% static 'assets/Plugins/tabulator/css/tabulator.min.css' %}">
+
+
+    <script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+    <script src="{% static 'assets/Plugins/tabulator/js/tabulator.min.js' %}"></script>
+    <script src="{% static 'assets/Plugins/jspdf/jspdf.umd.min.js' %}"></script>
+    <script src="{% static 'assets/Plugins/jspdf/jspdf.plugin.autotable.min.js' %}"></script>
+
+    <script src="{% static 'assets/js/xlsx.full.min.js' %}"></script>
+
+
+    <script src="{% static 'internal/js/report/inprocess/datas/wodetail.js' %}"></script>
+
+    <script nonce="{{csp_nonce}}">
+        document.addEventListener("DOMContentLoaded", function () {
+
+            var tableData = [
+                {% for entry_data in all_entries %}
+        {
+                date: "{{ entry_data.entry.date|default:'-' }}",
+                time: "{{ entry_data.entry.time|default:'-' }}",
+                shift: "{{ entry_data.entry.shift|default:'-' }}",
+                frequency: "{{ entry_data.entry.frequency|default:'-' }}",
+                machine_no: "{{ entry_data.entry.machineNumber|default:'-' }}",
+                inspection_type: "{{ entry_data.entry.InspectionType|default:'-' }}",
+                abnormal: "{{ entry_data.entry.abnormal_situation|default:'-' }}",
+                operator: "{{ entry_data.entry.employee_code|default:'-' }}",
+                inspector: "{{ entry_data.entry.inspection_id|default:'-' }}",
+                inspection_date: "{{ entry_data.entry.inspection_date|default:'-' }}",
+                inspection_time: "{{ entry_data.entry.inspection_time|default:'-' }}",
+                tear_drop: "{{ entry_data.parameter.tear_drop_no|default:'-' }}",
+                parameter: "{{ entry_data.parameter.parameter_name|default:'-' }}",
+                process: "{{ entry_data.process.operation_name|default:'-' }}",
+                type: "{{ entry_data.parameter.inspection_type|default:'-' }}",
+                method: "{{ entry_data.parameter.method_of_inspection|default:'-' }}",
+                usl: "{{ entry_data.parameter.ucl|default:'-' }}",
+                lsl: "{{ entry_data.parameter.lcl|default:'-' }}",
+                observed: "{{ entry_data.entry.actualVal|default:'-' }}",
+                status: "{{ entry_data.entry.status|default:'-' }}",
+                visual: "{{ entry_data.entry.actualStatus|default:'-' }}"
+            },
+            {% endfor %}
+    ];
+
+    var table = new Tabulator("#report-table", {
+	data: tableData,
+	layout: "fitDataStretch",
+	maxHeight: "600px",
+	responsiveLayout: false,
+	resizableColumns: true,
+	movableColumns: true,
+	pagination: "local",
+	paginationSize: 20,
+
+	placeholder: "❌ No records found",
+
+	columns: [
+		{ title: "Date", field: "date" },
+		{ title: "Time", field: "time" },
+		{ title: "Shift", field: "shift" },
+		{ title: "Frequency", field: "frequency" },
+		{ title: "Machine No", field: "machine_no" },
+
+		{ title: "Operator ID", field: "operator" },
+
+		{ title: "Tear Drop No", field: "tear_drop" },
+		{ title: "Parameter", field: "parameter" },
+		{ title: "Process", field: "process" },
+		{ title: "Type", field: "type" },
+		{ title: "Method", field: "method" },
+		{ title: "USL", field: "usl" },
+		{ title: "LSL", field: "lsl" },
+		{ title: "Observed Value", field: "observed" },
+		{
+			title: "Status",
+			field: "status",
+			formatter: function (cell) {
+				var value = cell.getValue();
+				if (value === "OK")
+					return "<span class='text-success font-weight-bold'>OK</span>";
+				if (value === "NOT OK")
+					return "<span class='text-danger font-weight-bold'>NOT OK</span>";
+				return value;
+			},
+		},
+		{
+			title: "Visual Result",
+			field: "visual",
+			formatter: function (cell) {
+				var value = cell.getValue();
+				if (value === "OK")
+					return "<span class='text-success font-weight-bold'>OK</span>";
+				if (value === "NOT OK")
+					return "<span class='text-danger font-weight-bold'>NOT OK</span>";
+				return value;
+			},
+		},
+		{ title: "Inspector ID", field: "inspector" },
+		{ title: "Inspection Date", field: "inspection_date" },
+		{ title: "Inspection Time", field: "inspection_time" },
+		{ title: "Inspection Type", field: "inspection_type" },
+		{ title: "Abnormal Situation", field: "abnormal" },
+	],
+});
+
+
+ });
+    </script>
+    {% endblock body %}

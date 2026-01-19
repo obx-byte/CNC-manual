@@ -1,0 +1,287 @@
+<script nonce="{{csp_nonce}}">
+    document.addEventListener("input", function (event) {
+        if (event.target.matches('input[name="Newucl[]"], input[name="Newlcl[]"]')) {
+            const row = event.target.closest('.row');
+
+            const uclInput = row.querySelector('input[name="Newucl[]"]');
+            const lclInput = row.querySelector('input[name="Newlcl[]"]');
+            const meanInput = row.querySelector('input[name="Newmean[]"]');
+
+            const uclValue = parseFloat(uclInput.value);
+            const lclValue = parseFloat(lclInput.value);
+
+            if (isNaN(uclValue) || isNaN(lclValue)) {
+                meanInput.value = "";
+                return;
+            }
+
+            if (lclValue >= uclValue) {
+                meanInput.value = "";
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Input',
+                    text: 'LCL value must be less than UCL value!',
+                    confirmButtonText: 'OK'
+                });
+
+                if (event.target === lclInput) {
+                    lclInput.value = "";
+                } else {
+                    uclInput.value = "";
+                }
+            } else {
+                const meanValue = (uclValue + lclValue) / 2;
+                meanInput.value = meanValue.toFixed(2);
+            }
+        }
+    });
+
+    document.addEventListener("input", function (event) {
+        if (event.target.matches('input[name="Newucl[]"], input[name="Newlcl[]"]')) {
+            event.target.value = event.target.value.replace(/[^0-9.]/g, '');
+        }
+    });
+
+    $(document).ready(function () {
+
+        $("#SubmitButton").on("click", function (event) {
+            submitProcess(event);
+        });
+
+    });
+
+    function submitProcess(event) {
+        if (event) event.preventDefault();
+
+        const submitButton = document.querySelector('#submit-container button');
+        if (submitButton) submitButton.disabled = true;
+
+        const partno_id = "{{ partnos.id }}";
+
+
+        const plantSelect = document.querySelector('#plantSelect');
+        const plant = plantSelect ? plantSelect.value : '';
+        const sapJobNumber = document.querySelector('input[name="sap_job_number"]')?.value || '';
+
+
+        const controlPlanNo = document.querySelector('input[name="control_plan_no"]')?.value || '';
+        const controlPlanRevNo = document.querySelector('input[name="control_plan_rev_no"]')?.value || '';
+
+        const existingParameters = [];
+        document.querySelectorAll('.existing-parameter').forEach((card) => {
+            const operationName = card.querySelector('input[name="ExistingProcessName[]"]')?.value || '';
+            const description = card.querySelector('input[name="ExistingDescription[]"]')?.value || '';
+            const drawingNumber = card.querySelector('input[name="ExistingComponentNo[]"]')?.value || '';
+            const fiStatus = card.querySelector('input[name="ExistingFiStatus[]"]')?.value || '';
+            const mode = card.querySelector('select[name="ExistingMode[]"]')?.value || '';
+
+            const qcChecked = card.querySelector('input[name="ExistingQcCheckBox[]"]')?.checked || false;
+
+
+            const parameters = [];
+            card.querySelectorAll('.process-control').forEach((row) => {
+                parameters.push({
+                    tearDropNo: row.querySelector('input[name^="ExistingTearDropNo"]')?.value || '',
+                    parameterName: row.querySelector('input[name^="ExistingParameters"]')?.value || '',
+                    inspectionType: row.querySelector('select[name^="ExistingParameterType"]')?.value || '',
+                    methodOfInspection: row.querySelector('input[name^="ExistingInspection"]')?.value || '',
+                    ucl: row.querySelector('input[name^="ExistingUcl"]')?.value || null,
+                    lcl: row.querySelector('input[name^="ExistingLcl"]')?.value || null,
+                    mean: row.querySelector('input[name^="ExistingMean"]')?.value || null,
+                    frequencies: row.querySelector('input[name^="ExistingFrequencies[]"]')?.value || null,
+                    frequencyCriteria: row.querySelector('input[name^="frequencyCriteria[]"]')?.value || null,
+                    isSubmit: row.querySelector('input[name^="ExistingIsSubmit"]')?.checked ? "on" : "",
+                    isQrcChecked: row.querySelector('input[name^="ExistingQrId"]')?.checked ? "on" : "",
+                    isSubmit: row.querySelector('input[name^="ExistingIsSubmit"]')?.checked ? "on" : "",
+                    isQrcChecked: row.querySelector('input[name^="ExistingQrId"]')?.checked ? "on" : "",
+                    manualStatus: row.querySelector('input[name^="ExistingManualStatus"]')?.value || null,
+                    CriticalParameter: row.querySelector('input[name^="ExistingCritical"]')?.checked ? "on" : "",
+                    CriticalParameterType: row.querySelector('select[name^="ExistingCriticalType"]')?.value || null,
+                });
+            });
+
+
+
+            existingParameters.push({ operationName, description, drawingNumber, fiStatus, mode, qcChecked, parameters });
+
+        });
+
+
+
+        const currentParameters = [];
+
+        document.querySelectorAll('.current-parameter').forEach((card) => {
+            const operationName = card.querySelector('input[name="NewProcessName[]"]')?.value || '';
+            const description = card.querySelector('input[name="NewDescription[]"]')?.value || '';
+            const drawingNumber = card.querySelector('input[name="Newdrawingno[]"]')?.value || '';
+            const fiStatus = card.querySelector('input[name="NewFiStatus[]"]')?.value || '';
+            const mode = card.querySelector('select[name="NewMode[]"]')?.value || '';
+
+            const qcChecked = card.querySelector('input[name="NewqcCheckbox[]"]')?.checked || false;
+
+            if (operationName || drawingNumber) {
+                const parameters = [];
+
+                card.querySelectorAll('.ExtraInputContainer1 .input-row1').forEach((row) => {
+                    const tearDropNo = row.querySelector('input[name^="NewTeardropno[]"]')?.value || '';
+                    const parameterName = row.querySelector('input[name^="Newparametername[]"]')?.value || '';
+                    const inspectionType = row.querySelector('select[name^="NewInspectionType[]"]')?.value || '';
+                    const methodOfInspection = row.querySelector('input[name^="Newmethodofinspection[]"]')?.value || '';
+                    const ucl = row.querySelector('input[name^="Newucl[]"]')?.value || null;
+                    const lcl = row.querySelector('input[name^="Newlcl[]"]')?.value || null;
+                    const mean = row.querySelector('input[name^="Newmean[]"]')?.value || null;
+                    const frequencies = row.querySelector('input[name^="Newfrequencies[]"]')?.value || null;
+                    const frequencyCriteria = row.querySelector('input[name^="frequencyCriteria[]"]')?.value || null;
+                    const isSubmit = row.querySelector('input[name^="NewIsSubmit[]"]')?.checked ? "on" : "";
+                    const isQrcChecked = row.querySelector('input[name^="NewQrId[]"]')?.checked ? "on" : "";
+                    const manualStatus = row.querySelector('input[name^="NewmanualStatus[]"]')?.value || null;
+                    const criticalParameter = row.querySelector('input[name^="NewCritical[]"]')?.value || null;
+                    const criticalParameterType = row.querySelector('select[name^="NewCriticalType[]"]')?.value || null;
+
+                    let critical_parameter = "off";
+                    if (critical_parameter_type === "S" || critical_parameter_type === "C" || critical_parameter_type === "M" || critical_parameter_type === "F") {
+                        critical_parameter = "on";
+                    }
+
+
+                    parameters.push({
+                        tearDropNo,
+                        parameterName,
+                        inspectionType,
+                        methodOfInspection,
+                        ucl,
+                        lcl,
+                        mean,
+                        frequencies,
+                        frequencyCriteria,
+                        isSubmit,
+                        isQrcChecked,
+                        manualStatus,
+                        criticalParameter,
+                        criticalParameterType,
+                    });
+                });
+
+                currentParameters.push({
+                    operationName,
+                    description,
+                    drawingNumber,
+                    machineNumbers,
+                    qcChecked,
+                    parameters
+                });
+
+            }
+        });
+
+
+
+
+
+
+        const newParameters = [];
+
+        document.querySelectorAll('#process-container .input-row').forEach((card) => {
+            const operationName = card.querySelector('input[name="NewOperationname[]"]')?.value || '';
+            const description = card.querySelector('input[name="NewDescription[]"]')?.value || '';
+            const drawingNumber = card.querySelector('input[name="Newdrawingno[]"]')?.value || '';
+            const machineNumbers = card.querySelector('textarea[name="NewOperationNoList[]"]')?.value || '';
+            const qcChecked = card.querySelector('input[name="NewqcCheckbox[]"]')?.checked || false;
+
+            if (operationName || drawingNumber) {
+                const parameters = [];
+
+                card.querySelectorAll('.ExtraInputContainer .input-row1').forEach((row) => {
+                    const tearDropNo = row.querySelector('input[name^="NewTeardropno[]"]')?.value || '';
+                    const parameterName = row.querySelector('input[name^="Newparametername[]"]')?.value || '';
+                    const inspectionType = row.querySelector('select[name^="NewInspectionType[]"]')?.value || '';
+                    const methodOfInspection = row.querySelector('input[name^="Newmethodofinspection[]"]')?.value || '';
+                    const ucl = row.querySelector('input[name^="Newucl[]"]')?.value || null;
+                    const lcl = row.querySelector('input[name^="Newlcl[]"]')?.value || null;
+                    const mean = row.querySelector('input[name^="Newmean[]"]')?.value || null;
+                    const frequencies = row.querySelector('input[name^="Newfrequencies[]"]')?.value || null;
+                    const frequencyCriteria = row.querySelector('input[name^="frequencyCriteria[]"]')?.value || null;
+
+                    const manualStatus = row.querySelector('input[name^="NewmanualStatus[]"]')?.value || null;
+                    const criticalParameter = row.querySelector('input[name^="NewCritical[]"]')?.value || null;
+                    const criticalParameterType = row.querySelector('select[name^="NewCriticalType[]"]')?.value || null;
+
+
+                    parameters.push({
+                        tearDropNo,
+                        parameterName,
+                        inspectionType,
+                        methodOfInspection,
+                        ucl,
+                        lcl,
+                        mean,
+                        frequencies,
+                        frequencyCriteria,
+                        manualStatus,
+                        criticalParameter,
+                        criticalParameterType,
+                    });
+                });
+
+                newParameters.push({
+                    operationName,
+                    description,
+                    drawingNumber,
+                    machineNumbers,
+                    qcChecked,
+                    parameters
+                });
+
+            }
+        });
+
+        const payload = {
+            partno_id,
+            plant,
+            sapJobNumber,
+            controlPlanNo,
+            controlPlanRevNo,
+            existingParameters: JSON.stringify(existingParameters),
+            currentParameters: JSON.stringify(currentParameters),
+        };
+
+
+        const headers = {
+            'X-CSRFToken': "{{ csrf_token }}"
+        }
+
+        $.ajax({
+            url: `/updatePlan/${partno_id}/`,
+            type: 'POST',
+            data: payload,
+            headers: headers,
+            success: function (response) {
+                if (response.success) {
+                    Swal.fire({
+                        title: 'Success',
+                        text: response.message,
+                        icon: 'success',
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        window.location.href = response.redirect_url;
+                    });
+                }
+            },
+            error: function () {
+                Swal.fire({
+                    title: 'Error',
+                    text: 'Failed to submit the control plan.',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            },
+            complete: function () {
+                if (submitButton) submitButton.disabled = false; // Re-enable the button
+            }
+        });
+
+
+
+    }
+
+</script>

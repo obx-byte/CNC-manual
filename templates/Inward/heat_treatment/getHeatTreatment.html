@@ -1,0 +1,82 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+<link rel="stylesheet" href="{% static 'internal/css/inward/getInvoice.css' %}">
+<input type="hidden" value="{{ csrf_token }}" id="csrfToken">
+
+<div class="container mt-5">
+    <form id="invoiceForm">
+        <div class="row g-2 justify-content-center align-items-center">
+            <div class="col-md-7">
+                <input type="text" id="invoice_number" class="form-control" placeholder="Enter GRN Number" required>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary">Fetch Invoice</button>
+            </div>
+        </div>
+    </form>
+
+    <div id="sampleData" class="mt-5">
+        <div class="card shadow-sm p-3">
+            <h5 class="mb-3">Invoice Preview</h5>
+
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <label><strong class="respHeadSize">Invoice Number:</strong></label>
+                    <div><span id="preview_invoice_number" class="text-primary fw-semibold respDataSize"></span></div>
+                </div>
+
+                <div class="col-md-3">
+                    <label><strong class="respHeadSize">Vendor Name:</strong></label>
+                    <div><span id="preview_vendor_name" class="text-success fw-semibold respDataSize"></span></div>
+                </div>
+
+                <div class="col-md-3">
+                    <label><strong class="respHeadSize">Invoice Date:</strong></label>
+                    <div><span id="preview_invoice_date" class="text-success fw-semibold respDataSize"></span></div>
+                </div>
+                <div class="col-md-3">
+                    <label><strong class="respHeadSize">Material Description:</strong></label>
+                    <div><span id="preview_material_description" class="text-primary fw-semibold respDataSize"></span></div>
+                </div>
+
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-4">
+                    <h6 class="mb-3 border-bottom headBold">Subcontract Details</h6>
+                    <div id="SubcontractContainer" class="row g-3 respDataSize"></div>
+                </div>
+
+
+            </div>
+
+            <div class="mt-4">
+                <form id="confirmForm">
+                    <div class="row justify-content-center">
+                        <button type="submit" class="btn btn-success">Save Invoice</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="{% static 'assets/Plugins/lottie/lottie-player.js' %}"></script>
+
+    <div id="loading-overlay"></div>
+
+    <div id="loading-spinner">
+        <lottie-player src="{% static 'assets/Plugins/lottie/loader.json' %}" speed="1" loop autoplay></lottie-player>
+    </div>
+
+
+    <div id="invoiceResult" class="mt-4"></div>
+</div>
+
+<script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
+
+<script src="{% static 'internal/js/inward/getHeatTreatment.js' %}"></script>
+
+{% endblock body %}

@@ -1,0 +1,86 @@
+{% load static %}
+
+
+
+<div id="dashboard-data" class="container-fluid my-3">
+    <h3 class="text-center mb-4">Dashboard Data for PartNo: <span class="text-primary">{{part_number}}</span></h3>
+
+    <div class="ml-5">
+        <button type="button" id="allBtn" class="btn btn-primary  filter-btn">All</button>
+        <button type="button" id="dailyBtn" class="btn btn-primary  filter-btn">Daily</button>
+        <button type="button" id="weeklyBtn" class="btn btn-primary  filter-btn">Weekly</button>
+        <button type="button" id="monthlyBtn" class="btn btn-primary  filter-btn">Monthly</button>
+    </div>
+
+
+    <div class="row mt-4 justify-content-around p-3 gap10px">
+        <div class="col-md-7  p-4">
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="card InsideCard bg-gradient-info text-white">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">Total Work Orders</h5>
+                            <p class="card-text h3 counting font-weight-bold" data-count="{{ total_work_orders }}"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card InsideCard  bg-gradient-primary text-white">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">Executed Work Orders</h5>
+                            <p class="card-text h3 counting  font-weight-bold" data-count="{{ executed_work_orders }}"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card InsideCard bg-gradient-warning text-white">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">Total Components</h5>
+                            <p class="card-text h3 counting font-weight-bold" data-count="{{ total_scans }}"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scan Results Cards -->
+            <div class="row mt-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card InsideCard bg-gradient-success text-white">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">OK Components</h5>
+                            <p class="card-text h3 counting font-weight-bold" data-count="{{ ok_count }}"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card InsideCard bg-gradient-danger text-white">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">Rejected Components</h5>
+                            <p class="card-text h3 counting font-weight-bold" data-count="{{ not_ok_count }}"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+        </div>
+
+
+        <div class="col-md-4 ">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="">
+
+                        <div id="chart-container" data-ok="{{ ok_count }}" data-not-ok="{{ not_ok_count }}"></div> <!-- Example for a chart -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
