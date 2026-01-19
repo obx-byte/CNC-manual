@@ -1,0 +1,1 @@
+Add your readme file in the Setup Files pane of the InstallShield IDE.
