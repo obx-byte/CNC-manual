@@ -10,38 +10,38 @@ socket_running = False
 socket_thread = None
 LAST_SOCKET_DATA = None
 camera_lock = threading.Lock()
-cap = cv2.VideoCapture(0)
+cap = cv2.VideoCapture(r"C:\Users\v.hariharasudhan\Pictures\ticket\gear.mp4")
 
 
 cv2.setNumThreads(1)
 cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
 
 
-def get_frame():
-    with camera_lock:
-        ret, frame = cap.read()
-        if not ret:
-            return None
-        return frame
-
-
 # def get_frame():
 #     with camera_lock:
 #         ret, frame = cap.read()
-#         print(frame)
 #         if not ret:
-#             cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-#             ret, frame = cap.read()
-#             if not ret:
-#                 return None
-
+#             return None
 #         return frame
+
+
+def get_frame():
+    with camera_lock:
+        ret, frame = cap.read()
+      
+        if not ret:
+            cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+            ret, frame = cap.read()
+            if not ret:
+                return None
+
+        return frame
 
 
 """ TCP Socket Data Handling """
 
 
-def send_tcp_socket(HOST=" 10.53.51.204", PORT=5000):
+def send_tcp_socket(HOST="192.168.54.178", PORT=5000):
     global LAST_SOCKET_DATA
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

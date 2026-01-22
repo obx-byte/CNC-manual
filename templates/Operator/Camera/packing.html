@@ -1,0 +1,286 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block body %}
+
+
+
+<style nonce="{{ csp_nonce }}">
+
+
+.cam_input {
+    border: 2px solid #ccc;
+    padding: 6px;
+}
+
+.cam_input.valid {
+    border-color: green;
+    background: green;
+    color:white;
+    font-size:1.2rem;
+}
+
+.cam_input.invalid {
+    border-color: red;
+    background: red;
+    color:white;
+    font-size:1.2rem;
+}
+
+</style>
+
+
+<link nonce={{csp_nonce}} rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+
+<script nonce={{csp_nonce}}  src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script nonce={{csp_nonce}} src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+
+
+
+
+
+                            <div id="cameraContainer" class="container-fluid mt-4 " >
+
+                                <!-- Camera data inputs -->
+                                <div id="datafromcamera" class="row g-3 justify-content-center mb-4">
+
+                                    <div class="col-12 col-sm-6 col-md-3">
+                                        <label for="c_number">Charge No:</label>
+                                        <input type="text" class="form-control cam_input"
+                                            id="c_number" placeholder="Charge Number" >
+                                    </div>
+
+                                    <div class="col-12 col-sm-6 col-md-3">
+                                        <label for="b_number">Batch No:</label>
+                                        <input type="text" class="form-control cam_input"
+                                            id="b_number" placeholder="Batch Number" >
+                                    </div>
+
+                                    <div class="col-12 col-sm-6 col-md-3">
+                                        <label for="p_number">Part No:</label>
+                                        <input type="text" class="form-control cam_input"
+                                            id="p_number" placeholder="Part Number" >
+                                    </div>
+
+                                    <div class="col-12 col-sm-6 col-md-3">
+                                        <label for="v_number">Vendor No:</label>
+                                        <input type="text" class="form-control cam_input"
+                                            id="v_number" placeholder="Vendor Number" >
+                                    </div>
+
+                                </div>
+
+
+                                <button id="clickevent">Click Sweetalert</button>
+
+                                <!-- Live camera -->
+                                <div class="row">
+                                    <div class="col-12">
+                                        <h4 class="text-center">MPI IMAGE</h4>
+
+                                        <div class="ratio ratio-16x9">
+                                                    <div id="imageWrapper"
+                                                        class="d-flex justify-content-center align-items-center"
+                                                        style="height:400px; display:none;">
+                                                        <img id="verifyImage"
+                                                            style="max-height:100%; max-width:100%; object-fit:contain;"
+                                                            alt="Captured Image">
+                                                    </div>
+                                                </div>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+
+
+
+
+
+<!-- Camera Inspection Details
+
+{% comment %} Toast Message {% endcomment %} -->
+<div id="statusToast" class="toast text-white" role="alert" aria-live="assertive" aria-atomic="true" data-delay="3000" style="position: fixed; top: 20px; right: 20px; z-index: 9999;">
+
+    <div class="toast-body text-center" id="toastMessage">
+
+    </div>
+</div>
+
+
+<!-- {% comment %} Modal For Ok or Not Ok {% endcomment %} -->
+
+<div class="modal fade"  id="previewModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Image</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body text-center">
+                <img id="previewImage" class="img-fluid rounded border " style="max-height: 60vh;">
+                <p class="mt-3">Check this image?</p>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success" id="okBtn">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+<script nonce="{{ csp_nonce }}">
+
+
+
+
+
+let tempImageBase64 = null;
+let isCapturing = false;
+let canCapture = true;
+let isModalOpen = false;
+let socketLocked = false;
+
+
+
+$(document).ready(function () {
+
+
+    $("#clickevent").click(function(){
+        Swal.fire({
+  title: 'Packing Review Failed',
+  text: 'Please do the MPI process and then packing.',
+  icon: 'error',
+  confirmButtonText: 'OK'
+})
+    })
+    function allInputsFilled() {
+    return $("#c_number").val().trim() !== "" &&
+           $("#b_number").val().trim() !== "" &&
+           $("#p_number").val().trim() !== "" &&
+           $("#v_number").val().trim() !== "";
+}
+
+function toggleImage() {
+    if (allInputsFilled()) {
+        $("#imageWrapper").show();
+        $("#verifyImage").attr(
+            "src",
+            "{% url 'db_image' %}"
+        );
+    } else {
+        $("#imageWrapper").hide();
+        console.error("No Image Found ")
+    }
+}
+
+
+
+   function clearInputs() {
+    $("#c_number, #b_number, #p_number, #v_number").val("");
+    $(".cam_input").removeClass("valid invalid");
+    toggleImage();
+}
+
+    
+    
+    setInterval(function(){
+
+   
+
+        $.ajax({
+            url: "{% url 'camera_data' %}",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify({}),  
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}"
+            },
+            success: function (res) {
+
+                if (socketLocked) return;
+
+                if (res.status === "waiting"){
+                    canCapture = false; 
+                    clearInputs()
+                    return;
+                }
+
+          
+               
+                if (res.status === "ok") {
+
+                    $("#c_number").val(res.charge_code);
+                    $("#b_number").val(res.batch_code);
+                    $("#p_number").val(res.part_code);
+                    $("#v_number").val(res.vendor_code);
+
+                    $(".cam_input").addClass("valid").removeClass("invalid");
+
+                    socketLocked = true;  
+                    canCapture = true;
+                     toggleImage();
+                }
+
+                else if (res.status === "duplicate") {
+                    $("#c_number").val(res.charge_code);
+                    $("#b_number").val(res.batch_code);
+                    $("#p_number").val(res.part_code);
+                    $("#v_number").val(res.vendor_code);
+                    $(".cam_input").addClass("invalid").removeClass("valid");
+    
+                    canCapture = false;
+                     toggleImage(); 
+                }
+
+            },
+            error: function (err) {
+                console.error("AJAX error:", err);
+            }
+        });
+
+    }, 2000); 
+});
+</script>
+
+
+
+
+<script nonce={{csp_nonce}}>
+
+                document.ready(function(){
+                    $.ajax({
+                        url:"{% url 'db_image'%}",
+                        method:"GET",
+                        
+
+                    })
+                })
+
+
+
+</script>
+
+
+
+
+
+
+{% endblock body %}

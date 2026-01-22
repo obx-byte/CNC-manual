@@ -27,13 +27,14 @@ def UpdateParameter(request):
     if request.method == "POST":
         work_order_id = request.POST.get("work_order_id")
         employee_code = request.POST.get("employee_code")
+        print(work_order_id)
         user_ip = request.POST.get("user_ip")
 
         try:
             work_order = WorkOrderNumber.objects.get(workOrderNumber=work_order_id).id
         except WorkOrderNumber.DoesNotExist:
             return JsonResponse(
-                {"status": "error", "message": "Work order not found."}, status=404
+                {"status": "success", "message": "Work order not found."}, status=404
             )
         bg_process = BackgroundProcess.objects.get(client_ip=user_ip)
         bg_process.force_stop = False
