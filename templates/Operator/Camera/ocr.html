@@ -27,6 +27,16 @@
     font-size:1.2rem;
 }
 
+.cam_input.warning {
+    border-color: tomato;   
+    background: #ffc107;
+    color: black;
+    font-size: 1.2rem;
+}
+
+
+
+
 </style>
 
 
@@ -165,11 +175,11 @@ $(document).ready(function () {
 
                 $(".cam_input").removeClass("valid invalid");
             }
-    
-    
-    setInterval(function(){
+ 
 
-   
+ setInterval(function(){
+
+                
 
         $.ajax({
             url: "{% url 'camera_data' %}",
@@ -181,15 +191,22 @@ $(document).ready(function () {
             },
             success: function (res) {
 
-                if (socketLocked) return;
-
-
-
-                if (res.status === "waiting"){
-                    canCapture = false; 
-                    clearInputs()
+                if (socketLocked) {
+                    console.warn("Socket locked — skipping update");
                     return;
-                }
+                        }
+
+
+
+
+               if (res.status === "waiting") {
+                        if (!socketLocked) {
+                            canCapture = false;
+                            clearInputs();
+                        }
+                        return;
+                    }
+
 
           
                
@@ -201,9 +218,36 @@ $(document).ready(function () {
                     $("#v_number").val(res.vendor_code);
 
                     $(".cam_input").addClass("valid").removeClass("invalid");
+                     const batchVal = $("#b_number").val().trim();
+                     const partVal = $("#p_number").val().trim();
 
-                    socketLocked = true;  
-                    canCapture = true;
+                    const batchValid = /^\d{4}$/.test(batchVal);
+                    const partValid = /^[A-Z]\d{2}$/.test(partVal);
+
+                    console.log("CHECK:", partVal, partVal.length, partValid);
+
+                   
+                    if (batchValid && partValid && partVal.length === 3) {
+                        if (!socketLocked) {
+                            console.warn("Socket LOCKED — regex valid");
+                            socketLocked = true;
+                            canCapture = true;
+                           
+
+
+
+                        }
+                    } else {
+                        console.warn("Regex NOT valid — socket NOT locked");
+                         $(".cam_input")
+                                .addClass("warning")
+                                .removeClass("valid invalid");
+
+
+                        canCapture = false;
+                    }
+
+                   
                 }
 
                 else if (res.status === "duplicate") {
@@ -241,9 +285,26 @@ $(document).ready(function () {
     
  
 $(document).on("keydown", function (e) {
-    if (e.key !== "Enter") return;
+   
+   const bValid = /^\d{4}$/.test($("#b_number").val());
+   const pValid = /^[A-Z]\d{2}$/.test($("#p_number").val());
 
+
+
+   console.warn(bValid,pValid)
+    if (  e.key !== "Enter") return;
+
+
+
+     if (!bValid || !pValid) {
+        console.warn("Inputs invalid — Enter blocked");
+        return;
+    }
+                    
     e.preventDefault();
+
+
+    console.warn("Enter Trigger Every Time ")
 
    
     if (isModalOpen) {

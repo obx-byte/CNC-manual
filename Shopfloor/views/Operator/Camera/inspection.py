@@ -19,7 +19,7 @@ from Shopfloor.models.WoModels import WorkOrderNumber
 
 from .camera import LAST_SOCKET_DATA, cap, get_frame, paused
 
-
+"""    File Structures """
 
 BASE_HOME = os.path.expanduser("~") 
 IMAGE_DIR = os.path.join(BASE_HOME, "Documents", "dist", "images")
@@ -368,37 +368,38 @@ def camera_save(request):
 
 
 
-
-
-
-
 def get_image(request):
-    # batch_no=request.GET.get("b_number")
-    # part_no=request.GET.get("p_number")
-    batch_no="2705"
-    part_no="Y25"
+    # batch_no = request.GET.get("b_number")
+    # part_no = request.GET.get("p_number")
 
-    obj =MpiInspection.objects.filter(batch_code=batch_no,part_code=part_no,status="OK").first()
+    obj = MpiInspection.objects.filter(
+        batch_code="7101",
+        part_code="D25",
+        status="OK"
+    ).first()
+    print(obj)
     if not obj or not obj.image:
-        return JsonResponse({"status":False})
+        return JsonResponse({
+            "status": False,
+            "message": "Not Checking Mpi Inspection"
+        })
 
-  
     img_array = np.frombuffer(obj.image, dtype=np.uint8)
-
-
     frame = cv2.imdecode(img_array, cv2.IMREAD_COLOR)
-    if frame is None:
-        return HttpResponse(status=500)
-
 
     success, buffer = cv2.imencode(".jpg", frame)
+
     if not success:
-        return HttpResponse(status=500)
+        return JsonResponse({
+            "status": False,
+            "message": "Image encode failed"
+        })
 
-    return HttpResponse(
-        buffer.tobytes(),
-        content_type="image/jpeg"
-    )
+    image_url = base64.b64encode(buffer).decode("utf-8")
 
+    return JsonResponse({
+        "status": True,
+        "image_base64": image_url
+    })
 
 

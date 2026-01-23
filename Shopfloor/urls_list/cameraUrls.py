@@ -24,7 +24,7 @@ urlpatterns = [
     path("camera/save/", camera_save, name="camera_save"),
     path("camera/",camera_screen,name="camera_home"),
     path("packing/",packing_review,name="packing"),
-    path("db-image/", get_image, name="db_image")
+    path("cam_image/", get_image, name="db_image")
 
     
 ]

@@ -27,6 +27,22 @@
     font-size:1.2rem;
 }
 
+
+.cam_input.warning {
+    border-color: tomato;   
+    background: #ffc107;
+    color: black;
+    font-size: 1.2rem;
+}
+
+.wide-confirm-btn {
+    width: 250px;     
+    font-size: 16px;  
+    padding: 12px 0;  
+}
+
+
+
 </style>
 
 
@@ -73,23 +89,15 @@
                                 </div>
 
 
-                                <button id="clickevent">Click Sweetalert</button>
+                          
 
                                 <!-- Live camera -->
                                 <div class="row">
                                     <div class="col-12">
                                         <h4 class="text-center">MPI IMAGE</h4>
 
-                                        <div class="ratio ratio-16x9">
-                                                    <div id="imageWrapper"
-                                                        class="d-flex justify-content-center align-items-center"
-                                                        style="height:400px; display:none;">
-                                                        <img id="verifyImage"
-                                                            style="max-height:100%; max-width:100%; object-fit:contain;"
-                                                            alt="Captured Image">
-                                                    </div>
-                                                </div>
-
+                                        <div class="ratio ratio-16x9" id="main_image">
+                                              
                                         </div>
 
                                     </div>
@@ -103,40 +111,6 @@
 
 
 
-<!-- Camera Inspection Details
-
-{% comment %} Toast Message {% endcomment %} -->
-<div id="statusToast" class="toast text-white" role="alert" aria-live="assertive" aria-atomic="true" data-delay="3000" style="position: fixed; top: 20px; right: 20px; z-index: 9999;">
-
-    <div class="toast-body text-center" id="toastMessage">
-
-    </div>
-</div>
-
-
-<!-- {% comment %} Modal For Ok or Not Ok {% endcomment %} -->
-
-<div class="modal fade"  id="previewModal" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Confirm Image</h5>
-                <button type="button" class="close" data-dismiss="modal">
-                    <span>&times;</span>
-                </button>
-            </div>
-
-            <div class="modal-body text-center">
-                <img id="previewImage" class="img-fluid rounded border " style="max-height: 60vh;">
-                <p class="mt-3">Check this image?</p>
-            </div>
-
-            <div class="modal-footer">
-                <button class="btn btn-success" id="okBtn">OK</button>
-            </div>
-        </div>
-    </div>
-</div>
 
 
 
@@ -146,10 +120,10 @@
 
 
 
+
+
+   
 <script nonce="{{ csp_nonce }}">
-
-
-
 
 
 let tempImageBase64 = null;
@@ -163,47 +137,102 @@ let socketLocked = false;
 $(document).ready(function () {
 
 
-    $("#clickevent").click(function(){
-        Swal.fire({
-  title: 'Packing Review Failed',
-  text: 'Please do the MPI process and then packing.',
-  icon: 'error',
-  confirmButtonText: 'OK'
-})
-    })
-    function allInputsFilled() {
-    return $("#c_number").val().trim() !== "" &&
-           $("#b_number").val().trim() !== "" &&
-           $("#p_number").val().trim() !== "" &&
-           $("#v_number").val().trim() !== "";
+function PackingReviewImage() {
+
+    $.ajax({
+        url: "{% url 'db_image' %}",
+        type: "GET",
+        data: {
+            b_number: $("#b_number").val(),
+            p_number: $("#p_number").val()
+        },
+
+        success: function (response) {
+
+          
+
+            
+            if (!response.image_base64) {
+                                Swal.fire({
+                                icon: "error",
+                                title: "Packing Review Failed",
+                                text: "The MPI process is still not completed, so the packing review cannot proceed.",
+                                confirmButtonText: "OK"
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    clearInputs();   
+                                     socketLocked = false;
+                                    canCapture = false;
+                                }
+                            });
+
+
+               
+
+            }
+
+       
+            let imgSrc = "data:image/jpeg;base64," + response.image_base64;
+
+            
+            if (response.status === true) {
+                Swal.fire({
+                    imageUrl: imgSrc,
+                    imageHeight: 700,
+                    imageWidth: 1000,
+                    imageAlt: "Captured Image",
+                    allowOutsideClick: false,
+                    confirmButtonText: "OK",
+                    customClass: {
+                        confirmButton: "wide-confirm-btn"
+                        }
+                }).then((res)=>{
+                    if (res.isConfirmed){
+                         clearInputs();  
+                        socketLocked = false;
+                        canCapture = false;
+
+                    }
+                     
+                })
+            }
+
+          
+            $("#main_image").html(`
+                <div id="imageWrapper" class="d-flex justify-content-center align-items-center" style="height:400px;">
+                    <img id="verifyImage"
+                        src="${imgSrc}"
+                        style="max-height:100%; max-width:100%; object-fit:contain;"
+                        alt="Captured Image">
+                </div>
+            `);
+        },
+
+        error: function (err) {
+            console.error("AJAX FAILED:", err);
+        }
+    });
 }
 
-function toggleImage() {
-    if (allInputsFilled()) {
-        $("#imageWrapper").show();
-        $("#verifyImage").attr(
-            "src",
-            "{% url 'db_image' %}"
-        );
-    } else {
-        $("#imageWrapper").hide();
-        console.error("No Image Found ")
-    }
-}
+
+
+      
 
 
 
-   function clearInputs() {
-    $("#c_number, #b_number, #p_number, #v_number").val("");
-    $(".cam_input").removeClass("valid invalid");
-    toggleImage();
-}
+    function clearInputs() {
+                $("#c_number").val("");
+                $("#b_number").val("");
+                $("#p_number").val("");
+                $("#v_number").val("");
 
-    
-    
-    setInterval(function(){
+                $(".cam_input").removeClass("valid invalid");
+            }
+ 
 
-   
+ setInterval(function(){
+
+                
 
         $.ajax({
             url: "{% url 'camera_data' %}",
@@ -215,13 +244,19 @@ function toggleImage() {
             },
             success: function (res) {
 
-                if (socketLocked) return;
-
-                if (res.status === "waiting"){
-                    canCapture = false; 
-                    clearInputs()
+                if (socketLocked) {
+                    console.warn("Socket locked — skipping update");
                     return;
-                }
+                        }
+
+               if (res.status === "waiting") {
+                        if (!socketLocked) {
+                            canCapture = false;
+                            clearInputs();
+                        }
+                        return;
+                    }
+
 
           
                
@@ -233,22 +268,39 @@ function toggleImage() {
                     $("#v_number").val(res.vendor_code);
 
                     $(".cam_input").addClass("valid").removeClass("invalid");
+                     const batchVal = $("#b_number").val().trim();
+                     const partVal = $("#p_number").val().trim();
 
-                    socketLocked = true;  
-                    canCapture = true;
-                     toggleImage();
+                    const batchValid = /^\d{4}$/.test(batchVal);
+                    const partValid = /^[A-Z]\d{2}$/.test(partVal);
+
+                    console.log("CHECK:", partVal, partVal.length, partValid);
+
+                   
+                    if (batchValid && partValid && partVal.length === 3) {
+                        if (!socketLocked) {
+                            console.warn("Socket LOCKED — regex valid");
+                            PackingReviewImage()
+                            socketLocked = true;
+                            canCapture = true;
+                           
+
+
+
+                        }
+                    } else {
+                        console.warn("Regex NOT valid — socket NOT locked");
+                         $(".cam_input")
+                                .addClass("warning")
+                                .removeClass("valid invalid");
+
+
+                        canCapture = false;
+                    }
+
+                   
                 }
 
-                else if (res.status === "duplicate") {
-                    $("#c_number").val(res.charge_code);
-                    $("#b_number").val(res.batch_code);
-                    $("#p_number").val(res.part_code);
-                    $("#v_number").val(res.vendor_code);
-                    $(".cam_input").addClass("invalid").removeClass("valid");
-    
-                    canCapture = false;
-                     toggleImage(); 
-                }
 
             },
             error: function (err) {
@@ -257,25 +309,9 @@ function toggleImage() {
         });
 
     }, 2000); 
-});
-</script>
 
 
-
-
-<script nonce={{csp_nonce}}>
-
-                document.ready(function(){
-                    $.ajax({
-                        url:"{% url 'db_image'%}",
-                        method:"GET",
-                        
-
-                    })
-                })
-
-
-
+})
 </script>
 
 
