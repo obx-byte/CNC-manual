@@ -25,7 +25,7 @@
      
 
 
-    <div class="card shadow-sm">
+    <div class="card shadow-sm">                
 
         <div class="card-header bg-white py-2" id="report-header">
             <div class="d-flex justify-content-between align-items-center">
@@ -90,14 +90,18 @@
         <div class="card-body p-2 border-bottom bg-light print-hide">
             <div class="form-row align-items-center">
 
-                <div class="col-md-4">
+                <div class="col-md-4 " style="display:flex;">
                     <input type="text" id="global-search" class="form-control form-control-sm" placeholder="🔍 Search anything...">
+
+                    
+
+                    
                 </div>
 
                 <div class="col-md-8 text-right">
-                    <button id="export-xlsx" class="btn btn-success btn-sm">Excel</button>
-                    <button id="export-csv" class="btn btn-primary btn-sm">CSV</button>
-                    <button id="export-pdf" class="btn btn-danger btn-sm">PDF</button>
+                    <button id="cam-xlsx" class="btn btn-success btn-sm">Excel</button>
+                 
+                    <button id="cam-pdf" class="btn btn-danger btn-sm">PDF</button>
                 </div>
 
             </div>
@@ -117,6 +121,122 @@
 
  <script nonce="{{csp_nonce}}">
         document.addEventListener("DOMContentLoaded", function () {
+  
+async function toBase64(url) {
+    const res = await fetch(url);
+    const blob = await res.blob();
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.readAsDataURL(blob);
+    });
+}
+
+
+$("#cam-xlsx").click(function () {
+
+
+
+
+    const visibleColumns = table
+        .getColumns()
+        .filter((col) => col.isVisible())
+        .map((col) => col.getField());
+
+    const filteredData = table.getData("active");
+
+    if (!filteredData.length) {
+        alert("No data available to export.");
+        return;
+    }
+
+    table.download("xlsx", "Part_Wise_Report.xlsx", {
+        sheetName: "Report",
+        columns: visibleColumns,
+    });
+});
+$("#cam-pdf").click(async function () {
+
+    console.log("PDF Export Started");
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF("l", "mm", "a4");
+
+    const rows = table.getData("active");
+
+    if (!rows.length) {
+        alert("No data available");
+        return;
+    }
+
+    const visibleColumns = table.getColumns()
+        .filter(col => col.isVisible())
+        .map(col => ({
+            field: col.getField(),
+            title: col.getDefinition().title
+        }));
+
+    const head = [visibleColumns.map(col => col.title)];
+
+    // Build table body (hide base64 text)
+    const body = rows.map(row =>
+        visibleColumns.map(col => {
+            if (col.field.toLowerCase().includes("image")) {
+                return ""; // blank cell for image
+            }
+            return row[col.field] ?? "";
+        })
+    );
+
+    doc.autoTable({
+        head,
+        body,
+        styles: { fontSize: 7 },
+        didDrawCell: function (data) {
+
+          
+            if (data.section !== "body") return;
+
+            const colField = visibleColumns[data.column.index]?.field;
+            const rowIndex = data.row.index;
+
+            // Safety check
+            if (!rows[rowIndex] || !colField) return;
+
+            // Only handle image columns
+            if (colField.toLowerCase().includes("image")) {
+                const imgBase64 = rows[rowIndex][colField];
+
+                if (imgBase64 && imgBase64.startsWith("data:image")) {
+                    try {
+                        doc.addImage(
+                            imgBase64,
+                            "JPEG",
+                            data.cell.x + 2,
+                            data.cell.y + 2,
+                            22,
+                            16
+                        );
+                    } catch (e) {
+                        console.warn("Image render failed", e);
+                    }
+                }
+            }
+        }
+    });
+
+    doc.save("Part_Wise_Report.pdf");
+});
+
+
+
+
+
+
+
+
+
+
 
     var tableData = [
         {% for report in reports %}
@@ -131,11 +251,11 @@
             image: "data:image/jpeg;base64,{{ report.image_b64 }}",
             front_mpi: "data:image/jpeg;base64,{{ report.front_mpi }}",
             back_mpi: "data:image/jpeg;base64,{{ report.back_mpi }}",
-            status:" {{ report.status|escapejs }}",
+            status:"    {{ report.status|escapejs }}".trim(),
         },
         {% endfor %}
     ];
-
+        console.log(tableData)
     var table = new Tabulator("#report-table", {
         data: tableData,
         layout: "fitDataStretch",
@@ -242,6 +362,7 @@
                 field: "status",
                 formatter: function (cell) {
                     var value = cell.getValue();
+                    console.log(value)
                     
                     if (/^ok$/i.test(value))
                         return "<span class='text-success font-weight-bold'>OK</span>";
@@ -264,8 +385,17 @@
             },
         ],
     });
+
+
+
+   
 });
     </script>
+
+
+
+  
+
 
 
 

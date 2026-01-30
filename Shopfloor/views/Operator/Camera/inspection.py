@@ -311,7 +311,7 @@ def check_mpi_images(batchno, partno):
 
 
 
-""" Saved Camera Image + Camera"""
+""" Saved Camera Image """
 
 
 @csrf_exempt
@@ -366,15 +366,15 @@ def camera_save(request):
 
 
 
-
+"""   Get Image From Db to screen """
 
 def get_image(request):
-    # batch_no = request.GET.get("b_number")
-    # part_no = request.GET.get("p_number")
+    batch_no = request.GET.get("b_number")
+    part_no = request.GET.get("p_number")
 
     obj = MpiInspection.objects.filter(
-        batch_code="7101",
-        part_code="D25",
+        batch_code=batch_no,
+        part_code=part_no,
         status="OK"
     ).first()
     print(obj)

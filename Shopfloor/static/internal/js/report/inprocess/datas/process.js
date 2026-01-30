@@ -168,6 +168,8 @@ async function toBase64(url) {
 }
 
 $("#export-xlsx").click(function () {
+
+
     const visibleColumns = table
         .getColumns()
         .filter((col) => col.isVisible())
