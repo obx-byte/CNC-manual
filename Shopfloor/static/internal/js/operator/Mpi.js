@@ -5,7 +5,7 @@ var step = 0;
 
 // ---------- For Testing Only ----------
 const TEST_EMPLOYEE_CODE = "1000124877"; // Hardcoded employee code
-const TEST_WORK_ORDER_ID = "05W347347357"; // Hardcoded work order QR
+const TEST_WORK_ORDER_ID = "1218"; // Hardcoded work order QR
 const AUTO_TEST = true; // set false to disable auto simulation
 // --------------------------------------
 
@@ -33,7 +33,7 @@ function processScannedCode() {
             success: function (response) {
                 if (response.valid) {
                     qrResult.innerHTML = `
-						<span>Employee Code Verified! Now Scan the Work Order QR Code.</span>
+						<span>Employee Code Verified! Now Scan the Part Number QR Code.</span>
 						<img src="${scanQrConfig.workQrImg}" alt="Success" />
 					`;
                     qrResult.classList.remove("loading");
@@ -66,7 +66,7 @@ function processScannedCode() {
         $form.append(
             $("<input>").attr({
                 type: "text",
-                name: "work_order_id",
+                name: "part_number_id",
                 value: scannedCode,
             })
         );
@@ -114,7 +114,7 @@ window.onload = () => {
 
     // Simulate employee scan
     if (AUTO_TEST) {
-        console.log("Simulating scan for testing...");
+        console.log("Simulating scan for testing... It Workorder Render Success Fully ");
         setTimeout(() => simulateScan(TEST_EMPLOYEE_CODE), 1500);
     }
 };

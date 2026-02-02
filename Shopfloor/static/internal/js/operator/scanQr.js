@@ -25,6 +25,7 @@ function handleQRInput(event) {
 					},
 					headers: { "X-CSRFToken": scanQrConfig.csrfToken },
 					success: function (response) {
+						
 						if (response.valid) {
 							qrResult.innerHTML = `
                                 <span>Employee Code Verified! Now Scan the Work Order QR Code.</span>

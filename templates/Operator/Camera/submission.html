@@ -7,22 +7,104 @@
 
 
 
+<style nonce="{{ csp_nonce }}">
 
 
+.cam_input {
+    border: 2px solid #ccc;
+    padding: 6px;
+}
+
+.cam_input.valid {
+    border-color: green;
+    background: green;
+    color:white;
+    font-size:1.2rem;
+}
+
+.cam_input.invalid {
+    border-color: red;
+    background: red;
+    color:white;
+    font-size:1.2rem;
+}
+
+.cam_input.warning {
+    border-color: tomato;   
+    background: #ffc107;
+    color: black;
+    font-size: 1.2rem;
+}
 
 
+</style>
+
+
+<link nonce={{csp_nonce}} rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+
+<script nonce={{csp_nonce}}  src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script nonce={{csp_nonce}} src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 
 
 <div class="row ml-5">
     <div class="col-sm-3">
         <input type="text" class="pl-3 form-control" id="processQrCodeInput" autofocus autocomplete="off" placeholder="Scan Process QR">
 
+
+
+    </div>
+
+
+         <input type="hidden" id="partnumber" value="{{ part_number_id }}" />
+        <input type="hidden" id="employeeCode" value="{{employee_code}}"/>
+</div>
+
+
+<!-- Camera Inspection Details
+
+{% comment %} Toast Message {% endcomment %} -->
+<div id="statusToast" class="toast text-white" role="alert" aria-live="assertive" aria-atomic="true" data-delay="3000" style="position: fixed; top: 20px; right: 20px; z-index: 9999;">
+
+    <div class="toast-body text-center" id="toastMessage">
+
     </div>
 </div>
+
+
+
+
+<!-- {% comment %} Modal For Ok or Not Ok {% endcomment %} -->
+
+<div class="modal fade"  id="previewModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Image</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body text-center">
+                <img id="previewImage" class="img-fluid rounded border " style="max-height: 60vh;">
+                <p class="mt-3">Check this image?</p>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="notOkBtn">Not OK</button>
+                <button class="btn btn-success" id="okBtn">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 
 <div class="row p-2 ml-3">
     <div class="col-sm-5 pt-0 mt-0">
         <div id="parameterList"></div>
+        <div id="ajaxPageContent"></div>
     </div>
 </div>
 <script src="{% static 'assets/vendor/jquery/jquery.min.js' %}"></script>
@@ -32,6 +114,8 @@
 
 
 <script nonce="{{csp_nonce}}">
+
+    
 
     window.addEventListener("unload", function () {
         const url = "{% url 'stop_process' %}";
@@ -56,35 +140,42 @@
         scanTimeout = setTimeout(function () {
             let qrCodeValue = $('#processQrCodeInput').val();
 
+            let employee_code=$("#employeeCode").val()
+            let part_number=$("#partnumber").val()
+
+
+
+          
+            
+
             $.ajax({
                 type: 'POST',
                 url: '{% url "camera_process_check" %}',
                 data: {
                     'qr_code_value': "d274f050-8ba9-4845-ba36-f0fcb39659e1",
-                    'workorder_id': "{{ work_order_id }}",
+                    'part_number_id':part_number,
+                    'employee_code':employee_code,
                     'csrfmiddlewaretoken': '{{ csrf_token }}',
                     'user_ip': '{{ user_ip }}'
                 },
                 success: function (data) {
-
 
                
                     if (data.success) {
                         $("#processQrcode").hide();
                         $("#ParameterShow").removeClass('d-none');
                         $("#processQrCodeInput").hide();
-                            
-                            const ocr={% url 'camera_home'%}
-                            const pack={% url 'packing'%}
-                        $("#parameterList").html(`
-                                <div style="display:flex; gap:40px; justify-content:center; width:100%;">
-                                    <a class="btn btn-primary text-white"  href=${ocr}>OCR And Crack </a>
-                                    <a class="btn btn-primary text-white" href=${pack}> Packing Review</a>
-                                </div>
+                           
+                    const ocrUrl = "{% url 'camera_home' %}";
+                    const packUrl = "{% url 'packing' %}";
 
+                $("#parameterList").html(`
+                    <div style="display:flex; gap:40px; justify-content:center; width:100%;">
+                        <button id="ocr_inspection">Ocr and Crack</button>
+                        <button id="packing">Packing Review</button>
+                    </div>
+                `);
 
-
-                        `)
 
                     }
                     else{
@@ -100,7 +191,621 @@
             });
         }, 400); // delay for input debounce
     }
+
+function loadAjaxPage(url) {
+    $.ajax({
+        url: url,
+        type: "GET",
+        beforeSend: function () {
+            $("#ajaxPageContent").html("<p>Loading...</p>");
+        },
+        success: function (response) {
+            console.log(response)
+            $("#ajaxPageContent").html(response);
+        },
+        error: function () {
+            alert("Failed to load content");
+        }
+    });
+}
+
+
+
+
+$(document).on("click", "#ocr_inspection", function () {
+    $("#parameterList").hide();
+    loadAjaxPage("{% url 'camera_home' %}");
+});
+
+$(document).on("click", "#packing", function () {
+    $("#parameterList").hide();
+    loadAjaxPage("{% url 'packing' %}");
+});
+
+
 </script>
+
+
+
+
+
+
+
+
+<script nonce="{{ csp_nonce }}">
+
+
+
+
+    
+let tempImageBase64 = null;
+let isCapturing = false;
+let canCapture = true;
+let isModalOpen = false;
+let socketLocked = false;
+
+
+
+$(document).ready(function () {
+
+
+
+    function clearInputs() {
+                $("#c_number").val("");
+                $("#b_number").val("");
+                $("#p_number").val("");
+                $("#v_number").val("");
+
+                $(".cam_input").removeClass("valid invalid");
+            }
+ 
+
+ setInterval(function(){
+
+                
+
+        $.ajax({
+            url: "{% url 'camera_data' %}",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify({}),  
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}"
+            },
+            success: function (res) {
+
+
+
+            
+                if (socketLocked) {
+                    console.warn("Socket locked — skipping update");
+                    return;
+                        }
+
+
+
+
+               if (res.status === "waiting") {
+                        if (!socketLocked) {
+                            canCapture = false;
+                            clearInputs();
+                        }
+                        return;
+                    }
+
+
+          
+               
+                if (res.status === "ok") {
+
+                    $("#c_number").val(res.charge_code);
+                    $("#b_number").val(res.batch_code);
+                    $("#p_number").val(res.part_code);
+                    $("#v_number").val(res.vendor_code);
+
+                    $(".cam_input").addClass("valid").removeClass("invalid");
+                     const batchVal = $("#b_number").val().trim();
+                     const partVal = $("#p_number").val().trim();
+
+                    const batchValid = /^\d{4}$/.test(batchVal);
+                    const partValid = /^[A-Z]\d{2}$/.test(partVal);
+
+                    console.log("CHECK:", partVal, partVal.length, partValid);
+
+                   
+                    if (batchValid && partValid && partVal.length === 3) {
+                        if (!socketLocked) {
+                            console.warn("Socket LOCKED — regex valid");
+                            socketLocked = true;
+                            canCapture = true;
+                           
+
+
+
+                        }
+                    } else {
+                        console.warn("Regex NOT valid — socket NOT locked");
+                         $(".cam_input")
+                                .addClass("warning")
+                                .removeClass("valid invalid");
+
+
+                        canCapture = false;
+                    }
+
+                   
+                }
+
+                else if (res.status === "duplicate") {
+                     $("#c_number").val(res.charge_code);
+                    $("#b_number").val(res.batch_code);
+                    $("#p_number").val(res.part_code);
+                    $("#v_number").val(res.vendor_code);
+                    $(".cam_input").addClass("invalid").removeClass("valid");
+    
+                    canCapture = false;
+                }
+
+            },
+            error: function (err) {
+                console.error("AJAX error:", err);
+            }
+        });
+
+    }, 2000); 
+});
+</script>
+
+
+
+<script nonce={{csp_nonce}}>
+    
+    function inputsReady() {
+    return $("#c_number").val() &&
+           $("#b_number").val() &&
+           $("#p_number").val() &&
+           $("#v_number").val();
+}
+
+
+    
+ 
+$(document).on("keydown", function (e) {
+   
+   const bValid = /^\d{4}$/.test($("#b_number").val());
+   const pValid = /^[A-Z]\d{2}$/.test($("#p_number").val());
+
+
+
+   console.warn(bValid,pValid)
+    if (  e.key !== "Enter") return;
+
+
+
+     if (!bValid || !pValid) {
+        console.warn("Inputs invalid — Enter blocked");
+        return;
+    }
+                    
+    e.preventDefault();
+
+
+    console.warn("Enter Trigger Every Time ")
+
+   
+    if (isModalOpen) {
+        $("#okBtn").click();
+        return;
+    }
+
+    if (isCapturing) return;
+
+    if (!canCapture  || !inputsReady()) {
+    
+        return;
+    }
+
+    captureImage();
+});
+
+
+
+function captureImage() {
+    isCapturing=true
+    $.ajax({
+        url: "/camera/capture/",
+        type: "POST",
+        contentType: "application/json",
+        dataType: "json",
+        headers: {
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        data: JSON.stringify({            
+        }),
+        success: function(res){   
+            if (res.image_base64) {
+                $("#previewModal").modal({
+                    backdrop: "static",
+                    keyboard: false
+                });
+                $("#previewModal").modal("show");
+           
+                tempImageBase64 = res.image_base64;
+                $("#previewImage").attr(
+                    "src",
+                    "data:image/jpeg;base64," + tempImageBase64
+                );  
+            }
+        },
+        error: function(xhr){
+            console.error("Capture failed:", xhr.status, xhr.responseText);
+        },
+        complete:function(){
+            isCapturing=false
+        }
+    });
+}
+</script>
+
+
+<script nonce="{{ csp_nonce }}">
+    
+
+toastr.options = {
+    closeButton: false,
+    debug: false,
+    newestOnTop: true,
+    progressBar: false,
+    positionClass: "toast-top-center",
+    preventDuplicates: true,
+    showDuration: 300,
+    hideDuration: 1000,
+    timeOut: 5000,
+    extendedTimeOut: 1000,
+    showEasing: "swing",
+    hideEasing: "linear",
+    showMethod: "fadeIn",
+    hideMethod: "fadeOut"
+};
+
+
+
+
+function resetInput() {
+    $("#c_number, #b_number, #p_number, #v_number").val("");
+    $(".cam_input").removeClass("valid invalid");
+
+    canCapture = false;      
+    tempImageBase64 = null;
+    isCapturing = false;
+}
+
+
+
+
+
+$(document).ready(function () {
+    $('#previewModal')
+      .on('shown.bs.modal', function () {
+          isModalOpen = true;
+      })
+      .on('hidden.bs.modal', function () {
+          isModalOpen = false;
+      });
+
+      {% comment %} ShowToast Message for Ok or Not Ok saved {% endcomment %}
+    function showToast(isOk) {
+    const toastEl = document.getElementById("statusToast");
+    const toastHeader = document.getElementById("toastHeader");
+    const toastBody = document.getElementById("toastBody");
+    const toastTitle = document.getElementById("toastTitle");
+
+    if (isOk) {
+        toastHeader.className = "toast-header bg-success text-white";
+        toastTitle.innerText = "Success";
+        toastBody.innerText = "Stored successfully";
+    } else {
+        toastHeader.className = "toast-header bg-danger text-white";
+        toastTitle.innerText = "Error";
+        toastBody.innerText = "Not stored";
+    }
+
+    new bootstrap.Toast(toastEl).show();
+}
+
+
+
+
+
+
+    function saveInspection(statusValue) {
+
+
+        
+
+        if (!tempImageBase64) {
+            alert("No image found");
+            return;
+        }
+
+        $.ajax({
+            url: "/camera/save/",
+            type: "POST",
+            contentType: "application/json",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}"
+            },
+            data: JSON.stringify({
+                image_base64: tempImageBase64,
+                batch: $("#b_number").val(),
+                part: $("#p_number").val(),
+                charge: $("#c_number").val(),
+                vendor: $("#v_number").val(),
+                status: statusValue,
+                employee_code:"{{employee_code}}",
+                part_number:"{{part_number_id}}",
+            }),
+            success: function (response) {
+                $("#previewModal").modal("hide");
+                tempImageBase64 = null;
+                if (response.status == "OK"){
+                    showToast(true)
+                   
+                }else if (response.status =="NOT OK"){
+                    showToast(false)
+                }
+                  resetInput();  
+                  socketLocked = false;
+            },
+            error: function (xhr) {
+           
+                    let message = "MPI waiting For Image ";
+
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    console.warn(data)
+                   if (data.error==="Waiting for MPI image"){
+                    toastr.error(message, "MPI PROCESS");
+                   }
+                } catch (e) {
+                    message = xhr.responseText;
+                }
+
+                
+
+
+             
+
+            }
+        });
+    }
+
+   
+ $("#okBtn").on("click", function () {
+        saveInspection("OK");
+    });
+
+    $("#notOkBtn").on("click", function () {
+        saveInspection("NOT OK");
+    });
+     
+});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+<script nonce="{{ csp_nonce }}">
+
+
+let tempImageBase64 = null;
+let isCapturing = false;
+let canCapture = true;
+let isModalOpen = false;
+let socketLocked = false;
+
+
+
+$(document).ready(function () {
+
+
+function PackingReviewImage() {
+
+    $.ajax({
+        url: "{% url 'db_image' %}",
+        type: "GET",
+        data: {
+            b_number: $("#b_number").val(),
+            p_number: $("#p_number").val()
+        },
+
+        success: function (response) {
+
+          
+
+            
+            if (!response.image_base64) {
+                                Swal.fire({
+                                icon: "error",
+                                title: "Packing Review Failed",
+                                text: "The MPI process is still not completed, so the packing review cannot proceed.",
+                                confirmButtonText: "OK"
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    clearInputs();   
+                                     socketLocked = false;
+                                    canCapture = false;
+                                }
+                            });
+
+
+               
+
+            }
+
+       
+            let imgSrc = "data:image/jpeg;base64," + response.image_base64;
+
+            
+            if (response.status === true) {
+                Swal.fire({
+                    imageUrl: imgSrc,
+                    imageHeight: 700,
+                    imageWidth: 1000,
+                    imageAlt: "Captured Image",
+                    allowOutsideClick: false,
+                    confirmButtonText: "OK",
+                    customClass: {
+                        confirmButton: "wide-confirm-btn"
+                        }
+                }).then((res)=>{
+                    if (res.isConfirmed){
+                         clearInputs();  
+                        socketLocked = false;
+                        canCapture = false;
+
+                    }
+                     
+                })
+            }
+
+          
+            $("#main_image").html(`
+                <div id="imageWrapper" class="d-flex justify-content-center align-items-center" style="height:400px;">
+                    <img id="verifyImage"
+                        src="${imgSrc}"
+                        style="max-height:100%; max-width:100%; object-fit:contain;"
+                        alt="Captured Image">
+                </div>
+            `);
+        },
+
+        error: function (err) {
+            console.error("AJAX FAILED:", err);
+        }
+    });
+}
+
+
+
+      
+
+
+
+    function clearInputs() {
+                $("#c_number").val("");
+                $("#b_number").val("");
+                $("#p_number").val("");
+                $("#v_number").val("");
+
+                $(".cam_input").removeClass("valid invalid");
+            }
+ 
+
+ setInterval(function(){
+
+                
+
+        $.ajax({
+            url: "{% url 'camera_data' %}",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify({}),  
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}"
+            },
+            success: function (res) {
+
+                if (socketLocked) {
+                    console.warn("Socket locked — skipping update");
+                    return;
+                        }
+
+               if (res.status === "waiting") {
+                        if (!socketLocked) {
+                            canCapture = false;
+                            clearInputs();
+                        }
+                        return;
+                    }
+
+
+          
+               
+                if (res.status === "ok") {
+
+                    $("#c_number").val(res.charge_code);
+                    $("#b_number").val(res.batch_code);
+                    $("#p_number").val(res.part_code);
+                    $("#v_number").val(res.vendor_code);
+
+                    $(".cam_input").addClass("valid").removeClass("invalid");
+                     const batchVal = $("#b_number").val().trim();
+                     const partVal = $("#p_number").val().trim();
+
+                    const batchValid = /^\d{4}$/.test(batchVal);
+                    const partValid = /^[A-Z]\d{2}$/.test(partVal);
+
+                    console.log("CHECK:", partVal, partVal.length, partValid);
+
+                   
+                    if (batchValid && partValid && partVal.length === 3) {
+                        if (!socketLocked) {
+                            console.warn("Socket LOCKED — regex valid");
+                            PackingReviewImage()
+                            socketLocked = true;
+                            canCapture = true;
+                           
+
+
+
+                        }
+                    } else {
+                        console.warn("Regex NOT valid — socket NOT locked");
+                         $(".cam_input")
+                                .addClass("warning")
+                                .removeClass("valid invalid");
+
+
+                        canCapture = false;
+                    }
+
+                   
+                }
+
+
+            },
+            error: function (err) {
+                console.error("AJAX error:", err);
+            }
+        });
+
+    }, 2000); 
+
+
+})
+</script>
+
+
+
+
 
 
 

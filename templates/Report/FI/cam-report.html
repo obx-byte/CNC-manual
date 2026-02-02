@@ -44,8 +44,7 @@
                         <td>{{ work_order.part.part_number }}</td>
                         <td class="font-weight-bold text12">Plant :</td>
                         <td>{{ work_order.part.qmsproject.plant }}</td>
-                        <td class="font-weight-bold text12">Work Order Number :</td>
-                        <td>{{ work_order.workOrderNumber }}</td>
+                      
                     </tr>
 
                     <tr>
@@ -53,8 +52,7 @@
                         <td>{{ work_order.part.sapMaterialCode }}</td>
                         <td class="font-weight-bold text12">Quantity :</td>
                         <td>{{ work_order.perWorkOrderQuantity }}</td>
-                        <td class="font-weight-bold text12"></td>
-                        <td></td>
+                       
                     </tr>
                 </table>
             </div>
@@ -229,24 +227,17 @@ $("#cam-pdf").click(async function () {
 });
 
 
-
-
-
-
-
-
-
-
-
     var tableData = [
         {% for report in reports %}
 
         {
+            employee_code:"{{report.employee_code}}",
+            part_number:"{{report.part_number}}",
             vendor_code: "{{ report.vendor }}",
             date: "{{ report.date }}",
-            time: "{{ report.time }}",
+            time: "{{ report.time | time }}",
             charge_code: "{{ report.charge }}",
-            part_code: "{{ report.part }}",
+            part_code: "{{ report.month }}",
             batch_code : "{{ report.batch }}",
             image: "data:image/jpeg;base64,{{ report.image_b64 }}",
             front_mpi: "data:image/jpeg;base64,{{ report.front_mpi }}",
@@ -268,9 +259,11 @@ $("#cam-pdf").click(async function () {
         placeholder: " No records found",
 
         columns: [
+            { title :"Employee Code", field:"employee_code"},
+            { title:"Part Number" ,field:"part_number"},
            
             { title: "Charge No", field: "charge_code" },
-            { title: "Part No", field: "part_code" },
+            { title: "Month No", field: "part_code" },
             { title: "Batch No", field: "batch_code" },
              { title: "vendor Code", field: "vendor_code" },
              {

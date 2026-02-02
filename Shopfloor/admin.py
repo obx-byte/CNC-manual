@@ -665,7 +665,7 @@ class MpiInspectionAdmin(admin.ModelAdmin):
     """Admin for MpiInspection."""
 
     list_display = (
-        "work_order_number",
+         "part_number",
         "employee_code",
         "charge_code",
         "batch_code",
@@ -676,7 +676,7 @@ class MpiInspectionAdmin(admin.ModelAdmin):
         "time",
     )
     search_fields = (
-        "work_order_number__workOrderNumber",
+    
         "employee_code",
         "status",
         "batch_code",

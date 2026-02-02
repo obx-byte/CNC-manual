@@ -15,8 +15,7 @@ from django.views.decorators.http import require_POST
 
 from Shopfloor.models.CameraModels import MpiInspection
 from Shopfloor.models.OperationModels import Parameters, ProcessFlow
-from Shopfloor.models.WoModels import WorkOrderNumber
-
+from Shopfloor.models.ProjectModels import PartNo
 from .camera import LAST_SOCKET_DATA, cap, get_frame, paused
 
 """    File Structures """
@@ -43,22 +42,24 @@ def cameraInspectionView(request):
 
 def submissionView(request):
     if request.method == "POST":
-        work_order_id = request.POST.get("work_order_id")
+        part_number_id = request.POST.get("part_number_id")
         employee_code = request.POST.get("employee_code")
         user_ip = request.POST.get("user_ip")
 
+
+
         try:
-            work_order = WorkOrderNumber.objects.get(workOrderNumber=work_order_id).id
-        except WorkOrderNumber.DoesNotExist:
+            part_no = PartNo.objects.get(part_number=part_number_id).id
+        except PartNo.DoesNotExist:
             return JsonResponse(
-                {"status": "error", "message": "Work order not found."}, status=404
+                {"status": "error", "message": "Part Number not found."}, status=404
             )
 
     return render(
         request,
         "Operator/Camera/submission.html",
         {
-            "work_order_id": work_order,
+            "part_number_id": part_no,
             "employee_code": employee_code,
             "name": "UpdateWorkOrder",
             "csp_nonce": request.csp_nonce,
@@ -76,10 +77,13 @@ def ProcessCheck(request):
    
     try:
         process_qr_value = request.POST.get("qr_code_value")
-        work_order_id = request.POST.get("workorder_id")
+        employee_code =request.POST.get("employee_code")
+        part_number = request.POST.get("part_number_id")
+
        
 
-        if not process_qr_value or not work_order_id:
+        
+        if not process_qr_value or not part_number:
             return JsonResponse(
                 {"success": False, "message": "Missing Process QR or Work Order"},
                 status=400,
@@ -88,10 +92,10 @@ def ProcessCheck(request):
         process_flow = ProcessFlow.objects.get(id=process_qr_value)
 
 
-        # 🔹 Work Order
-        work_order = WorkOrderNumber.objects.get(id=work_order_id)
+        # 🔹 Part Number
+        part_number =PartNo.objects.get(id=part_number)
 
-    
+
 
         # 🔹 Parameters
         params = (
@@ -109,15 +113,15 @@ def ProcessCheck(request):
 
         param=params.first()
 
+
+        
+
         return JsonResponse({
                 "success": True,
                 "parameter": {
                     "id": str(param.id),
                     "name": param.parameter_name,
                     "type": param.inspection_type,
-                    "TearDropNo": param.tear_drop_no,
-                    "ucl": param.ucl,
-                    "lcl": param.lcl,
                     "parameter_type": param.inspection_type,
                     "methodInspection": param.method_of_inspection,
                     "manualStatus": (
@@ -135,7 +139,7 @@ def ProcessCheck(request):
             {"success": False, "message": "Invalid Process QR"}, status=404
         )
 
-    except WorkOrderNumber.DoesNotExist:
+    except PartNo.DoesNotExist:
         return JsonResponse(
             {"success": False, "message": "Invalid Work Order"}, status=404
         )
@@ -168,8 +172,6 @@ def mjpeg_generator():
 
 
 """  Live Camera Stream View """
-
-
 def camera_live(request):
     return StreamingHttpResponse(
         mjpeg_generator(), content_type="multipart/x-mixed-replace; boundary=frame"
@@ -177,9 +179,13 @@ def camera_live(request):
 
 
 def camera_report_view(request):
+    
     reports = MpiInspection.objects.all()
+    
     report_list = []
     for r in reports:
+    
+       
         image_base64 = base64.b64encode(r.image).decode("utf-8")
         front = None
         back = None
@@ -189,10 +195,17 @@ def camera_report_view(request):
         if r.Mpi_Back is not None:
             back = base64.b64encode(r.Mpi_Back).decode("utf-8")
 
+            
+     
+
         report_list.append(
             {
+                
+                "employee_code":r.employee_code,
+                "part_number": r.part_number.part_number if r.part_number and r.part_number.part_number else "None"
+, 
                 "charge": r.charge_code,
-                "part": r.part_code,
+                "month": r.part_code,
                 "vendor": r.vendor_code,
                 "batch": r.batch_code,
                 "image_b64": image_base64,
@@ -208,7 +221,6 @@ def camera_report_view(request):
 
 
 """ Capture Image View """
-
 
 @csrf_exempt
 def capture_image(request):
@@ -236,6 +248,7 @@ def capture_image(request):
 
 @csrf_exempt
 def camera_data(request):
+  
     global LAST_SOCKET_DATA, paused
     if request.method == "POST":
         if request.body:
@@ -265,14 +278,14 @@ def camera_data(request):
 
 """   ocr and crack screen """
 def camera_screen(request):
-    
-    return render(request,"Operator\Camera\ocr.html")
+        return render(request, "Operator\Camera\partails\ocr.html")
+
 
 
 
 """ Packing screen"""
 def packing_review(request):
-    return render(request,"Operator\Camera\packing.html")
+    return render(request,"Operator\Camera\partails\packing.html")
 
 
 
@@ -319,6 +332,7 @@ def camera_save(request):
     global paused
     if request.method == "POST":
         data = json.loads(request.body)
+       
         dt = datetime.datetime.now().time()
         image_bytes = base64.b64decode(data["image_base64"])
         front_mpi,back_mpi=check_mpi_images(data['batch'],data['part'])
@@ -334,8 +348,16 @@ def camera_save(request):
                 )
 
         gear_status = data["status"]
+       
+
+        part_obj = PartNo.objects.get(id=data['part_number'])
+       
+
+     
      
         MpiInspection.objects.create(
+                employee_code=data['employee_code'],
+                part_number=part_obj,
                 batch_code=data["batch"],
                 part_code=data["part"],
                 charge_code=data["charge"],

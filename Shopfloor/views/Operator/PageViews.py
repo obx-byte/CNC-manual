@@ -29,7 +29,7 @@ def UpdateParameter(request):
         employee_code = request.POST.get("employee_code")
         print(work_order_id)
         user_ip = request.POST.get("user_ip")
-
+        
         try:
             work_order = WorkOrderNumber.objects.get(workOrderNumber=work_order_id).id
         except WorkOrderNumber.DoesNotExist:

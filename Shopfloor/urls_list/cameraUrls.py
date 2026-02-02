@@ -10,7 +10,8 @@ from Shopfloor.views.Operator.Camera.inspection import (
     capture_image,
     submissionView,
     camera_screen,
-    packing_review,get_image
+    packing_review,
+    get_image
 )
 
 urlpatterns = [

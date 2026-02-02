@@ -1,12 +1,16 @@
 from django.db import models
 
-from Shopfloor.models.WoModels import WorkOrderNumber
+
 from Shopfloor.models.OperationModels import Parameters, ProcessFlow
+from Shopfloor.models.ProjectModels import PartNo
+
+
+from Shopfloor.models.WoModels import WorkOrderNumber
 
 
 class MpiInspection(models.Model):
-    work_order_number = models.ForeignKey(
-        WorkOrderNumber, on_delete=models.CASCADE, blank=True, null=True
+    part_number = models.ForeignKey(
+        PartNo, on_delete=models.CASCADE, blank=True, null=True
     )
     processflow = models.ForeignKey(ProcessFlow,on_delete=models.CASCADE,blank=True,null=True)
     parameters = models.ForeignKey(Parameters,on_delete=models.CASCADE,blank=True,null=True)
@@ -23,4 +27,4 @@ class MpiInspection(models.Model):
     status = models.CharField(max_length=10)
 
     def __str__(self):
-        return f"Inspection {self.id} for WO {self.work_order_number} , Part {self.part_code} , Batch {self.batch_code} , Charge {self.charge_code} , Status {self.status} , Date {self.date_created} , Time {self.time} ,Image {self.image}   ,Front {self.Mpi_Front} ,Back {self.Mpi_Back} "
+        return f"Inspection {self.id} for part_no {self.part_number} , Part {self.part_code} , Batch {self.batch_code} , Charge {self.charge_code} , Status {self.status} , Date {self.date_created} , Time {self.time} ,Image {self.image}   ,Front {self.Mpi_Front} ,Back {self.Mpi_Back} "

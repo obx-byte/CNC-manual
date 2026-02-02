@@ -94,6 +94,7 @@ def scan_process_qr(request):
         for param in params:
             _, interval = parse_frequency_criteria(param.frequency_criteria)
             last_entered = param.last_entered or 0
+            
 
             # Same logic as before: next target frequency
             next_target = min(
